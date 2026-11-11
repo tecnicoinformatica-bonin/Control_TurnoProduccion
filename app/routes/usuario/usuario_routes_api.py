@@ -51,6 +51,15 @@ def createUsuario():
             activo:
               type: boolean
               example: 1
+            scope_departamentos_global:
+              type: boolean
+              example: 1
+            scope_permisos_global:
+              type: boolean
+              example: 1
+            cambiar_password:
+              type: boolean
+              example: 1
     responses:
       200:
         description: Usuario creado correctamente

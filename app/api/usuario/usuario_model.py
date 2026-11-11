@@ -1,7 +1,7 @@
 from flask_login import UserMixin
 
 class Usuario():
-    def __init__(self, idUsuario, username, nombre, password_hash, activo, scope_departamentos_global, scope_permisos_global):
+    def __init__(self, idUsuario, username, nombre, password_hash, activo, scope_departamentos_global, scope_permisos_global, cambiar_password):
         self.idUsuario = idUsuario
         self.username = username
         self.nombre = nombre
@@ -9,6 +9,7 @@ class Usuario():
         self.activo = activo
         self.scope_departamentos_global = scope_departamentos_global
         self.scope_permisos_global = scope_permisos_global
+        self.cambiar_password = cambiar_password
 
 class Usuario_Logging(UserMixin):
     def __init__(self, idUsuario, username, nombre, activo, roles, permisos, departamentos, scope_departamentos_global, scope_permisos_global, cambiar_password):
