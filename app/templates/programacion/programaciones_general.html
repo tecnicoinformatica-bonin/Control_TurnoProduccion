@@ -247,6 +247,10 @@ messages %}
     crearTablaHistorial();
   })();
 
+  function confirmarFormCreacionAutomaticaProgramacion() {
+    document.getElementById("formCreacionAutomaticaProgramacion").submit();
+  }
+
   function crearTablaBorrador() {
     const tableBorradorDepartamento = new Tabulator(
       "#tabla-programaciones-abiertas-departamento",
