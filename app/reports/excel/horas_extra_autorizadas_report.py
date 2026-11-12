@@ -538,7 +538,7 @@ def generar_reporte_horas_autorizadas_por_empleado_linea_fecha(encabezado_detall
 def generar_reporte_horas_autorizadas_por_empleado_linea(encabezado_detalles, detalles):
     ruta_plantilla = "app/templates/excel/horas_autorizadas_empleado_linea.xlsm"
     
-    lineas_por_departamento = Linea_Service.getLineasByDepartment_service(db, encabezado_detalles["idDepartment"])
+    lineas_por_departamento = Linea_Service.getLineasByDepartment_service(db, encabezado_detalles["idDepartamento"])
 
     wb = load_workbook(ruta_plantilla, keep_vba=True)
 
@@ -685,8 +685,8 @@ def generar_reporte_horas_autorizadas_por_empleado_linea(encabezado_detalles, de
 def generar_reporte_resumen_general(encabezado_detalles_parte1, detalles_parte1, detalles_parte2, detalles_parte3, detalles_parte4):
     ruta_plantilla = "app/templates/excel/resumen_horas_autorizadas_lineas_general.xlsm"
     
-    lineas_por_departamento = Linea_Service.getLineasByDepartment_service(db, encabezado_detalles_parte1["idDepartment"])
-    centros_por_departamento = Centro_de_costo_Service.getCentros_de_costoByDepartment_service(db, encabezado_detalles_parte1["idDepartment"])
+    lineas_por_departamento = Linea_Service.getLineasByDepartment_service(db, encabezado_detalles_parte1["idDepartamento"])
+    centros_por_departamento = Centro_de_costo_Service.getCentros_de_costoByDepartment_service(db, encabezado_detalles_parte1["idDepartamento"])
 
     wb = load_workbook(ruta_plantilla, keep_vba=True)
 

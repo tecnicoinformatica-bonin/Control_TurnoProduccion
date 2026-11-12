@@ -92,12 +92,12 @@
         </div>
 
         <div class="form-group">
-          <label for="idDepartment">Departamento</label>
+          <label for="idDepartamento">Departamento</label>
           <select
             type="text"
             class="form-control"
-            id="idDepartment"
-            name="idDepartment"
+            id="idDepartamento"
+            name="idDepartamento"
             title="Departamento al que pertenece el empleado"
             required
           >
@@ -105,7 +105,7 @@
               -- Seleccione una opción --
             </option>
             {% for d in departamentos %}
-            <option value="{{ d.idDepartment }}">{{ d.name }}</option>
+            <option value="{{ d.idDepartamento }}">{{ d.name }}</option>
             {% endfor %}
           </select>
         </div>
@@ -211,7 +211,7 @@
   </div>
   <script>
   const selectDepartment = document.querySelector(
-    'select[name="idDepartment"]',
+    'select[name="idDepartamento"]',
   );
   const selectCentro = document.querySelector('select[name="idCentro"]');
   const selectLinea = document.querySelector('select[name="idLinea"]');
@@ -222,23 +222,23 @@
   let htmlProceso = selectProceso.innerHTML;
 
   selectDepartment.addEventListener("change", function () {
-    let idDepartment = this.value;
+    let idDepartamento = this.value;
 
     selectCentro.innerHTML = "";
     selectLinea.innerHTML = "";
     selectProceso.innerHTML = "";
 
-    obtenerCentrosLineasAndProcesos(idDepartment);
+    obtenerCentrosLineasAndProcesos(idDepartamento);
   });
 
-  async function obtenerCentrosLineasAndProcesos(idDepartment) {
+  async function obtenerCentrosLineasAndProcesos(idDepartamento) {
     try {
       const [centrosRes, lineasRes, procesosRes] = await Promise.all([
         fetch(
-          `/json/centro_de_costo/get_centros_de_costo_byDepartment_json/${idDepartment}`,
+          `/json/centro_de_costo/get_centros_de_costo_byDepartment_json/${idDepartamento}`,
         ),
-        fetch(`/json/linea/get_lineas_by_department/${idDepartment}`),
-        fetch(`/json/proceso/get_procesos_by_department/${idDepartment}`),
+        fetch(`/json/linea/get_lineas_by_department/${idDepartamento}`),
+        fetch(`/json/proceso/get_procesos_by_department/${idDepartamento}`),
       ]);
 
       /* Centros de costo */

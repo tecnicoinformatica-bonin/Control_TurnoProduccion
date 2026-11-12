@@ -26,7 +26,7 @@ class FeriadoRepository:
             if cursor:
                 cursor.close()
 
-    def getFeriadoByName(db, nombre):
+    def getFeriadoByName(db, nombre_feriado):
         cursor = None
 
         try:
@@ -35,17 +35,17 @@ class FeriadoRepository:
             query = """
             SELECT *
             FROM turnos_calendario_feriados
-            WHERE nombre = %s
+            WHERE nombre_feriado = %s
             """
 
-            cursor.execute(query, (nombre,))
+            cursor.execute(query, (nombre_feriado,))
             feriados = cursor.fetchall()
 
             return feriados
         
         except Exception as ex:
             
-            return {"error": f"No se puede encontrar por nombre en repositorio: {str(ex)}"}
+            return {"error": f"No se puede encontrar por nombre_feriado en repositorio: {str(ex)}"}
 
         finally:
             if cursor:
@@ -126,37 +126,37 @@ class FeriadoRepository:
                 cursor.close()
     
     @staticmethod
-    def createFeriado(db, fecha, nombre, tipo, es_medio_dia):
+    def createFeriado(db, fecha_feriado, nombre_feriado, tipo_feriado, es_medio_dia):
         cursor = None
 
         try:
             data = FeriadoRepository.getFeriados(db)
             
             exists = any(
-                row["fecha"] == fecha 
+                row["fecha_feriado"] == fecha_feriado 
                 for row in data
             )
 
             if exists:
                 return {
-                    "error": f"La fecha ya existe: {fecha} {nombre} "
+                    "error": f"La fecha_feriado ya existe: {fecha_feriado} {nombre_feriado} "
                 }
 
             cursor = db.connection.cursor()
             
             query = """
-                INSERT INTO turnos_calendario_feriados(fecha, nombre, tipo, es_medio_dia)
+                INSERT INTO turnos_calendario_feriados(fecha_feriado, nombre_feriado, tipo_feriado, es_medio_dia)
                 VALUES (%s, %s, %s, %s)
                 """
-            cursor.execute(query, (fecha, nombre, tipo, es_medio_dia,))
+            cursor.execute(query, (fecha_feriado, nombre_feriado, tipo_feriado, es_medio_dia,))
             
             db.connection.commit()
 
             newFeriado = {
                 "idFeriado": cursor.lastrowid, 
-                "fecha": fecha,
-                "nombre": nombre,
-                "tipo": tipo,
+                "fecha_feriado": fecha_feriado,
+                "nombre_feriado": nombre_feriado,
+                "tipo_feriado": tipo_feriado,
                 "es_medio_dia": es_medio_dia,
             }
 
@@ -174,7 +174,7 @@ class FeriadoRepository:
                 cursor.close()
 
     @staticmethod
-    def updateFeriado(db, idFeriado, fecha, nombre, tipo, es_medio_dia):
+    def updateFeriado(db, idFeriado, fecha_feriado, nombre_feriado, tipo_feriado, es_medio_dia):
         cursor = None
 
         try: 
@@ -182,31 +182,31 @@ class FeriadoRepository:
             
             exists = any(
                 int(row["idFeriado"]) != int(idFeriado )
-                and row["fecha"] == fecha 
+                and row["fecha_feriado"] == fecha_feriado 
                 for row in data
             )
 
             if exists:
                 return {
-                    "error": f"La fecha ya existe: {fecha} {nombre} "
+                    "error": f"La fecha_feriado ya existe: {fecha_feriado} {nombre_feriado} "
                 }
 
             cursor = db.connection.cursor()
             
             query = """
-                UPDATE turnos_calendario_feriados SET fecha = %s, nombre = %s,  tipo = %s, es_medio_dia = %s
+                UPDATE turnos_calendario_feriados SET fecha_feriado = %s, nombre_feriado = %s,  tipo_feriado = %s, es_medio_dia = %s
                 WHERE idFeriado = %s
                 """
             
-            cursor.execute(query, (fecha, nombre, tipo, es_medio_dia, idFeriado,))
+            cursor.execute(query, (fecha_feriado, nombre_feriado, tipo_feriado, es_medio_dia, idFeriado,))
             
             db.connection.commit()
 
             editedFeriado = {
                 "idFeriado": idFeriado,
-                "fecha": fecha,
-                "nombre": nombre,
-                "tipo": tipo,
+                "fecha_feriado": fecha_feriado,
+                "nombre_feriado": nombre_feriado,
+                "tipo_feriado": tipo_feriado,
                 "es_medio_dia": es_medio_dia,
             }
 

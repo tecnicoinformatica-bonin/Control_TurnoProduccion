@@ -1,9 +1,9 @@
 class Configuracion():
-    def __init__(self, idConfiguracion, categoria, clave, valor, tipo, descripcion):
+    def __init__(self, idConfiguracion, categoria_configuracion, clave_configuracion, valor_configuracion, tipo_configuracion, descripcion_configuracion):
         self.idConfiguracion = idConfiguracion
-        self.categoria = categoria
-        self.clave = clave
-        self.valor = valor
-        self.tipo = tipo
-        self.descripcion = descripcion
+        self.categoria_configuracion = categoria_configuracion
+        self.clave_configuracion = clave_configuracion
+        self.valor_configuracion = valor_configuracion
+        self.tipo_configuracion = tipo_configuracion
+        self.descripcion_configuracion = descripcion_configuracion
         

@@ -118,12 +118,12 @@
         </div>
 
         <div class="form-group">
-          <label for="idDepartment">Departamento</label>
+          <label for="idDepartamento">Departamento</label>
           <select
             type="text"
             class="form-control"
-            id="idDepartment"
-            name="idDepartment"
+            id="idDepartamento"
+            name="idDepartamento"
             title="Departamento al que pertenece el empleado"
             required
           >
@@ -131,7 +131,7 @@
               -- Seleccione una opción --
             </option>
             {% for d in departamentos %}
-            <option value="{{ d.idDepartment }}">{{ d.name }}</option>
+            <option value="{{ d.idDepartamento }}">{{ d.name }}</option>
             {% endfor %}
           </select>
         </div>

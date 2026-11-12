@@ -42,7 +42,7 @@ def createUsuario():
             username:
               type: string
               example: admin
-            nombre:
+            nombre_usuario:
               type: string
               example: Administrador
             password:

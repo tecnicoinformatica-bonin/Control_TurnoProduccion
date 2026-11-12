@@ -17,12 +17,12 @@ class Autorizacion_Service():
                 autorizacion = {
                     "idAutorizacion": row["idAutorizacion"],
                     "idEmpleado": row["idEmpleado"],
-                    "fecha": row["fecha"],
+                    "fecha_registro": row["fecha_registro"],
                     "horas_autorizadas": row["horas_autorizadas"],
-                    "autorizado": row["autorizado"],
-                    "observacion": row["observacion"],
+                    "autorizado_por_supervisor": row["autorizado_por_supervisor"],
+                    "observacion_autorizacion": row["observacion_autorizacion"],
                     "fecha_autorizacion": row["fecha_autorizacion"],
-                    "usuario_autorizacion": row["usuario_autorizacion"],
+                    "idUsuario_autorizacion": row["idUsuario_autorizacion"],
                     "idRegistro": row["idRegistro"],
                 }
                 
@@ -41,12 +41,12 @@ class Autorizacion_Service():
                 autorizacion = {
                     "idAutorizacion": row["idAutorizacion"],
                     "idEmpleado": row["idEmpleado"],
-                    "fecha": row["fecha"],
+                    "fecha_registro": row["fecha_registro"],
                     "horas_autorizadas": row["horas_autorizadas"],
-                    "autorizado": row["autorizado"],
-                    "observacion": row["observacion"],
+                    "autorizado_por_supervisor": row["autorizado_por_supervisor"],
+                    "observacion_autorizacion": row["observacion_autorizacion"],
                     "fecha_autorizacion": row["fecha_autorizacion"],
-                    "usuario_autorizacion": row["usuario_autorizacion"],
+                    "idUsuario_autorizacion": row["idUsuario_autorizacion"],
                     "idRegistro": row["idRegistro"],
                 }
                 autorizaciones.append(autorizacion)
@@ -62,12 +62,12 @@ class Autorizacion_Service():
             autorizacion = {
                 "idAutorizacion": data["idAutorizacion"],
                 "idEmpleado": data["idEmpleado"],
-                "fecha": data["fecha"],
+                "fecha_registro": data["fecha_registro"],
                 "horas_autorizadas": data["horas_autorizadas"],
-                "autorizado": data["autorizado"],
-                "observacion": data["observacion"],
+                "autorizado_por_supervisor": data["autorizado_por_supervisor"],
+                "observacion_autorizacion": data["observacion_autorizacion"],
                 "fecha_autorizacion": data["fecha_autorizacion"],
-                "usuario_autorizacion": data["usuario_autorizacion"],
+                "idUsuario_autorizacion": data["idUsuario_autorizacion"],
                 "idRegistro": data["idRegistro"],
             }
 
@@ -77,19 +77,19 @@ class Autorizacion_Service():
             return {"error": f"No se pudo obtener autorizacion en el servicio: {str(ex)}"}
     
     @staticmethod
-    def get_detalles_autorizaciones_service(db, from_date, to_date, idDepartment):
+    def get_detalles_autorizaciones_service(db, from_date, to_date, idDepartamento):
         try:
-            data = AutorizacionRepository.get_detalles_autorizaciones(db, from_date, to_date, idDepartment)
+            data = AutorizacionRepository.get_detalles_autorizaciones(db, from_date, to_date, idDepartamento)
             autorizaciones = []
             
             for row in data:   
-                fecha = row["fecha"].strftime("%Y-%m-%d")
+                fecha_registro = row["fecha_registro"].strftime("%Y-%m-%d")
                 fecha_autorizacion = row["fecha_autorizacion"].strftime("%d/%m/%Y %H:%m") if row["fecha_autorizacion"] is not None else None
                 autorizacion = {
                     "idEmpleado": row["idEmpleado"], 
                     "idRegistro": row["idRegistro"], 
                     "nombre_completo": row["nombre_completo"], 
-                    "fecha": fecha, 
+                    "fecha_registro": fecha_registro, 
                     "hora_entrada": str(row["hora_entrada"]) if row["hora_entrada"] is not None else None, 
                     "hora_entrada_digitada": str(row["hora_entrada_digitada"]) if row["hora_entrada_digitada"] is not None else None, 
                     "hora_entrada_marcaje": str(row["hora_entrada_marcaje"]) if row["hora_entrada_marcaje"] is not None else None, 
@@ -105,9 +105,9 @@ class Autorizacion_Service():
                     "diferencia": row["diferencia"], 
                     "total_horas_autorizables": row["total_horas_autorizables"], 
                     "horas_autorizadas": row["horas_autorizadas"], 
-                    "autorizado": row["autorizado"], 
-                    "observacion": row["observacion"], 
-                    "usuario_autorizacion": row["usuario_autorizacion"], 
+                    "autorizado_por_supervisor": row["autorizado_por_supervisor"], 
+                    "observacion_autorizacion": row["observacion_autorizacion"], 
+                    "idUsuario_autorizacion": row["idUsuario_autorizacion"], 
                     "fecha_autorizacion": fecha_autorizacion, 
                 }
 
@@ -116,11 +116,11 @@ class Autorizacion_Service():
                 if autorizacion["horas_autorizadas"] is None:
                     autorizacion["pendiente_de_autorizar"] = int(autorizacion["total_horas_autorizables"])
 
-                if autorizacion["autorizado"] == 0 and autorizacion["usuario_autorizacion"] == None:
+                if autorizacion["autorizado_por_supervisor"] == 0 and autorizacion["idUsuario_autorizacion"] == None:
                     autorizacion["_saveStatus"] = "pending"
-                if autorizacion["autorizado"] == 1 or autorizacion["autorizado"] == True: 
+                if autorizacion["autorizado_por_supervisor"] == 1 or autorizacion["autorizado_por_supervisor"] == True: 
                     autorizacion["_saveStatus"] = "authorized"
-                if (autorizacion["autorizado"] == 0 or autorizacion["autorizado"] == False) and autorizacion["usuario_autorizacion"] is not None: 
+                if (autorizacion["autorizado_por_supervisor"] == 0 or autorizacion["autorizado_por_supervisor"] == False) and autorizacion["idUsuario_autorizacion"] is not None: 
                     autorizacion["_saveStatus"] = "unauthorized"
 
                 if (autorizacion["horas_autorizadas"] is None):
@@ -157,7 +157,7 @@ class Autorizacion_Service():
 
             for row in data:
                 registro = {
-                    "fecha": row["fecha"].strftime("%d/%m/%Y"),
+                    "fecha_registro": row["fecha_registro"].strftime("%d/%m/%Y"),
                     "idEmpleado": row["idEmpleado"],
                     "nombre_completo": row["nombre_completo"],
                     "horario": row["horario"],
@@ -177,22 +177,22 @@ class Autorizacion_Service():
     def guardar_autorizacion_service(db, data):
         try:
             idEmpleado = data.get("idEmpleado")
-            fecha = data.get("fecha")
+            fecha_registro = data.get("fecha_registro")
             horas_autorizadas = data.get("horas_autorizadas")
-            autorizado = data.get("autorizado")
-            observacion = data.get("observacion")
+            autorizado_por_supervisor = data.get("autorizado_por_supervisor")
+            observacion_autorizacion = data.get("observacion_autorizacion")
             fecha_autorizacion = data.get("fecha_autorizacion")
-            usuario_autorizacion = data.get("usuario_autorizacion")
+            idUsuario_autorizacion = data.get("idUsuario_autorizacion")
             idRegistro = data.get("idRegistro")
             
             required_fields = {
                 "idEmpleado": idEmpleado, 
-                "fecha": fecha, 
+                "fecha_registro": fecha_registro, 
                 "horas_autorizadas": horas_autorizadas, 
-                "autorizado": autorizado, 
-                "observacion": observacion, 
+                "autorizado_por_supervisor": autorizado_por_supervisor, 
+                "observacion_autorizacion": observacion_autorizacion, 
                 "fecha_autorizacion": fecha_autorizacion, 
-                "usuario_autorizacion": usuario_autorizacion, 
+                "idUsuario_autorizacion": idUsuario_autorizacion, 
                 "idRegistro": idRegistro, 
             }
             
@@ -204,12 +204,12 @@ class Autorizacion_Service():
             return AutorizacionRepository.guardar_autorizacion(
                 db,
                 idEmpleado,
-                fecha,
+                fecha_registro,
                 horas_autorizadas,
-                autorizado,
-                observacion,
+                autorizado_por_supervisor,
+                observacion_autorizacion,
                 fecha_autorizacion,
-                usuario_autorizacion,
+                idUsuario_autorizacion,
                 idRegistro
             )
         
@@ -217,9 +217,9 @@ class Autorizacion_Service():
             return {"error": f"No se pudo crear el autorizacion. {ex}"}
         
     @staticmethod
-    def get_registros_con_horas_extra(db, fecha, idDeparment):
+    def get_registros_con_horas_extra(db, fecha_registro, idDeparment):
         try:
-            data = Autorizacion_Service.get_detalles_autorizaciones_service(db, fecha, fecha, idDeparment)
+            data = Autorizacion_Service.get_detalles_autorizaciones_service(db, fecha_registro, fecha_registro, idDeparment)
 
             registros_autorizados = []
             for row in data:
@@ -236,7 +236,7 @@ class Autorizacion_Service():
                         "idEmpleado": row["idEmpleado"],
                         "idRegistro": row["idRegistro"],
                         "nombre_completo": row["nombre_completo"],
-                        "fecha": row["fecha"],
+                        "fecha_registro": row["fecha_registro"],
                         "hora_entrada": row["hora_entrada"],
                         "hora_entrada_digitada": row["hora_entrada_digitada"],
                         "hora_entrada_marcaje": row["hora_entrada_marcaje"],
@@ -250,9 +250,9 @@ class Autorizacion_Service():
                         "diferencia": row["diferencia"],
                         "total_horas_autorizables": row["total_horas_autorizables"],
                         "horas_autorizadas": row["horas_autorizadas"],
-                        "autorizado": row["autorizado"],
-                        "observacion": row["observacion"],
-                        "usuario_autorizacion": row["usuario_autorizacion"],
+                        "autorizado_por_supervisor": row["autorizado_por_supervisor"],
+                        "observacion_autorizacion": row["observacion_autorizacion"],
+                        "idUsuario_autorizacion": row["idUsuario_autorizacion"],
                         "fecha_autorizacion": row["fecha_autorizacion"],
                     }
                     
@@ -264,9 +264,9 @@ class Autorizacion_Service():
             return {"error": f"No se pudo obtener registros con horas extra y sin diferencia en el servicio: {str(ex)}"}
 
     @staticmethod
-    def create_autorizacion_automatica(db, fecha, idDeparment):
+    def create_autorizacion_automatica(db, fecha_registro, idDeparment):
         try:
-            data = Autorizacion_Service.get_registros_con_horas_extra(db, fecha, idDeparment)
+            data = Autorizacion_Service.get_registros_con_horas_extra(db, fecha_registro, idDeparment)
             tz = pytz.timezone("America/Guatemala")
             fecha_actual = datetime.now(tz)
             autorizaciones_realizadas = 0
@@ -277,12 +277,12 @@ class Autorizacion_Service():
             for row in data:
                 dataRegistro = {
                     "idEmpleado": row["idEmpleado"], 
-                    "fecha": fecha, 
+                    "fecha_registro": fecha_registro, 
                     "horas_autorizadas": row["total_horas"], 
-                    "autorizado": 1, 
-                    "observacion": "Autorizado automáticamente por el sistema", 
+                    "autorizado_por_supervisor": 1, 
+                    "observacion_autorizacion": "Autorizado automáticamente por el sistema", 
                     "fecha_autorizacion": fecha_actual, 
-                    "usuario_autorizacion": 0, 
+                    "idUsuario_autorizacion": 0, 
                     "idRegistro": row["idRegistro"]
                 }
                 Autorizacion_Service.guardar_autorizacion_service(db, dataRegistro)
@@ -296,19 +296,19 @@ class Autorizacion_Service():
 
 
     @staticmethod
-    def get_detalles_autorizaciones_reporte_service(db, from_date, to_date, idDepartment):
+    def get_detalles_autorizaciones_reporte_service(db, from_date, to_date, idDepartamento):
         try:
-            data = AutorizacionRepository.get_detalles_autorizaciones_reporte(db, from_date, to_date, idDepartment)
+            data = AutorizacionRepository.get_detalles_autorizaciones_reporte(db, from_date, to_date, idDepartamento)
             autorizaciones = []
             
             for row in data:   
-                fecha = row["fecha"].strftime("%Y-%m-%d")
+                fecha_registro = row["fecha_registro"].strftime("%Y-%m-%d")
                 autorizacion = {
                     "badgeNumber": row["badgeNumber"], 
                     "idEmpleado": row["idEmpleado"], 
                     "idRegistro": row["idRegistro"], 
                     "nombre_completo": row["nombre_completo"], 
-                    "fecha": fecha, 
+                    "fecha_registro": fecha_registro, 
                     "hora_entrada": str(row["hora_entrada"]) if row["hora_entrada"] is not None else None, 
                     "hora_entrada_digitada": str(row["hora_entrada_digitada"]) if row["hora_entrada_digitada"] is not None else None, 
                     "hora_entrada_marcaje": str(row["hora_entrada_marcaje"]) if row["hora_entrada_marcaje"] is not None else None, 
@@ -324,14 +324,14 @@ class Autorizacion_Service():
                     "diferencia": row["diferencia"], 
                     "total_horas_autorizables": row["total_horas_autorizables"], 
                     "horas_autorizadas": row["horas_autorizadas"], 
-                    "autorizado": row["autorizado"], 
-                    "observacion": row["observacion"], 
-                    "usuario_autorizacion": row["usuario_autorizacion"], 
+                    "autorizado_por_supervisor": row["autorizado_por_supervisor"], 
+                    "observacion_autorizacion": row["observacion_autorizacion"], 
+                    "idUsuario_autorizacion": row["idUsuario_autorizacion"], 
                     "fecha_autorizacion": row["fecha_autorizacion"], 
                 }
 
-                if autorizacion["usuario_autorizacion"] is not None:
-                    usuario = Usuario_Service.getUsuarioById_service(db, autorizacion["usuario_autorizacion"])
+                if autorizacion["idUsuario_autorizacion"] is not None:
+                    usuario = Usuario_Service.getUsuarioById_service(db, autorizacion["idUsuario_autorizacion"])
                 else:
                     usuario = None
 
@@ -343,7 +343,7 @@ class Autorizacion_Service():
                 autorizaciones.append(autorizacion)
 
             
-            departamento = Departamento_Service.getDepartamentoById_service(db, idDepartment)
+            departamento = Departamento_Service.getDepartamentoById_service(db, idDepartamento)
             encabezado = {
                 "nombreDepartamento": departamento["name"],
                 "from_date": from_date,
@@ -356,25 +356,25 @@ class Autorizacion_Service():
             raise Exception (f"No se pudo obtener autorizacion en el servicio: {str(ex)}")
     
     @staticmethod
-    def get_detalles_pendientes_reporte_service(db, from_date, to_date, idDepartment):
+    def get_detalles_pendientes_reporte_service(db, from_date, to_date, idDepartamento):
         try:
-            data = AutorizacionRepository.get_detalles_pendientes_reporte(db, from_date, to_date, idDepartment)
+            data = AutorizacionRepository.get_detalles_pendientes_reporte(db, from_date, to_date, idDepartamento)
             autorizaciones = []
             
             for row in data:   
-                fecha = row["fecha"].strftime("%Y-%m-%d")
+                fecha_registro = row["fecha_registro"].strftime("%Y-%m-%d")
                 autorizacion = {
                     "badgeNumber": row["badgeNumber"], 
                     "idEmpleado": row["idEmpleado"], 
                     "idRegistro": row["idRegistro"], 
                     "nombre_completo": row["nombre_completo"], 
-                    "fecha": fecha, 
+                    "fecha_registro": fecha_registro, 
                     "diferencia": row["diferencia"], 
                 }
 
                 autorizaciones.append(autorizacion)
             
-            departamento = Departamento_Service.getDepartamentoById_service(db, idDepartment)
+            departamento = Departamento_Service.getDepartamentoById_service(db, idDepartamento)
             encabezado = {
                 "nombreDepartamento": departamento["name"],
                 "from_date": from_date,
@@ -387,9 +387,9 @@ class Autorizacion_Service():
             raise Exception (f"No se pudo obtener autorizacion en el servicio: {str(ex)}")
     
     @staticmethod
-    def get_resumen_horas_autorizadas_reporte_service(db, from_date, to_date, idDepartment):
+    def get_resumen_horas_autorizadas_reporte_service(db, from_date, to_date, idDepartamento):
         try:
-            data = AutorizacionRepository.get_resumen_horas_autorizadas_reporte(db, from_date, to_date, idDepartment)
+            data = AutorizacionRepository.get_resumen_horas_autorizadas_reporte(db, from_date, to_date, idDepartamento)
             autorizaciones = []
             
             for row in data:   
@@ -401,7 +401,7 @@ class Autorizacion_Service():
 
                 autorizaciones.append(autorizacion)
             
-            departamento = Departamento_Service.getDepartamentoById_service(db, idDepartment)
+            departamento = Departamento_Service.getDepartamentoById_service(db, idDepartamento)
             encabezado = {
                 "nombreDepartamento": departamento["name"],
                 "from_date": from_date,
@@ -414,9 +414,9 @@ class Autorizacion_Service():
             raise Exception (f"No se pudo obtener autorizacion en el servicio: {str(ex)}")
     
     @staticmethod
-    def get_horas_autorizadas_por_empleado_linea_fecha_service(db, from_date, to_date, idDepartment):
+    def get_horas_autorizadas_por_empleado_linea_fecha_service(db, from_date, to_date, idDepartamento):
         try:
-            data = AutorizacionRepository.get_horas_autorizadas_por_empleado_linea_fecha(db, from_date, to_date, idDepartment)
+            data = AutorizacionRepository.get_horas_autorizadas_por_empleado_linea_fecha(db, from_date, to_date, idDepartamento)
             autorizaciones = {}
             
             for row in data:   
@@ -431,7 +431,7 @@ class Autorizacion_Service():
                         "fechas": {}
                     } 
 
-                autorizaciones[idEmpleado]["fechas"][row["fecha"].strftime("%Y-%m-%d")] = {
+                autorizaciones[idEmpleado]["fechas"][row["fecha_registro"].strftime("%Y-%m-%d")] = {
                     "horas": float(row["horas_autorizadas"]),
                     "linea": row["nameLinea"]
                 }
@@ -439,7 +439,7 @@ class Autorizacion_Service():
             
             autorizacionesList = list(autorizaciones.values())
             
-            departamento = Departamento_Service.getDepartamentoById_service(db, idDepartment)
+            departamento = Departamento_Service.getDepartamentoById_service(db, idDepartamento)
             encabezado = {
                 "nombreDepartamento": departamento["name"],
                 "from_date": from_date,
@@ -452,9 +452,9 @@ class Autorizacion_Service():
             raise Exception (f"No se pudo obtener autorizacion en el servicio: {str(ex)}")
     
     @staticmethod
-    def get_horas_autorizadas_por_empleado_linea_service(db, from_date, to_date, idDepartment):
+    def get_horas_autorizadas_por_empleado_linea_service(db, from_date, to_date, idDepartamento):
         try:
-            data = AutorizacionRepository.get_horas_autorizadas_por_empleado_linea(db, from_date, to_date, idDepartment)
+            data = AutorizacionRepository.get_horas_autorizadas_por_empleado_linea(db, from_date, to_date, idDepartamento)
             autorizaciones = {}
             
             for row in data:   
@@ -477,9 +477,9 @@ class Autorizacion_Service():
             
             autorizacionesList = list(autorizaciones.values())
             
-            departamento = Departamento_Service.getDepartamentoById_service(db, idDepartment)
+            departamento = Departamento_Service.getDepartamentoById_service(db, idDepartamento)
             encabezado = {
-                "idDepartment": idDepartment,
+                "idDepartamento": idDepartamento,
                 "nombreDepartamento": departamento["name"],
                 "from_date": from_date,
                 "to_date": to_date,
@@ -492,9 +492,9 @@ class Autorizacion_Service():
     
     # Primera parte del reporte resumen_horas_autorizadas_lineas_general.xlsm 
     @staticmethod
-    def get_resumen_horas_autorizadas_centros_de_costo_service(db, from_date, to_date, idDepartment):
+    def get_resumen_horas_autorizadas_centros_de_costo_service(db, from_date, to_date, idDepartamento):
         try:
-            data = AutorizacionRepository.get_resumen_horas_autorizadas_centros_de_costo(db, from_date, to_date, idDepartment)
+            data = AutorizacionRepository.get_resumen_horas_autorizadas_centros_de_costo(db, from_date, to_date, idDepartamento)
             autorizaciones = []
             
             for row in data:   
@@ -507,9 +507,9 @@ class Autorizacion_Service():
 
                 autorizaciones.append(autorizacion)
             
-            departamento = Departamento_Service.getDepartamentoById_service(db, idDepartment)
+            departamento = Departamento_Service.getDepartamentoById_service(db, idDepartamento)
             encabezado = {
-                "idDepartment": idDepartment,
+                "idDepartamento": idDepartamento,
                 "nombreDepartamento": departamento["name"],
                 "from_date": from_date,
                 "to_date": to_date,
@@ -522,9 +522,9 @@ class Autorizacion_Service():
 
     # Segunda parte del reporte resumen_horas_autorizadas_lineas_general.xlsm 
     @staticmethod        
-    def get_resumen_horas_autorizadas_centros_asignados_service(db, from_date, to_date, idDepartment):
+    def get_resumen_horas_autorizadas_centros_asignados_service(db, from_date, to_date, idDepartamento):
         try:
-            data = AutorizacionRepository.get_resumen_horas_autorizadas_centros_asignados(db, from_date, to_date, idDepartment)
+            data = AutorizacionRepository.get_resumen_horas_autorizadas_centros_asignados(db, from_date, to_date, idDepartamento)
             autorizaciones = {}
             
             for row in data:   
@@ -547,9 +547,9 @@ class Autorizacion_Service():
             
             autorizacionesList = list(autorizaciones.values())
             
-            departamento = Departamento_Service.getDepartamentoById_service(db, idDepartment)
+            departamento = Departamento_Service.getDepartamentoById_service(db, idDepartamento)
             encabezado = {
-                "idDepartment": idDepartment,
+                "idDepartamento": idDepartamento,
                 "nombreDepartamento": departamento["name"],
                 "from_date": from_date,
                 "to_date": to_date,
@@ -562,9 +562,9 @@ class Autorizacion_Service():
     
     # Segunda parte del reporte resumen_horas_autorizadas_lineas_general.xlsm 
     @staticmethod        
-    def get_resumen_horas_autorizadas_lineas_asignados_service(db, from_date, to_date, idDepartment):
+    def get_resumen_horas_autorizadas_lineas_asignados_service(db, from_date, to_date, idDepartamento):
         try:
-            data = AutorizacionRepository.get_resumen_horas_autorizadas_lineas_asignados(db, from_date, to_date, idDepartment)
+            data = AutorizacionRepository.get_resumen_horas_autorizadas_lineas_asignados(db, from_date, to_date, idDepartamento)
             autorizaciones = {}
             
             for row in data:   
@@ -587,9 +587,9 @@ class Autorizacion_Service():
             
             autorizacionesList = list(autorizaciones.values())
             
-            departamento = Departamento_Service.getDepartamentoById_service(db, idDepartment)
+            departamento = Departamento_Service.getDepartamentoById_service(db, idDepartamento)
             encabezado = {
-                "idDepartment": idDepartment,
+                "idDepartamento": idDepartamento,
                 "nombreDepartamento": departamento["name"],
                 "from_date": from_date,
                 "to_date": to_date,
@@ -602,9 +602,9 @@ class Autorizacion_Service():
         
      # Cuarta parte del reporte resumen_horas_autorizadas_lineas_general.xlsm 
     @staticmethod
-    def get_resumen_horas_autorizadas_lineas_service(db, from_date, to_date, idDepartment):
+    def get_resumen_horas_autorizadas_lineas_service(db, from_date, to_date, idDepartamento):
         try:
-            data = AutorizacionRepository.get_resumen_horas_autorizadas_lineas(db, from_date, to_date, idDepartment)
+            data = AutorizacionRepository.get_resumen_horas_autorizadas_lineas(db, from_date, to_date, idDepartamento)
             autorizaciones = []
             
             for row in data:   
@@ -615,9 +615,9 @@ class Autorizacion_Service():
 
                 autorizaciones.append(autorizacion)
             
-            departamento = Departamento_Service.getDepartamentoById_service(db, idDepartment)
+            departamento = Departamento_Service.getDepartamentoById_service(db, idDepartamento)
             encabezado = {
-                "idDepartment": idDepartment,
+                "idDepartamento": idDepartamento,
                 "nombreDepartamento": departamento["name"],
                 "from_date": from_date,
                 "to_date": to_date,

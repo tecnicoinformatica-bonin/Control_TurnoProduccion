@@ -3,12 +3,12 @@ from app.extensions.slugify import Slugify
 
 class Departamento_Service():
     @staticmethod
-    def getDepartamentoById_service(db, idDepartment):
+    def getDepartamentoById_service(db, idDepartamento):
         try:
-            data = DepartamentoRepository.getDepartamentoById(db, idDepartment)
+            data = DepartamentoRepository.getDepartamentoById(db, idDepartamento)
             department = {
-                "idDepartment": data[0],
-                "name": data[1],
+                "idDepartamento": data[0],
+                "nombre_departamento": data[1],
                 "aplica_horas_extra" : data[2],
                 "nameSlug": Slugify.slugify(data[1]),
                 "dept_color": data[3],
@@ -25,8 +25,8 @@ class Departamento_Service():
             departments = []
             for row in data:
                 department = {
-                    "idDepartment": row[0],
-                    "name": row[1],
+                    "idDepartamento": row[0],
+                    "nombre_departamento": row[1],
                     "aplica_horas_extra" : row[2],
                     "nameSlug": Slugify.slugify(row[1]),
                     "dept_color": row[3],
@@ -44,8 +44,8 @@ class Departamento_Service():
             departments = []
             for row in data:
                 department = {
-                    "idDepartment": row["idDepartment"],
-                    "name": row["name"],
+                    "idDepartamento": row["idDepartamento"],
+                    "nombre_departamento": row["nombre_departamento"],
                     "asignado" : True if row["asignado"] == 1 else False,
                 }
                 departments.append(department)
@@ -61,8 +61,8 @@ class Departamento_Service():
             departamentos = []
             for row in data:
                 departamento = {
-                    "idDepartment": row[0],
-                    "name": row[1],
+                    "idDepartamento": row[0],
+                    "nombre_departamento": row[1],
                     "aplica_horas_extra" : row[2],
                     "nameSlug": Slugify.slugify(row[1]),
                     "dept_color": row[3],
@@ -76,14 +76,14 @@ class Departamento_Service():
     @staticmethod
     def createDepartamento_service(db, data):
         try:
-            name = data.get("name")
+            nombre_departamento = data.get("nombre_departamento")
             aplica_horas_extra = bool(data.get("aplica_horas_extra"))
             dept_color = data.get("dept_color")
 
-            if not name:
+            if not nombre_departamento:
                 return {"error": "ID y Nombre del departamento son requeridos."}
             
-            return DepartamentoRepository.createDepartamento(db, name, aplica_horas_extra, dept_color)
+            return DepartamentoRepository.createDepartamento(db, nombre_departamento, aplica_horas_extra, dept_color)
         
         except Exception as ex:
             return {"error": f"No se pudo crear el departamento en el servicio {str(ex)}"}
@@ -91,15 +91,15 @@ class Departamento_Service():
     @staticmethod
     def updateDepartamento_service(db, data):
         try:
-            idDepartment = data.get("idDepartment")
-            name = data.get("name")
+            idDepartamento = data.get("idDepartamento")
+            nombre_departamento = data.get("nombre_departamento")
             aplica_horas_extra = bool(data.get("aplica_horas_extra"))
             dept_color = data.get("dept_color")
 
-            if not idDepartment or not name:
+            if not idDepartamento or not nombre_departamento:
                 return {"error": "ID y Nombre del departamento son requeridos."}
             
-            return DepartamentoRepository.updateDepartamento(db, idDepartment, name, aplica_horas_extra, dept_color)
+            return DepartamentoRepository.updateDepartamento(db, idDepartamento, nombre_departamento, aplica_horas_extra, dept_color)
         
         except Exception as ex:
             return {"error": f"No se pudo modificar el departamento en el servicio: {str(ex)}"}
@@ -107,12 +107,12 @@ class Departamento_Service():
     @staticmethod
     def deleteDepartamento_service(db, data):
         try:
-            idDepartment = data.get("idDepartment")
+            idDepartamento = data.get("idDepartamento")
             
-            if not idDepartment:
+            if not idDepartamento:
                 return {"error": "ID del departamento es requerido."}
             
-            return DepartamentoRepository.deleteDepartamento(db, idDepartment)
+            return DepartamentoRepository.deleteDepartamento(db, idDepartamento)
         
         except Exception as ex:
             return {"error": f"No se pudo eliminar el departamento en el servicio: {str(ex)}"}

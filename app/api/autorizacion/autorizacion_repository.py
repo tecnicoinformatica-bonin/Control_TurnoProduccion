@@ -37,7 +37,7 @@ class AutorizacionRepository:
 
             query = """
             SELECT 
-                tah.fecha,
+                tah.fecha_registro,
                 tah.idEmpleado,
                 CONCAT_WS(' ',
                     te.firstName,
@@ -57,14 +57,14 @@ class AutorizacionRepository:
             LEFT JOIN 
                 turnos_marcaje_importado tmi 
                 ON tah.idEmpleado = tmi.idEmpleado 
-                AND tah.fecha = tmi.fecha 
+                AND tah.fecha_registro = tmi.fecha_registro 
             LEFT JOIN 
                 turnos_empleado te 
                 ON tah.idEmpleado = te.idEmpleado 
             WHERE 
                 tah.idEmpleado = %s
-                AND tah.fecha >= %s
-                AND tah.fecha <= %s
+                AND tah.fecha_registro >= %s
+                AND tah.fecha_registro <= %s
             """
 
             cursor.execute(query, (idEmpleado, from_date, to_date,))
@@ -128,7 +128,7 @@ class AutorizacionRepository:
                 cursor.close()
     
     @staticmethod
-    def get_detalles_autorizaciones(db, from_date, to_date, idDepartment):
+    def get_detalles_autorizaciones(db, from_date, to_date, idDepartamento):
         cursor = None
         
         try: 
@@ -140,9 +140,9 @@ class AutorizacionRepository:
                 x.total_horas - total_digitado AS diferencia,
                 x.total_horas AS total_horas_autorizables,    
                 tah.horas_autorizadas,
-                COALESCE(tah.autorizado, 0) AS autorizado,
-                tah.observacion,
-                tah.usuario_autorizacion,
+                COALESCE(tah.autorizado_por_supervisor, 0) AS autorizado_por_supervisor,
+                tah.observacion_autorizacion,
+                tah.idUsuario_autorizacion,
                 tah.fecha_autorizacion
             FROM (SELECT
                 tr.idEmpleado,
@@ -153,7 +153,7 @@ class AutorizacionRepository:
                     te.lastName,
                     te.lastName2
                 ) AS nombre_completo,
-                tr.fecha,
+                tr.fecha_registro,
                 th.hora_inicio AS hora_entrada,
                 tr.hora_inicio AS hora_entrada_digitada,
                 tmi.entrada_area  AS hora_entrada_marcaje,
@@ -186,19 +186,19 @@ class AutorizacionRepository:
             INNER JOIN turnos_horario th
                 ON th.idHorario = te.idHorario
             INNER JOIN turnos_marcaje_importado tmi
-                ON tmi.idEmpleado = tr.idEmpleado AND tmi.fecha = tr.fecha
-            WHERE tr.fecha >= %s
-            AND tr.fecha <= %s
-            AND te.idDepartment = %s
+                ON tmi.idEmpleado = tr.idEmpleado AND tmi.fecha_registro = tr.fecha_registro
+            WHERE tr.fecha_registro >= %s
+            AND tr.fecha_registro <= %s
+            AND te.idDepartamento = %s
             AND te.idCentro NOT IN (1, 19)
             ) x
             LEFT JOIN turnos_autorizacion_horas tah
                 ON tah.idEmpleado = x.idEmpleado
-                AND tah.fecha = x.fecha
+                AND tah.fecha_registro = x.fecha_registro
             WHERE x.total_horas  > 0 
             ORDER BY x.idEmpleado 
             """
-            cursor.execute(query, (from_date, to_date, idDepartment,))
+            cursor.execute(query, (from_date, to_date, idDepartamento,))
 
             autorizaciones = cursor.fetchall()
 
@@ -216,12 +216,12 @@ class AutorizacionRepository:
     def guardar_autorizacion(
             db, 
             idEmpleado,
-            fecha,
+            fecha_registro,
             horas_autorizadas,
-            autorizado,
-            observacion,
+            autorizado_por_supervisor,
+            observacion_autorizacion,
             fecha_autorizacion,
-            usuario_autorizacion,
+            idUsuario_autorizacion,
             idRegistro
         ):
         cursor = None
@@ -232,12 +232,12 @@ class AutorizacionRepository:
             query = """
                 INSERT INTO turnos_autorizacion_horas (
                     idEmpleado,
-                    fecha,
+                    fecha_registro,
                     horas_autorizadas,
-                    autorizado,
-                    observacion,
+                    autorizado_por_supervisor,
+                    observacion_autorizacion,
                     fecha_autorizacion,
-                    usuario_autorizacion,
+                    idUsuario_autorizacion,
                     idRegistro
                 )
                 VALUES (
@@ -252,19 +252,19 @@ class AutorizacionRepository:
                 )
                 ON DUPLICATE KEY UPDATE
                     horas_autorizadas = VALUES(horas_autorizadas),
-                    autorizado = VALUES(autorizado),
-                    observacion = VALUES(observacion),
-                    usuario_autorizacion = VALUES(usuario_autorizacion),
+                    autorizado_por_supervisor = VALUES(autorizado_por_supervisor),
+                    observacion_autorizacion = VALUES(observacion_autorizacion),
+                    idUsuario_autorizacion = VALUES(idUsuario_autorizacion),
                     fecha_autorizacion = %s;
                 """
             cursor.execute(query, (
                 idEmpleado,
-                fecha,
+                fecha_registro,
                 horas_autorizadas,
-                autorizado,
-                observacion,
+                autorizado_por_supervisor,
+                observacion_autorizacion,
                 fecha_autorizacion,
-                usuario_autorizacion,
+                idUsuario_autorizacion,
                 idRegistro,
                 fecha_autorizacion
             ))
@@ -274,12 +274,12 @@ class AutorizacionRepository:
             newAutorizacion = {
                 "idAutorizacion": cursor.lastrowid, 
                 "idEmpleado": idEmpleado,
-                "fecha": fecha,
+                "fecha_registro": fecha_registro,
                 "horas_autorizadas": horas_autorizadas,
-                "autorizado": autorizado,
-                "observacion": observacion,
+                "autorizado_por_supervisor": autorizado_por_supervisor,
+                "observacion_autorizacion": observacion_autorizacion,
                 "fecha_autorizacion": fecha_autorizacion,
-                "usuario_autorizacion": usuario_autorizacion,
+                "idUsuario_autorizacion": idUsuario_autorizacion,
                 "idRegistro": idRegistro,
             }
 
@@ -296,7 +296,7 @@ class AutorizacionRepository:
 
     """ REPORTE """
     @staticmethod
-    def get_detalles_autorizaciones_reporte(db, from_date, to_date, idDepartment):
+    def get_detalles_autorizaciones_reporte(db, from_date, to_date, idDepartamento):
         cursor = None
         
         try: 
@@ -308,9 +308,9 @@ class AutorizacionRepository:
                 x.total_horas - total_digitado AS diferencia,
                 x.total_horas AS total_horas_autorizables,    
                 tah.horas_autorizadas,
-                COALESCE(tah.autorizado, 0) AS autorizado,
-                tah.observacion,
-                tah.usuario_autorizacion,
+                COALESCE(tah.autorizado_por_supervisor, 0) AS autorizado_por_supervisor,
+                tah.observacion_autorizacion,
+                tah.idUsuario_autorizacion,
                 tah.fecha_autorizacion
             FROM (SELECT
                 tr.badgeNumber,
@@ -323,7 +323,7 @@ class AutorizacionRepository:
                     te.lastName,
                     te.lastName2
                 ) AS nombre_completo,
-                tr.fecha,
+                tr.fecha_registro,
                 th.hora_inicio AS hora_entrada,
                 tr.hora_inicio AS hora_entrada_digitada,
                 tmi.entrada_area  AS hora_entrada_marcaje,
@@ -356,18 +356,18 @@ class AutorizacionRepository:
             INNER JOIN turnos_horario th
                 ON th.idHorario = te.idHorario
             INNER JOIN turnos_marcaje_importado tmi
-                ON tmi.idEmpleado = tr.idEmpleado AND tmi.fecha = tr.fecha
-            WHERE tr.fecha >= %s
-            AND tr.fecha <= %s
-            AND te.idDepartment = %s
+                ON tmi.idEmpleado = tr.idEmpleado AND tmi.fecha_registro = tr.fecha_registro
+            WHERE tr.fecha_registro >= %s
+            AND tr.fecha_registro <= %s
+            AND te.idDepartamento = %s
             ) x
             LEFT JOIN turnos_autorizacion_horas tah
                 ON tah.idEmpleado = x.idEmpleado
-                AND tah.fecha = x.fecha
+                AND tah.fecha_registro = x.fecha_registro
             WHERE x.total_horas  > 0 AND NOT x.idCentro IN (1)
             ORDER BY x.idEmpleado 
             """
-            cursor.execute(query, (from_date, to_date, idDepartment,))
+            cursor.execute(query, (from_date, to_date, idDepartamento,))
 
             autorizaciones = cursor.fetchall()
 
@@ -381,7 +381,7 @@ class AutorizacionRepository:
                 cursor.close()
     
     @staticmethod
-    def get_detalles_pendientes_reporte(db, from_date, to_date, idDepartment):
+    def get_detalles_pendientes_reporte(db, from_date, to_date, idDepartamento):
         cursor = None
         
         try: 
@@ -392,7 +392,7 @@ class AutorizacionRepository:
                 x.*,
                 x.total_horas - x.total_digitado AS diferencia,
                 x.total_horas AS total_horas_autorizables,
-                COALESCE(tah.autorizado, 0) AS autorizado
+                COALESCE(tah.autorizado_por_supervisor, 0) AS autorizado_por_supervisor
             FROM (SELECT
                 tr.badgeNumber,
                 tr.idRegistro,
@@ -404,7 +404,7 @@ class AutorizacionRepository:
                     te.lastName2
                 ) AS nombre_completo,
                 tr.idCentro,
-                tr.fecha,
+                tr.fecha_registro,
                 COALESCE(tr.diferencia_horas, 0) AS total_digitado,
                 tmi.total_horas AS total_horas
             FROM turnos_registro tr
@@ -413,23 +413,23 @@ class AutorizacionRepository:
                 ON te.idEmpleado = tr.idEmpleado
             INNER JOIN 
                 turnos_marcaje_importado tmi
-                ON tmi.idEmpleado = tr.idEmpleado AND tmi.fecha = tr.fecha
+                ON tmi.idEmpleado = tr.idEmpleado AND tmi.fecha_registro = tr.fecha_registro
             WHERE 
-                tr.fecha >= %s
-                AND tr.fecha <= %s
-                AND te.idDepartment = %s
+                tr.fecha_registro >= %s
+                AND tr.fecha_registro <= %s
+                AND te.idDepartamento = %s
             ) x
             LEFT JOIN turnos_autorizacion_horas tah
                 ON tah.idEmpleado = x.idEmpleado
-                AND tah.fecha = x.fecha
+                AND tah.fecha_registro = x.fecha_registro
             WHERE 
                 x.total_horas > 0 
-                AND COALESCE(tah.autorizado, 0) <> 1
+                AND COALESCE(tah.autorizado_por_supervisor, 0) <> 1
                 AND (x.total_horas - x.total_digitado) > 0
                 AND NOT x.idCentro IN (1)
             ORDER BY x.idEmpleado 
             """
-            cursor.execute(query, (from_date, to_date, idDepartment,))
+            cursor.execute(query, (from_date, to_date, idDepartamento,))
 
             autorizaciones = cursor.fetchall()
 
@@ -443,7 +443,7 @@ class AutorizacionRepository:
                 cursor.close()
     
     @staticmethod
-    def get_resumen_horas_autorizadas_reporte(db, from_date, to_date, idDepartment):
+    def get_resumen_horas_autorizadas_reporte(db, from_date, to_date, idDepartamento):
         cursor = None
         
         try: 
@@ -467,16 +467,16 @@ class AutorizacionRepository:
                 turnos_empleado te
                 ON te.idEmpleado = tah.idEmpleado 
             WHERE 
-                tah.fecha >= %s
-                AND tah.fecha <= %s
-                AND te.idDepartment = %s
+                tah.fecha_registro >= %s
+                AND tah.fecha_registro <= %s
+                AND te.idDepartamento = %s
                 AND te.idCentro NOT IN (1, 19)
             GROUP BY tah.idEmpleado 
             ORDER BY tah.idEmpleado
             ) x
             WHERE x.suma_horas_autorizadas > 0
             """
-            cursor.execute(query, (from_date, to_date, idDepartment,))
+            cursor.execute(query, (from_date, to_date, idDepartamento,))
 
             autorizaciones = cursor.fetchall()
 
@@ -490,7 +490,7 @@ class AutorizacionRepository:
                 cursor.close()
     
     @staticmethod
-    def get_horas_autorizadas_por_empleado_linea_fecha(db, from_date, to_date, idDepartment):
+    def get_horas_autorizadas_por_empleado_linea_fecha(db, from_date, to_date, idDepartamento):
         cursor = None
         
         try: 
@@ -505,7 +505,7 @@ class AutorizacionRepository:
                     te.lastName,
                     te.lastName2
                 ) AS nombre_completo,
-                tah.fecha,
+                tah.fecha_registro,
                 tcdc.nombreCentro,
                 COALESCE(tl.nameLinea, tcdc.nombreCentro) AS nameLinea,
                 tah.horas_autorizadas
@@ -523,12 +523,12 @@ class AutorizacionRepository:
                 turnos_linea tl
                 ON tl.idLinea = tr.idLinea 
             WHERE 
-                tah.fecha >= %s
-                AND tah.fecha <= %s
-                AND te.idDepartment = %s
+                tah.fecha_registro >= %s
+                AND tah.fecha_registro <= %s
+                AND te.idDepartamento = %s
             ORDER BY tah.idEmpleado
             """
-            cursor.execute(query, (from_date, to_date, idDepartment,))
+            cursor.execute(query, (from_date, to_date, idDepartamento,))
 
             autorizaciones = cursor.fetchall()
 
@@ -542,7 +542,7 @@ class AutorizacionRepository:
                 cursor.close()
     
     @staticmethod
-    def get_horas_autorizadas_por_empleado_linea(db, from_date, to_date, idDepartment):
+    def get_horas_autorizadas_por_empleado_linea(db, from_date, to_date, idDepartamento):
         cursor = None
         
         try: 
@@ -574,13 +574,13 @@ class AutorizacionRepository:
                 turnos_linea tl
                 ON tl.idLinea = tr.idLinea 
             WHERE 
-                tah.fecha >= %s
-                AND tah.fecha <= %s
-                AND te.idDepartment = %s
+                tah.fecha_registro >= %s
+                AND tah.fecha_registro <= %s
+                AND te.idDepartamento = %s
             GROUP BY tah.idEmpleado, tcdc.nombreCentro, tl.nameLinea 
             ORDER BY tah.idEmpleado
             """
-            cursor.execute(query, (from_date, to_date, idDepartment,))
+            cursor.execute(query, (from_date, to_date, idDepartamento,))
 
             autorizaciones = cursor.fetchall()
 
@@ -595,7 +595,7 @@ class AutorizacionRepository:
     
     # Primera parte del reporte resumen_horas_autorizadas_lineas_general.xlsm 
     @staticmethod
-    def get_resumen_horas_autorizadas_centros_de_costo(db, from_date, to_date, idDepartment):
+    def get_resumen_horas_autorizadas_centros_de_costo(db, from_date, to_date, idDepartamento):
         cursor = None
         
         try: 
@@ -619,9 +619,9 @@ class AutorizacionRepository:
                 INNER JOIN turnos_centro_de_costo tcdc
                     ON tcdc.idCentro = tr.idCentro
                 WHERE
-                    tah.fecha >= %s
-                    AND tah.fecha <= %s
-                    AND tcdc.idDepartment = %s
+                    tah.fecha_registro >= %s
+                    AND tah.fecha_registro <= %s
+                    AND tcdc.idDepartamento = %s
                     AND tcdc.idCentro NOT IN (1, 19)
                 GROUP BY tcdc.nombreCentro
             ) cc
@@ -641,9 +641,9 @@ class AutorizacionRepository:
                 LEFT JOIN turnos_linea tl
                     ON tl.idLinea = tr.idLinea
                 WHERE
-                    tah.fecha >= %s
-                    AND tah.fecha <= %s
-                    AND tcdc.idDepartment = %s
+                    tah.fecha_registro >= %s
+                    AND tah.fecha_registro <= %s
+                    AND tcdc.idDepartamento = %s
                     AND tcdc.idCentro NOT IN (1, 19)
                 GROUP BY
                     COALESCE(
@@ -653,11 +653,11 @@ class AutorizacionRepository:
             ) li
                 ON li.nombreLinea = c.nombreCentro
             WHERE
-                c.idDepartment = %s
+                c.idDepartamento = %s
                 AND c.idCentro NOT IN (1, 19)
             ORDER BY c.nombreCentro;
             """
-            cursor.execute(query, (from_date, to_date, idDepartment, from_date, to_date, idDepartment, idDepartment,))
+            cursor.execute(query, (from_date, to_date, idDepartamento, from_date, to_date, idDepartamento, idDepartamento,))
 
             autorizaciones = cursor.fetchall()
 
@@ -672,7 +672,7 @@ class AutorizacionRepository:
     
     # Segunda parte parte del reporte resumen_horas_autorizadas_lineas_general.xlsm 
     @staticmethod
-    def get_resumen_horas_autorizadas_centros_asignados(db, from_date, to_date, idDepartment):
+    def get_resumen_horas_autorizadas_centros_asignados(db, from_date, to_date, idDepartamento):
         cursor = None
         
         try: 
@@ -688,7 +688,7 @@ class AutorizacionRepository:
             INNER JOIN 	
                 turnos_registro tr
                 ON tr.idCentro = tcdc.idCentro 
-                AND tr.fecha >= %s AND tr.fecha <= %s
+                AND tr.fecha_registro >= %s AND tr.fecha_registro <= %s
             LEFT JOIN 
                 turnos_linea tl 
                 ON tl.idLinea = tr.idLinea 
@@ -696,12 +696,12 @@ class AutorizacionRepository:
                 turnos_autorizacion_horas tah 
                 ON tah.idRegistro = tr.idRegistro 
             WHERE 
-                tcdc.idDepartment = %s
+                tcdc.idDepartamento = %s
                 AND tcdc.idCentro NOT IN (1, 19)
             GROUP BY tah.idRegistro, tcdc.nombreCentro, tl.nameLinea
             ORDER BY tcdc.nombreCentro 
             """
-            cursor.execute(query, (from_date, to_date, idDepartment,))
+            cursor.execute(query, (from_date, to_date, idDepartamento,))
 
             autorizaciones = cursor.fetchall()
 
@@ -716,7 +716,7 @@ class AutorizacionRepository:
     
     # Tercera parte parte del reporte resumen_horas_autorizadas_lineas_general.xlsm 
     @staticmethod
-    def get_resumen_horas_autorizadas_lineas_asignados(db, from_date, to_date, idDepartment):
+    def get_resumen_horas_autorizadas_lineas_asignados(db, from_date, to_date, idDepartamento):
         cursor = None
         
         try: 
@@ -736,9 +736,9 @@ class AutorizacionRepository:
             LEFT JOIN turnos_linea tl
                 ON tl.idLinea = tr.idLinea
             WHERE
-                tah.fecha >= %s
-                AND tah.fecha <= %s
-                AND tcdc.idDepartment = %s
+                tah.fecha_registro >= %s
+                AND tah.fecha_registro <= %s
+                AND tcdc.idDepartamento = %s
                 AND (
                     tl.idLinea IS NULL
                     OR tl.idLinea NOT IN (9)
@@ -750,7 +750,7 @@ class AutorizacionRepository:
             ORDER BY
                 tcdc.nombreCentro;
             """
-            cursor.execute(query, (from_date, to_date, idDepartment,))
+            cursor.execute(query, (from_date, to_date, idDepartamento,))
 
             autorizaciones = cursor.fetchall()
 
@@ -765,7 +765,7 @@ class AutorizacionRepository:
     
     # Cuarta parte parte del reporte resumen_horas_autorizadas_lineas_general.xlsm 
     @staticmethod
-    def get_resumen_horas_autorizadas_lineas(db, from_date, to_date, idDepartment):
+    def get_resumen_horas_autorizadas_lineas(db, from_date, to_date, idDepartamento):
         cursor = None
         
         try: 
@@ -783,16 +783,16 @@ class AutorizacionRepository:
             LEFT JOIN turnos_linea tl
                 ON tl.idLinea = tr.idLinea
             WHERE
-                tah.fecha >= %s
-                AND tah.fecha <= %s
-                AND tcdc.idDepartment = %s
+                tah.fecha_registro >= %s
+                AND tah.fecha_registro <= %s
+                AND tcdc.idDepartamento = %s
                 AND tcdc.idCentro NOT IN (1, 19)
             GROUP BY
                 COALESCE(tl.nameLinea, tcdc.nombreCentro)
             ORDER BY
                 COALESCE(tl.nameLinea, tcdc.nombreCentro);
             """
-            cursor.execute(query, (from_date, to_date, idDepartment,))
+            cursor.execute(query, (from_date, to_date, idDepartamento,))
 
             autorizaciones = cursor.fetchall()
 

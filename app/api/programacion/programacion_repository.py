@@ -29,7 +29,7 @@ class ProgramacionRepository:
                 cursor.close()
     
     @staticmethod
-    def getCountsByLine(db, idProgramacion, idDepartment):
+    def getCountsByLine(db, idProgramacion, idDepartamento):
         cursor = None
 
         try:
@@ -46,14 +46,14 @@ class ProgramacionRepository:
             LEFT JOIN turnos_registro AS T0
                 ON T1.idLinea = T0.idLinea
                 AND T0.idProgramacion = %s
-            WHERE T1.idDepartment = %s
+            WHERE T1.idDepartamento = %s
             GROUP BY 
                 T1.idLinea,
                 T1.nameLinea,
                 T1.minimo_requerido
             """
 
-            cursor.execute(query, (idProgramacion, idDepartment,))
+            cursor.execute(query, (idProgramacion, idDepartamento,))
             detalles_total = cursor.fetchall()
 
             return detalles_total
@@ -91,7 +91,7 @@ class ProgramacionRepository:
                 cursor.close()
     
     @staticmethod
-    def getProgramacionByDateAndIdDepartment(db, fecha, idDepartment):
+    def getProgramacionByDateAndIdDepartment(db, fecha, idDepartamento):
         cursor = None
 
         try:
@@ -100,10 +100,10 @@ class ProgramacionRepository:
             query = """
             SELECT *
             FROM turnos_programacion
-            WHERE fecha = %s AND idDepartment = %s
+            WHERE fecha = %s AND idDepartamento = %s
             """
 
-            cursor.execute(query, (fecha,idDepartment,))
+            cursor.execute(query, (fecha,idDepartamento,))
             programacion = cursor.fetchone()
 
             return programacion
@@ -149,7 +149,7 @@ class ProgramacionRepository:
             query = """
             SELECT 
                 tpg.idProgramacion,
-                tpg.idDepartment,
+                tpg.idDepartamento,
                 tpg.fecha,
                 td.name AS departamento,
                 tue.nombre AS elaborado_por,
@@ -164,7 +164,7 @@ class ProgramacionRepository:
             FROM turnos_programacion tpg
             LEFT JOIN
                 turnos_departamento td 
-                ON tpg.idDepartment = td.idDepartment
+                ON tpg.idDepartamento = td.idDepartamento
             LEFT JOIN 
                 turnos_usuario tue 
                 ON tpg.elaborado_por = tue.idUsuario  
@@ -254,7 +254,7 @@ class ProgramacionRepository:
             query = f"""
             SELECT * 
             FROM turnos_programacion
-            WHERE idDepartment in ({placeholders})
+            WHERE idDepartamento in ({placeholders})
             ORDER BY fecha
             """
             cursor.execute(query, ids_Department)
@@ -284,7 +284,7 @@ class ProgramacionRepository:
             SELECT * 
             FROM turnos_programacion
             WHERE estado in ('BORRADOR', 'VERIFICADO')
-            AND idDepartment in ({placeholders})
+            AND idDepartamento in ({placeholders})
             ORDER BY fecha
             """
             cursor.execute(query, ids_Department)
@@ -314,7 +314,7 @@ class ProgramacionRepository:
             SELECT * 
             FROM turnos_programacion
             WHERE estado = 'CERRADO'
-            AND idDepartment in ({placeholders})
+            AND idDepartamento in ({placeholders})
             AND MONTH(fecha) = MONTH('{fecha_actual}')
             AND YEAR(fecha) = YEAR('{fecha_actual}')
             ORDER BY fecha
@@ -331,27 +331,27 @@ class ProgramacionRepository:
                 cursor.close()
 
     @staticmethod
-    def createProgramacion(db, fecha, idDepartment, elaborado_por, fecha_creacion, estado):
+    def createProgramacion(db, fecha, idDepartamento, elaborado_por, fecha_creacion, estado):
         cursor = None
 
         try: 
-            if(ProgramacionRepository.getProgramacionByDateAndIdDepartment(db, fecha, idDepartment)):
+            if(ProgramacionRepository.getProgramacionByDateAndIdDepartment(db, fecha, idDepartamento)):
                 return {"error": "ID del programacion de esa fecha ya existe para ese departamento."}
 
             cursor = db.connection.cursor()
             
             query = """
-                INSERT INTO turnos_programacion(fecha, idDepartment, elaborado_por, fecha_creacion, estado)
+                INSERT INTO turnos_programacion(fecha, idDepartamento, elaborado_por, fecha_creacion, estado)
                 VALUES (%s, %s, %s, %s, %s)
                 """
-            cursor.execute(query, (fecha, idDepartment, elaborado_por, fecha_creacion, estado,))
+            cursor.execute(query, (fecha, idDepartamento, elaborado_por, fecha_creacion, estado,))
             
             db.connection.commit()
 
             newProgramacion = {
                 "idProgramacion": cursor.lastrowid,
                 "fecha": fecha, 
-                "idDepartment": idDepartment, 
+                "idDepartamento": idDepartamento, 
                 "elaborado_por": elaborado_por, 
                 "estado": estado,        
                 "fecha_creacion": fecha_creacion,        
@@ -404,7 +404,7 @@ class ProgramacionRepository:
                 cursor.close()
 
     @staticmethod
-    def reOpenProgramacion(db, fecha, idDepartment, estado, fecha_reapertura, reabierto_por, motivo_reapertura):
+    def reOpenProgramacion(db, fecha, idDepartamento, estado, fecha_reapertura, reabierto_por, motivo_reapertura):
         cursor = None
 
         try: 
@@ -415,23 +415,23 @@ class ProgramacionRepository:
             
             query = """
                 UPDATE turnos_programacion SET estado = 'BORRADOR', fecha_reapertura = %s, reabierto_por = %s, motivo_reapertura = %s
-                WHERE fecha = %s AND idDepartment = %s
+                WHERE fecha = %s AND idDepartamento = %s
                 """
             
-            cursor.execute(query, (fecha_reapertura, reabierto_por, motivo_reapertura, fecha, idDepartment,))
+            cursor.execute(query, (fecha_reapertura, reabierto_por, motivo_reapertura, fecha, idDepartamento,))
             
             db.connection.commit()
 
             editedProgramacion = {
                 "fecha": fecha, 
-                "idDepartment": idDepartment, 
+                "idDepartamento": idDepartamento, 
                 "estado": estado, 
                 "fecha_reapertura": fecha_reapertura, 
                 "reabierto_por": reabierto_por, 
                 "motivo_reapertura": motivo_reapertura, 
             }
 
-            return {"mensaje": f"Programacion modificada correctamente. Fecha: {editedProgramacion['fecha']}, ID del Departamento: {editedProgramacion['idDepartment']}, Estado: {editedProgramacion['estado']}"}
+            return {"mensaje": f"Programacion modificada correctamente. Fecha: {editedProgramacion['fecha']}, ID del Departamento: {editedProgramacion['idDepartamento']}, Estado: {editedProgramacion['estado']}"}
 
         
         except Exception as ex:

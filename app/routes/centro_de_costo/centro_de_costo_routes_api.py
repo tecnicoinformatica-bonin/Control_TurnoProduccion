@@ -39,10 +39,10 @@ def createCentro_de_costo():
         schema:
           type: object
           properties:
-            nombreCentro:
+            nombre_centro:
               type: string
-              example: "nombreCentro"
-            idDepartment:
+              example: "nombre_centro"
+            idDepartamento:
               type: integer
               example: 1
     responses:
@@ -80,10 +80,10 @@ def updateCentro_de_costo():
             idCentro:
               type: integer
               example: 1
-            nombreCentro:
+            nombre_centro:
               type: string
-              example: "nombreCentro"
-            idDepartment:
+              example: "nombre_centro"
+            idDepartamento:
               type: integer
               example: 1
     responses:

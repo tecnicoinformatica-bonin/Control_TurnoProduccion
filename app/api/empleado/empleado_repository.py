@@ -92,10 +92,10 @@ class EmpleadoRepository:
                     te.lastName2
                 ) AS nombre_completo,
                 te.position,
-                td.name AS departamento,
-                tcdc.nombreCentro AS centro,
-                tl.nameLinea AS linea,
-                tp.proceso,
+                td.nombre_departamento AS departamento,
+                tcdc.nombre_centro AS centro,
+                tl.nombre_linea AS linea,
+                tp.nombre_proceso,
                 CASE
                     WHEN te.activo = 1
                     THEN 'Sí'
@@ -108,20 +108,23 @@ class EmpleadoRepository:
                 ) AS horario
             FROM turnos_empleado te
             LEFT JOIN
-                turnos_departamento td
-                ON td.idDepartment = te.idDepartment 
-            LEFT JOIN 
-                turnos_centro_de_costo tcdc
-                ON tcdc.idCentro = te.idCentro 
+                turnos_proceso tp
+                ON te.idProceso  = tp.idProceso
             LEFT JOIN
                 turnos_linea tl 
-                ON tl.idLinea = te.idLinea 
+                ON tp.idLinea = tl.idLinea
             LEFT JOIN 
-                turnos_proceso tp 
-                ON tp.idProceso = te.idProceso 
+                turnos_centro_de_costo tcdc
+                ON tl.idCentro = tcdc.idCentro
+            LEFT JOIN 
+                turnos_departamento td
+                ON tcdc.idDepartamento = td.idDepartamento
             LEFT JOIN
-                turnos_horario th
-                ON th.idHorario = te.idHorario 
+                turnos_turno tt
+                ON te.idEmpleado  = tt.idEmpleado 
+            INNER join
+                turnos_horario th 
+                ON tt.idHorario = th.idHorario  
             """
             cursor.execute(query)
 
@@ -160,7 +163,7 @@ class EmpleadoRepository:
             FROM turnos_empleado te
             WHERE 
                 te.activo = 1
-                AND te.idDepartment in ({placeholders})
+                AND te.idDepartamento in ({placeholders})
             ORDER BY te.firstName
             """
             cursor.execute(query, ids_Department)
@@ -204,19 +207,52 @@ class EmpleadoRepository:
                 cursor.close()
 
     @staticmethod
-    def getActiveEmpleadosByDepartment(db, idDepartment):
+    def getActiveEmpleadosByDepartment(db, idDepartamento):
         cursor = None
         
         try: 
             cursor = db.connection.cursor(MySQLdb.cursors.DictCursor)
 
             query = """
-            SELECT e.idEmpleado, e.badgeNumber, e.firstName, e.secondName, e.lastName, e.lastName2, e.position, e.idDepartment, e.activo, e.idCentro, e.idLinea, e.idProceso, h.hora_inicio, h.hora_fin
-            FROM turnos_empleado AS e
-            LEFT JOIN turnos_horario AS h ON e.idHorario = h.idHorario 
-            WHERE e.activo = 1 AND e.idDepartment = %s
+            SELECT 
+                te.idEmpleado,
+                te.badgeNumber,
+                te.firstName,
+                te.secondName,
+                te.lastName,
+                te.lastName2,
+                te.position,
+                td.idDepartment,
+                te.activo,
+                tcdc.idCentro,
+                tl.idLinea,
+                te.idProceso,
+                th.hora_inicio,
+                th.hora_fin
+            FROM turnos_empleado te
+            LEFT JOIN 
+                turnos_turno tt 
+                ON te.idEmpleado = tt.idEmpleado
+            LEFT JOIN
+                turnos_horario th
+                ON tt.idHorario = th.idHorario
+            LEFT JOIN
+                turnos_proceso tp
+                ON te.idProceso  = tp.idProceso
+            LEFT JOIN
+                turnos_linea tl 
+                ON tp.idLinea = tl.idLinea
+            LEFT JOIN 
+                turnos_centro_de_costo tcdc
+                ON tl.idCentro = tcdc.idCentro
+            LEFT JOIN 
+                turnos_departamento td
+                ON tcdc.idDepartamento = td.idDepartamento
+            WHERE 
+                te.activo = 1 
+                AND td.idDepartamento = %s
             """
-            cursor.execute(query, (idDepartment,))
+            cursor.execute(query, (idDepartamento,))
 
             empleados = cursor.fetchall()
 
@@ -230,7 +266,7 @@ class EmpleadoRepository:
                 cursor.close()
 
     @staticmethod
-    def get_filter_empleados_by_department(db, idDepartment):
+    def get_filter_empleados_by_department(db, idDepartamento):
         cursor = None
         
         try: 
@@ -247,10 +283,10 @@ class EmpleadoRepository:
                     e.lastName2	
                 ) AS nombre_completo
             FROM turnos_empleado e 
-            WHERE e.activo = 1 AND e.idDepartment = %s
+            WHERE e.activo = 1 AND e.idDepartamento = %s
             ORDER BY e.firstName
             """
-            cursor.execute(query, (idDepartment,))
+            cursor.execute(query, (idDepartamento,))
 
             empleados = cursor.fetchall()
 
@@ -264,7 +300,7 @@ class EmpleadoRepository:
                 cursor.close()
 
     @staticmethod
-    def createEmpleado(db, idEmpleado, badgeNumber, firstName, secondName, lastName, lastName2, position, idDepartment, activo, idCentro, idLinea, idProceso, idHorario):
+    def createEmpleado(db, idEmpleado, badgeNumber, firstName, secondName, lastName, lastName2, position, idDepartamento, activo, idCentro, idLinea, idProceso, idHorario):
         cursor = None
 
         try: 
@@ -277,10 +313,10 @@ class EmpleadoRepository:
             cursor = db.connection.cursor()
             
             query = """
-                INSERT INTO turnos_empleado(idEmpleado, badgeNumber, firstName, secondName, lastName, lastName2, position, idDepartment, activo, idCentro, idLinea, idProceso, idHorario)
+                INSERT INTO turnos_empleado(idEmpleado, badgeNumber, firstName, secondName, lastName, lastName2, position, idDepartamento, activo, idCentro, idLinea, idProceso, idHorario)
                 VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                 """
-            cursor.execute(query, (idEmpleado, badgeNumber, firstName, secondName, lastName, lastName2, position, idDepartment, activo, idCentro, idLinea, idProceso, idHorario))
+            cursor.execute(query, (idEmpleado, badgeNumber, firstName, secondName, lastName, lastName2, position, idDepartamento, activo, idCentro, idLinea, idProceso, idHorario))
             
             db.connection.commit()
 
@@ -292,7 +328,7 @@ class EmpleadoRepository:
                 "lastName": lastName, 
                 "lastName2": lastName2,
                 "position": position, 
-                "idDepartment": idDepartment,
+                "idDepartamento": idDepartamento,
                 "activo": activo,   
                 "idCentro": idCentro,
                 "idLinea": idLinea,
@@ -315,7 +351,7 @@ class EmpleadoRepository:
                 cursor.close()
 
     @staticmethod
-    def updateEmpleado(db, idEmpleado, badgeNumber, firstName, secondName, lastName, lastName2, position, idDepartment, activo, idCentro, oldIdEmpleado, idLinea, idProceso, idHorario, oldBadgeNumber):
+    def updateEmpleado(db, idEmpleado, badgeNumber, firstName, secondName, lastName, lastName2, position, idDepartamento, activo, idCentro, oldIdEmpleado, idLinea, idProceso, idHorario, oldBadgeNumber):
         cursor = None
 
         try: 
@@ -331,11 +367,11 @@ class EmpleadoRepository:
             cursor = db.connection.cursor()
             
             query = """
-                UPDATE turnos_empleado SET idEmpleado = %s, badgeNumber = %s, firstName = %s, secondName = %s, lastName = %s, lastName2 = %s, position = %s, idDepartment = %s, activo = %s, idCentro = %s, idLinea = %s, idProceso = %s, idHorario = %s
+                UPDATE turnos_empleado SET idEmpleado = %s, badgeNumber = %s, firstName = %s, secondName = %s, lastName = %s, lastName2 = %s, position = %s, idDepartamento = %s, activo = %s, idCentro = %s, idLinea = %s, idProceso = %s, idHorario = %s
                 WHERE idEmpleado = %s
                 """
             
-            cursor.execute(query, (idEmpleado, badgeNumber, firstName, secondName, lastName, lastName2, position, idDepartment, activo, idCentro, idLinea, idProceso, idHorario, oldIdEmpleado))
+            cursor.execute(query, (idEmpleado, badgeNumber, firstName, secondName, lastName, lastName2, position, idDepartamento, activo, idCentro, idLinea, idProceso, idHorario, oldIdEmpleado))
             
             db.connection.commit()
 
@@ -347,7 +383,7 @@ class EmpleadoRepository:
                 "lastName": lastName, 
                 "lastName2": lastName2,
                 "position": position, 
-                "idDepartment": idDepartment,
+                "idDepartamento": idDepartamento,
                 "activo": activo,
                 "idCentro": idCentro,
                 "idHorario": idHorario,

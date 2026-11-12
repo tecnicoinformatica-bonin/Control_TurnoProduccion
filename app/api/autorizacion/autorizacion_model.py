@@ -1,10 +1,10 @@
 class Autorizacion():
-    def __init__(self, idAutorizacion, idEmpleado, fecha, autorizado, observacion, fecha_autorizacion, usuario_autorizacion):
+    def __init__(self, idAutorizacion, idEmpleado, fecha_registro, autorizado_por_supervisor, observacion_autorizacion, fecha_autorizacion, idUsuario_autorizacion):
         self.idAutorizacion = idAutorizacion
         self.idEmpleado = idEmpleado
-        self.fecha = fecha
-        self.autorizado = autorizado
-        self.observacion = observacion
+        self.fecha_registro = fecha_registro
+        self.autorizado_por_supervisor = autorizado_por_supervisor
+        self.observacion_autorizacion = observacion_autorizacion
         self.fecha_autorizacion = fecha_autorizacion
-        self.usuario_autorizacion = usuario_autorizacion
+        self.idUsuario_autorizacion = idUsuario_autorizacion
         

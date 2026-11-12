@@ -10,8 +10,8 @@ class Centro_de_costo_Service():
             for row in data:
                 centro_de_costo = {
                     "idCentro": row["idCentro"], 
-                    "nombreCentro": row["nombreCentro"], 
-                    "idDepartment": row["idDepartment"], 
+                    "nombre_centro": row["nombre_centro"], 
+                    "idDepartamento": row["idDepartamento"], 
                 }
                 centros_de_costo.append(centro_de_costo)
             return centros_de_costo
@@ -25,8 +25,8 @@ class Centro_de_costo_Service():
             data = Centro_de_costoRepository.getCentro_de_costoById(db, idCentro)
             centro_de_costo = {
                 "idCentro": data[0], 
-                "nombreCentro": data[1], 
-                "idDepartment": data[2], 
+                "nombre_centro": data[1], 
+                "idDepartamento": data[2], 
             }
 
             return centro_de_costo
@@ -35,15 +35,15 @@ class Centro_de_costo_Service():
             return {"mensaje": f"No se pudo obtener centros de costo en el servicio: {str(ex)}"}
             
     @staticmethod
-    def getCentros_de_costoByDepartment_service(db, idDepartment):
+    def getCentros_de_costoByDepartment_service(db, idDepartamento):
         try:
-            data = Centro_de_costoRepository.getCentro_de_costoByDepartment(db, idDepartment)
+            data = Centro_de_costoRepository.getCentro_de_costoByDepartment(db, idDepartamento)
             centros_de_costo = []
             for row in data:
                 centro_de_costo = {
                     "idCentro": row[0], 
-                    "nombreCentro": row[1], 
-                    "idDepartment": row[2], 
+                    "nombre_centro": row[1], 
+                    "idDepartamento": row[2], 
                 }
                 centros_de_costo.append(centro_de_costo)
                 
@@ -55,12 +55,12 @@ class Centro_de_costo_Service():
     @staticmethod
     def createCentro_de_costo_service(db, data):
         try:
-            nombreCentro = data.get("nombreCentro")
-            idDepartment = data.get("idDepartment")
+            nombre_centro = data.get("nombre_centro")
+            idDepartamento = data.get("idDepartamento")
             
             required_fields = {
-                    "nombreCentro": nombreCentro, 
-                    "idDepartment": idDepartment, 
+                    "nombre_centro": nombre_centro, 
+                    "idDepartamento": idDepartamento, 
                 }
             
             missing_fields = [key for key, value in required_fields.items() if value is None or value == ""]
@@ -68,7 +68,7 @@ class Centro_de_costo_Service():
             if missing_fields:
                 return {"error": f"Faltan campos obligatorios: {', '.join(missing_fields)}"}
             
-            return Centro_de_costoRepository.createCentro_de_costo(db, nombreCentro, idDepartment)
+            return Centro_de_costoRepository.createCentro_de_costo(db, nombre_centro, idDepartamento)
         
         except Exception as ex:
             return {"error": f"No se pudo crear el centro de costo en el servicio: {str(ex)}"}
@@ -77,13 +77,13 @@ class Centro_de_costo_Service():
     def updateCentro_de_costo_service(db, data):
         try:
             idCentro = data.get("idCentro")
-            nombreCentro = data.get("nombreCentro")
-            idDepartment = data.get("idDepartment")
+            nombre_centro = data.get("nombre_centro")
+            idDepartamento = data.get("idDepartamento")
 
             required_fields = {
                     "idCentro": idCentro, 
-                    "nombreCentro": nombreCentro, 
-                    "idDepartment": idDepartment, 
+                    "nombre_centro": nombre_centro, 
+                    "idDepartamento": idDepartamento, 
                 }
             
             missing_fields = [key for key, value in required_fields.items() if value is None or value == ""]
@@ -91,7 +91,7 @@ class Centro_de_costo_Service():
             if missing_fields:
                 return {"error": f"Faltan campos obligatorios: {', '.join(missing_fields)}"}
             
-            return Centro_de_costoRepository.updateCentro_de_costo(db, idCentro, nombreCentro, idDepartment)
+            return Centro_de_costoRepository.updateCentro_de_costo(db, idCentro, nombre_centro, idDepartamento)
         
         except Exception as ex:
             return {"error": f"No se pudo modificar el centro de costo en el serivico: {str(ex)}"}
@@ -110,13 +110,13 @@ class Centro_de_costo_Service():
             return {"error": f"No se pudo eliminar el centro de costo en el servicio: {str(ex)}"}
 
     @staticmethod
-    def exist_centro(db, nombreCentro_input, idDepartment):
+    def exist_centro(db, nombreCentro_input, idDepartamento):
         try:
             centros = Centro_de_costo_Service.getCentros_de_costo_service(db)
 
             avaliable = any(
-                Slugify.slugify(nombreCentro_input) == Slugify.slugify(c["nombreCentro"])
-                and int(idDepartment) == int(c["idDepartment"])
+                Slugify.slugify(nombreCentro_input) == Slugify.slugify(c["nombre_centro"])
+                and int(idDepartamento) == int(c["idDepartamento"])
                 for c in centros
             )
 

@@ -1,8 +1,8 @@
 {% extends "layout/base.html" %} {% block title %} Programación {% for d in
-departamentos %} {% if d.idDepartment == idDepartment %} {{ d.name }} {% endif
-%} {% endfor %} {{ fecha }} - Turnos Bonin {% endblock %} {% block content %} {%
-with messages = get_flashed_messages(with_categories=true) %} {% for category,
-message in messages %}
+departamentos %} {% if d.idDepartamento == idDepartamento %} {{ d.name }} {%
+endif %} {% endfor %} {{ fecha }} - Turnos Bonin {% endblock %} {% block content
+%} {% with messages = get_flashed_messages(with_categories=true) %} {% for
+category, message in messages %}
 <div class="alert alert-{{ category }} alert-dismissible" role="alert">
   <strong>{{ message }}</strong>
   <button
@@ -94,10 +94,10 @@ message in messages %}
               ></div>
               <div
                 class="encabezado__text encabezado__text-yellow departamento-data__programacion"
-                data-id-department="{{ idDepartment }}"
+                data-id-department="{{ idDepartamento }}"
               >
-                {% for d in departamentos %} {% if d.idDepartment ==
-                idDepartment %} {{ d.name }} {% endif %} {% endfor %}
+                {% for d in departamentos %} {% if d.idDepartamento ==
+                idDepartamento %} {{ d.name }} {% endif %} {% endfor %}
               </div>
               <div
                 class="encabezado__text encabezado__text-yellow elaborado-por-data__programacion"
@@ -384,9 +384,9 @@ message in messages %}
   />
   <input
     type="number"
-    name="idDepartment"
-    id="idDepartment_asignacion"
-    value="{{ idDepartment }}"
+    name="idDepartamento"
+    id="idDepartamento_asignacion"
+    value="{{ idDepartamento }}"
   />
   <input type="text" name="fecha" id="fecha_asignacion" value="{{ fecha }}" />
 </form>
@@ -536,9 +536,9 @@ message in messages %}
     ".dia-fecha-data__programacion",
   ).dataset.fecha;
 
-  const idDepartmentProgramacion = document.querySelector(
+  const idDepartamentoProgramacion = document.querySelector(
     ".departamento-data__programacion",
-  ).dataset.idDepartment;
+  ).dataset.idDepartamento;
 </script>
 
 <script>
@@ -613,10 +613,10 @@ message in messages %}
       ] = await Promise.all([
         fetch("/json/empleado/get_empleados"),
         fetch(
-          `/json/linea/get_lineas_by_department/${idDepartmentProgramacion}`,
+          `/json/linea/get_lineas_by_department/${idDepartamentoProgramacion}`,
         ),
         fetch(
-          `/json/proceso/get_procesos_by_department/${idDepartmentProgramacion}`,
+          `/json/proceso/get_procesos_by_department/${idDepartamentoProgramacion}`,
         ),
         fetch("/json/centro_de_costo/get_centros_de_costo"),
         fetch("/json/usuario/get_usuarios"),
@@ -641,7 +641,7 @@ message in messages %}
       centrosData.forEach((c) => (centrosDeCosto[c.idCentro] = c.nombreCentro));
       usuariosData.forEach((u) => (usuarios[u.idUsuario] = u.nombre));
       departamentosData.forEach((d) => {
-        departamentos[d.idDepartment] = {
+        departamentos[d.idDepartamento] = {
           name: d.name,
           dept_color: d.dept_color,
         };
@@ -662,11 +662,11 @@ message in messages %}
   function colorearIntefazPorDepartamento() {
     const cards = document.querySelectorAll(".card");
     if (puedeVerDepartamento("*")) {
-      titleProgramacion.textContent = `${departamentos[idDepartmentProgramacion].name} ${fechaTitle}`;
+      titleProgramacion.textContent = `${departamentos[idDepartamentoProgramacion].name} ${fechaTitle}`;
 
       cards.forEach((el) => {
         el.style.backgroundColor =
-          departamentos[idDepartmentProgramacion].dept_color;
+          departamentos[idDepartamentoProgramacion].dept_color;
       });
     } else {
       cards.forEach((el) => {
@@ -1570,7 +1570,7 @@ message in messages %}
     height: "140px",
     layout: "fitData",
 
-    ajaxURL: `/json/programacion/get_counts_by_line/${idProgramacion}/${idDepartmentProgramacion}`,
+    ajaxURL: `/json/programacion/get_counts_by_line/${idProgramacion}/${idDepartamentoProgramacion}`,
     ajaxConfig: "GET",
     ajaxResponse: function (url, params, response) {
       if (response.session_expired) {
@@ -1633,10 +1633,10 @@ message in messages %}
 
     try {
       await tableTotales.replaceData(
-        `/json/programacion/get_counts_by_line/${idProgramacion}/${idDepartmentProgramacion}`,
+        `/json/programacion/get_counts_by_line/${idProgramacion}/${idDepartamentoProgramacion}`,
       );
       await tableConfirmacion.replaceData(
-        `/json/programacion/get_counts_by_line/${idProgramacion}/${idDepartmentProgramacion}`,
+        `/json/programacion/get_counts_by_line/${idProgramacion}/${idDepartamentoProgramacion}`,
       );
     } catch (error) {
       console.error(error);
@@ -1664,7 +1664,7 @@ message in messages %}
     height: "400px",
     layout: "fitColumns",
 
-    ajaxURL: `/json/programacion/get_counts_by_line/${idProgramacion}/${idDepartmentProgramacion}`,
+    ajaxURL: `/json/programacion/get_counts_by_line/${idProgramacion}/${idDepartamentoProgramacion}`,
     ajaxConfig: "GET",
     ajaxResponse: function (url, params, response) {
       if (response.session_expired) {
@@ -1845,7 +1845,7 @@ message in messages %}
   /* FILTROS */
   async function cargarFiltros() {
     const response = await fetch(
-      `/json/programacion/get_filtros_programacion/${idDepartmentProgramacion}`,
+      `/json/programacion/get_filtros_programacion/${idDepartamentoProgramacion}`,
     );
 
     return await response.json();

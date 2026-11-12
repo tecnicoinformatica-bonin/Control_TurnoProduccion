@@ -19,8 +19,8 @@ centro_de_costo_web_bp = Blueprint(
 def crearCentro_de_costo_web():
     if request.method == "POST":
         data = {
-            "nombreCentro": request.form.get("nombreCentro"),
-            "idDepartment": request.form.get("idDepartment"),
+            "nombre_centro": request.form.get("nombre_centro"),
+            "idDepartamento": request.form.get("idDepartamento"),
         }
 
         result = Centro_de_costo_Service.createCentro_de_costo_service(db, data)
@@ -41,8 +41,8 @@ def editarCentro_de_costo_web():
     if request.method == "POST":
         data = {
             "idCentro": request.form.get("idCentro"),
-            "nombreCentro": request.form.get("nombreCentro"),
-            "idDepartment": request.form.get("idDepartment"),
+            "nombre_centro": request.form.get("nombre_centro"),
+            "idDepartamento": request.form.get("idDepartamento"),
         }
 
         result = Centro_de_costo_Service.updateCentro_de_costo_service(db, data)

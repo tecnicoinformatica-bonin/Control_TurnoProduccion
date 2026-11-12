@@ -19,8 +19,8 @@ permiso_web_bp = Blueprint(
 def crearPermiso_web():
     if request.method == "POST":
         data = {
-            "nombrePermiso": request.form.get("nombrePermiso"),
-            "descripcion": request.form.get("descripcion"),
+            "nombre_permiso": request.form.get("nombre_permiso"),
+            "descripcion_permiso": request.form.get("descripcion_permiso"),
         }
 
         result = Permiso_Service.createPermiso_service(db, data)
@@ -41,8 +41,8 @@ def editarPermiso_web():
     if request.method == "POST":
         data = {
             "idPermiso": request.form.get("idPermiso"),
-            "nombrePermiso": request.form.get("nombrePermiso"),
-            "descripcion": request.form.get("descripcion"),
+            "nombre_permiso": request.form.get("nombre_permiso"),
+            "descripcion_permiso": request.form.get("descripcion_permiso"),
         }
 
         result = Permiso_Service.updatePermiso_service(db, data)

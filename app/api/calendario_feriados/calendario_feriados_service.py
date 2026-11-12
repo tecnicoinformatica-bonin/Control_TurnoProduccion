@@ -9,12 +9,12 @@ class Feriado_Service():
             data = FeriadoRepository.getFeriados(db)
             feriados = []
             for row in data:
-                fecha_str = row["fecha"].strftime("%Y-%m-%d")
+                fecha_str = row["fecha_feriado"].strftime("%Y-%m-%d")
                 feriado = {
                     "idFeriado": row["idFeriado"],
-                    "fecha": fecha_str,
-                    "nombre": row["nombre"],
-                    "tipo": row["tipo"],
+                    "fecha_feriado": fecha_str,
+                    "nombre_feriado": row["nombre_feriado"],
+                    "tipo_feriado": row["tipo_feriado"],
                     "es_medio_dia": row["es_medio_dia"],
                     "_saveStatus": "saved"
                 }
@@ -30,13 +30,13 @@ class Feriado_Service():
             data = FeriadoRepository.getFeriados(db)
             feriados = []
             for row in data:
-                fecha_str = row["fecha"].strftime("%Y-%m-%d")
+                fecha_str = row["fecha_feriado"].strftime("%Y-%m-%d")
                 fecha_formateada = fecha_str[5:]
                 feriado = {
                     "idFeriado": row["idFeriado"],
-                    "fecha": fecha_formateada,
-                    "nombre": row["nombre"],
-                    "tipo": row["tipo"],
+                    "fecha_feriado": fecha_formateada,
+                    "nombre_feriado": row["nombre_feriado"],
+                    "tipo_feriado": row["tipo_feriado"],
                     "es_medio_dia": row["es_medio_dia"],
                 }
                 feriados.append(feriado)
@@ -51,9 +51,9 @@ class Feriado_Service():
             data = FeriadoRepository.getFeriados_dia_completo(db)
             
             return [
-                row["fecha"].strftime("%m-%d")
+                row["fecha_feriado"].strftime("%m-%d")
                 for row in data
-                if row["fecha"] is not None
+                if row["fecha_feriado"] is not None
             ]
 
         except Exception as ex:
@@ -65,9 +65,9 @@ class Feriado_Service():
             data = FeriadoRepository.getFeriados_medio_dia(db)
             
             return [
-                row["fecha"].strftime("%m-%d")
+                row["fecha_feriado"].strftime("%m-%d")
                 for row in data
-                if row["fecha"] is not None
+                if row["fecha_feriado"] is not None
             ]
 
         except Exception as ex:
@@ -79,9 +79,9 @@ class Feriado_Service():
             data = FeriadoRepository.getFeriadoById(db, idFeriado)
             feriado = {
                 "idFeriado": data["idFeriado"],
-                "fecha": data["fecha"],
-                "nombre": data["nombre"],
-                "tipo": data["tipo"],
+                "fecha_feriado": data["fecha_feriado"],
+                "nombre_feriado": data["nombre_feriado"],
+                "tipo_feriado": data["tipo_feriado"],
                 "es_medio_dia": data["es_medio_dia"],
             }
             
@@ -93,15 +93,15 @@ class Feriado_Service():
     @staticmethod
     def createFeriado_service(db, data):
         try:
-            fecha = data.get("fecha")
-            nombre = data.get("nombre")
-            tipo = data.get("tipo")
+            fecha_feriado = data.get("fecha_feriado")
+            nombre_feriado = data.get("nombre_feriado")
+            tipo_feriado = data.get("tipo_feriado")
             es_medio_dia = data.get("es_medio_dia")
             
             required_fields = {
-                "fecha": fecha, 
-                "nombre": nombre, 
-                "tipo": tipo, 
+                "fecha_feriado": fecha_feriado, 
+                "nombre_feriado": nombre_feriado, 
+                "tipo_feriado": tipo_feriado, 
                 "es_medio_dia": es_medio_dia, 
             }
             
@@ -110,7 +110,7 @@ class Feriado_Service():
             if missing_fields:
                 return {"error": f"Faltan campos obligatorios: {', '.join(missing_fields)}"}
             
-            resultado = FeriadoRepository.createFeriado(db, fecha, nombre, tipo, es_medio_dia)
+            resultado = FeriadoRepository.createFeriado(db, fecha_feriado, nombre_feriado, tipo_feriado, es_medio_dia)
 
             if resultado.get("success"):
                 Feriado_Service.refrescar_cache_feriados(db)
@@ -124,16 +124,16 @@ class Feriado_Service():
     def updateFeriado_service(db, data):
         try:
             idFeriado = data.get("idFeriado")
-            fecha = data.get("fecha")
-            nombre = data.get("nombre")
-            tipo = data.get("tipo")
+            fecha_feriado = data.get("fecha_feriado")
+            nombre_feriado = data.get("nombre_feriado")
+            tipo_feriado = data.get("tipo_feriado")
             es_medio_dia = data.get("es_medio_dia")
 
             required_fields = {
                     "idFeriado": idFeriado, 
-                    "fecha": fecha, 
-                    "nombre": nombre, 
-                    "tipo": tipo, 
+                    "fecha_feriado": fecha_feriado, 
+                    "nombre_feriado": nombre_feriado, 
+                    "tipo_feriado": tipo_feriado, 
                     "es_medio_dia": es_medio_dia, 
                 }
             
@@ -142,7 +142,7 @@ class Feriado_Service():
             if missing_fields:
                 return {"error": f"Faltan campos obligatorios: {', '.join(missing_fields)}"}
             
-            resultado = FeriadoRepository.updateFeriado(db, idFeriado, fecha, nombre, tipo, es_medio_dia)
+            resultado = FeriadoRepository.updateFeriado(db, idFeriado, fecha_feriado, nombre_feriado, tipo_feriado, es_medio_dia)
 
             if resultado.get("success"):
                 Feriado_Service.refrescar_cache_feriados(db)

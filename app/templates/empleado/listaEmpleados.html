@@ -77,7 +77,7 @@ endblock %} {% block content %}
     });
 
   async function cargarCentrosLineasProcesos() {
-    const idDepartment = this.value;
+    const idDepartamento = this.value;
 
     const idEmpleado = this.dataset.empleado;
 
@@ -88,10 +88,10 @@ endblock %} {% block content %}
     try {
       const [respCentro, respLinea, respProceso] = await Promise.all([
         fetch(
-          `/json/centro_de_costo/get_centros_de_costo_byDepartment_json/${idDepartment}`,
+          `/json/centro_de_costo/get_centros_de_costo_byDepartment_json/${idDepartamento}`,
         ),
-        fetch(`/json/linea/get_lineas_by_department/${idDepartment}`),
-        fetch(`/json/proceso/get_procesos_by_department/${idDepartment}`),
+        fetch(`/json/linea/get_lineas_by_department/${idDepartamento}`),
+        fetch(`/json/proceso/get_procesos_by_department/${idDepartamento}`),
       ]);
 
       /* Centros */
@@ -457,12 +457,12 @@ endblock %} {% block content %}
           </div>
 
           <div class="form-group">
-            <label for="idDepartment">Departamento</label>
+            <label for="idDepartamento">Departamento</label>
             <select
               type="text"
               class="form-control select-department"
-              id="idDepartment{{ e.idEmpleado }}"
-              name="idDepartment"
+              id="idDepartamento{{ e.idEmpleado }}"
+              name="idDepartamento"
               title="Departamento al que pertenece el empleado"
               required
               data-empleado="{{ e.idEmpleado }}"
@@ -471,13 +471,13 @@ endblock %} {% block content %}
                 -- Seleccione una opción --
               </option>
 
-              {% for d in departamentos %} {% if d.idDepartment ==
-              e.idDepartment %}
-              <option value="{{ d.idDepartment }}" selected>
+              {% for d in departamentos %} {% if d.idDepartamento ==
+              e.idDepartamento %}
+              <option value="{{ d.idDepartamento }}" selected>
                 {{ d.name }}
               </option>
               {% else %}
-              <option value="{{ d.idDepartment }}">{{ d.name }}</option>
+              <option value="{{ d.idDepartamento }}">{{ d.name }}</option>
               {% endif %} {% endfor %}
             </select>
           </div>

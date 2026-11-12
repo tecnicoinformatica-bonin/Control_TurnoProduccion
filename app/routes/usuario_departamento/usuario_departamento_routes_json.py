@@ -24,16 +24,16 @@ def create_usuario_departamento_con_duplicados():
     
         for row in data:
             if row["asignado"]:
-                Usuario_Departamento_Service.create_usuario_departamento_con_duplicados_service(db, row["idUsuario"], row["idDepartment"])
+                Usuario_Departamento_Service.create_usuario_departamento_con_duplicados_service(db, row["idUsuario"], row["idDepartamento"])
                 contador += 1
     
             if (
-                Usuario_Departamento_Service.exists_usuario_departamento(db, row["idUsuario"], row["idDepartment"])
+                Usuario_Departamento_Service.exists_usuario_departamento(db, row["idUsuario"], row["idDepartamento"])
                 and not row["asignado"]
             ):
                 dataExists = {
                     "idUsuario": row["idUsuario"],
-                    "idDepartment": row["idDepartment"],
+                    "idDepartamento": row["idDepartamento"],
                 }
                 Usuario_Departamento_Service.deleteUsuario_Departamento_service(db, dataExists)
     

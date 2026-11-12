@@ -39,12 +39,12 @@ def createRol():
         schema:
           type: object
           properties:
-            nombre:
+            nombre_rol:
               type: string
-              example: nombre
-            descripcion:
+              example: nombre_rol
+            descripcion_rol:
               type: string
-              example: descripcion
+              example: descripcion_rol
     responses:
       200:
         description: Rol creado correctamente
@@ -80,12 +80,12 @@ def updateRol():
             idRol:
               type: integer
               example: 1
-            nombre:
+            nombre_rol:
               type: string
-              example: nombre
-            descripcion:
+              example: nombre_rol
+            descripcion_rol:
               type: string
-              example: descripcion
+              example: descripcion_rol
     responses:
       200:
         description: Rol modificado correctamente

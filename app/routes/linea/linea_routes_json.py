@@ -26,11 +26,11 @@ def get_lineas_details():
 
     return jsonify(data), 200
 
-@linea_json_bp.route("/get_lineas_by_department/<int:idDepartment>", methods=["GET"])
+@linea_json_bp.route("/get_lineas_by_department/<int:idDepartamento>", methods=["GET"])
 @login_required
 @permiso_requerido("programacion.ver", "linea.ver")
-def getLineasByDepartment(idDepartment):
-    data = Linea_Service.getLineasByDepartment_service(db, idDepartment)
+def getLineasByDepartment(idDepartamento):
+    data = Linea_Service.getLineasByDepartment_service(db, idDepartamento)
     if not data:
         return jsonify([]), 200
 
@@ -48,7 +48,7 @@ def guardar_masivo():
         }, 400
 
     for row in data:
-        result = Linea_Service.exist_linea(db, row["nameLinea"], row["idDepartment"])
+        result = Linea_Service.exist_linea(db, row["nameLinea"], row["idDepartamento"])
         
         if not result["available"]:
             continue

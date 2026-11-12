@@ -378,9 +378,9 @@ class Registro_Service():
             if programacion["estado"] == "CERRADO":
                 return { "error": "La programación ya se encuentra cerrada." }
             
-            idDepartment = programacion["idDepartment"]
+            idDepartamento = programacion["idDepartamento"]
             
-            empleados = Empleado_Service.getActiveEmpleadosByDepartment_service(db, idDepartment)
+            empleados = Empleado_Service.getActiveEmpleadosByDepartment_service(db, idDepartamento)
             return 
         
         except Exception as ex:

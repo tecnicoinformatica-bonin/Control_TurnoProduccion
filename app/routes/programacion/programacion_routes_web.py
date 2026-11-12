@@ -23,7 +23,7 @@ def crearProgramacion_web():
     if request.method == "POST":
         data = {
             "fecha": request.form.get("fecha"),
-            "idDepartment": request.form.get("idDepartment"),
+            "idDepartamento": request.form.get("idDepartamento"),
         }
 
         result = Programacion_Service.createProgramacion_service(db, data)
@@ -74,7 +74,7 @@ def crearProgramacionPorDepartamentosUsuario_web():
         }
 
         departamentos_usuario = [
-            str(d["idDepartment"])
+            str(d["idDepartamento"])
             for d in current_user.departamentos
         ]
 
@@ -109,13 +109,13 @@ def cerrarProgramacion_web():
             "idProgramacion": request.form.get("idProgramacion"),
             "fecha": request.form.get("fecha"),
             "fecha_cierre": request.form.get("fecha_cierre"),
-            "idDepartment": request.form.get("idDepartment"),
+            "idDepartamento": request.form.get("idDepartamento"),
             "elaborado_por": request.form.get("elaborado_por"),
             "cerrado_por": request.form.get("cerrado_por"),
             "estado": request.form.get("estado"),
         }
         fecha = data['fecha']
-        idDepartment = data['idDepartment']
+        idDepartamento = data['idDepartamento']
 
         result = Programacion_Service.cerrarProgramacion_service(db, data)
 
@@ -124,20 +124,20 @@ def cerrarProgramacion_web():
             return redirect(url_for(
                 "programacion_template.editarProgramacion_template",
                 fecha = fecha,
-                idDepartment = idDepartment,
+                idDepartamento = idDepartamento,
                 ))
         else:
             FlashMessages.flash_success(result["mensaje"])
             return redirect(url_for(
                 "programacion_template.editarProgramacion_template",
                 fecha = fecha,
-                idDepartment = idDepartment,
+                idDepartamento = idDepartamento,
                 ))
 
     return redirect(url_for(
         "programacion_template.editarProgramacion_template", 
         fecha = fecha,
-        idDepartment = idDepartment,
+        idDepartamento = idDepartamento,
     ))    
 
 @programacion_web_bp.route("/reOpenProgramacion_web", methods=["GET", "POST"])
@@ -147,7 +147,7 @@ def reOpenProgramacion_web():
     if request.method == "POST":
         data = {
             "fecha": request.form.get("fecha"),
-            "idDepartment": request.form.get("idDepartment"),
+            "idDepartamento": request.form.get("idDepartamento"),
             "reabierto_por": request.form.get("reabierto_por"),
             "motivo_reapertura": request.form.get("motivo_reapertura"),
         }
@@ -198,10 +198,10 @@ def confirmar_verificacion_programacion_web():
             "idProgramacion": request.form.get("idProgramacion"),
             "verificado_por": request.form.get("verificado_por"),
             "fecha": request.form.get("fecha"),
-            "idDepartment": request.form.get("idDepartment"),
+            "idDepartamento": request.form.get("idDepartamento"),
         }
         fecha = data['fecha']
-        idDepartment = data['idDepartment']
+        idDepartamento = data['idDepartamento']
 
         result = Programacion_Service.confirmar_verificacion_programacion_service(db, data)
 
@@ -210,18 +210,18 @@ def confirmar_verificacion_programacion_web():
             return redirect(url_for(
                 "programacion_template.editarProgramacion_template",
                 fecha = fecha,
-                idDepartment = idDepartment,
+                idDepartamento = idDepartamento,
                 ))
         else:
             FlashMessages.flash_success(result["mensaje"])
             return redirect(url_for(
                 "programacion_template.editarProgramacion_template",
                 fecha = fecha,
-                idDepartment = idDepartment,
+                idDepartamento = idDepartamento,
                 ))
 
     return redirect(url_for(
         "programacion_template.editarProgramacion_template", 
         fecha = fecha,
-        idDepartment = idDepartment,
+        idDepartamento = idDepartamento,
     ))    

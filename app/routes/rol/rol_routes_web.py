@@ -19,8 +19,8 @@ rol_web_bp = Blueprint(
 def crearRol_web():
     if request.method == "POST":
         data = {
-            "nombre": request.form.get("nombre"),
-            "descripcion": request.form.get("descripcion"),
+            "nombre_rol": request.form.get("nombre_rol"),
+            "descripcion_rol": request.form.get("descripcion_rol"),
         }
 
         result = Rol_Service.createRol_service(db, data)
@@ -41,8 +41,8 @@ def editarRol_web():
     if request.method == "POST":
         data = {
             "idRol": request.form.get("idRol"),
-            "nombre": request.form.get("nombre"),
-            "descripcion": request.form.get("descripcion"),
+            "nombre_rol": request.form.get("nombre_rol"),
+            "descripcion_rol": request.form.get("descripcion_rol"),
         }
 
         result = Rol_Service.updateRol_service(db, data)

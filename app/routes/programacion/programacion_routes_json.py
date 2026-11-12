@@ -39,20 +39,20 @@ def get_programaciones_activas():
 
     return jsonify(data), 200
 
-@programacion_json_bp.route("/get_programaciones_by_idDepartment", methods=["GET"])
+@programacion_json_bp.route("/get_programaciones_by_idDepartamento", methods=["GET"])
 @login_required
 @permiso_requerido("programacion.verHistorico")
-def get_programaciones_by_idDepartment():
+def get_programaciones_by_idDepartamento():
     data = Programacion_Service.getProgramacionesByIdDepartments_service(db, current_user.id)
     if not data:
         return jsonify([]), 200
 
     return jsonify(data), 200
 
-@programacion_json_bp.route("/get_programaciones_activas_by_idDepartment", methods=["GET"])
+@programacion_json_bp.route("/get_programaciones_activas_by_idDepartamento", methods=["GET"])
 @login_required
 @permiso_requerido("programacion.ver")
-def get_programaciones_activas_by_idDepartment():
+def get_programaciones_activas_by_idDepartamento():
     data = Programacion_Service.getProgramacionesActivasByIdDepartments_service(db, current_user.id)
     if not data:
         return jsonify([]), 200
@@ -69,10 +69,10 @@ def get_programaciones_cerradas():
 
     return jsonify(data), 200
 
-@programacion_json_bp.route("/get_programaciones_cerradas_by_idDepartment", methods=["GET"])
+@programacion_json_bp.route("/get_programaciones_cerradas_by_idDepartamento", methods=["GET"])
 @login_required
 @permiso_requerido("programacion.ver")
-def get_programaciones_cerradas_by_idDepartment():
+def get_programaciones_cerradas_by_idDepartamento():
 
     fecha_actual = datetime.now(pytz.timezone('America/Guatemala')).strftime("%Y-%m-%d")
 
@@ -82,21 +82,21 @@ def get_programaciones_cerradas_by_idDepartment():
 
     return jsonify(data), 200
 
-@programacion_json_bp.route("/get_filtros_programacion/<int:idDepartment>", methods=["GET"])
+@programacion_json_bp.route("/get_filtros_programacion/<int:idDepartamento>", methods=["GET"])
 @login_required
 @permiso_requerido("programacion.ver")
-def get_filtros_programacion(idDepartment):
-    data = Programacion_Service.get_filtros_programacion_service(db, idDepartment)
+def get_filtros_programacion(idDepartamento):
+    data = Programacion_Service.get_filtros_programacion_service(db, idDepartamento)
     if not data:
         return jsonify([]), 200
 
     return jsonify(data), 200
 
-@programacion_json_bp.route("/get_counts_by_line/<int:idProgramacion>/<int:idDepartment>", methods=["GET"])
+@programacion_json_bp.route("/get_counts_by_line/<int:idProgramacion>/<int:idDepartamento>", methods=["GET"])
 @login_required
 @permiso_requerido("programacion.ver", "registro.editar")
-def get_counts_by_line(idProgramacion, idDepartment):
-    data = Programacion_Service.getCountsByLine_service(db, idProgramacion, idDepartment)
+def get_counts_by_line(idProgramacion, idDepartamento):
+    data = Programacion_Service.getCountsByLine_service(db, idProgramacion, idDepartamento)
     
     if not data:
         return jsonify([]), 200

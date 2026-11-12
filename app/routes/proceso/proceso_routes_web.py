@@ -20,7 +20,7 @@ def crearProceso_web():
     if request.method == "POST":
         data = {
             "proceso": request.form.get("proceso"),
-            "idDepartment": request.form.get("idDepartment"),
+            "idDepartamento": request.form.get("idDepartamento"),
         }
 
         result = Proceso_Service.createProceso_service(db, data)
@@ -42,7 +42,7 @@ def editarProceso_web():
         data = {
             "idProceso": request.form.get("idProceso"),
             "proceso": request.form.get("proceso"),
-            "idDepartment": request.form.get("idDepartment"),
+            "idDepartamento": request.form.get("idDepartamento"),
         }
 
         result = Proceso_Service.updateProceso_service(db, data)

@@ -118,14 +118,14 @@ endblock %} {% block content %}
           </div>
 
           <div class="form-group">
-            <label for="idDepartment"
+            <label for="idDepartamento"
               >Departamento al que corresponde el proceso</label
             >
             <select
               type="text"
               class="form-control"
-              id="idDepartment"
-              name="idDepartment"
+              id="idDepartamento"
+              name="idDepartamento"
               title="Departamento al que corresponde el proceso"
               required
             >
@@ -133,13 +133,13 @@ endblock %} {% block content %}
                 -- Seleccione una opción --
               </option>
 
-              {% for d in departamentos %} {% if d.idDepartment ==
-              p.idDepartment %}
-              <option value="{{ d.idDepartment }}" selected>
+              {% for d in departamentos %} {% if d.idDepartamento ==
+              p.idDepartamento %}
+              <option value="{{ d.idDepartamento }}" selected>
                 {{ d.name }}
               </option>
               {% else %}
-              <option value="{{ d.idDepartment }}">{{ d.name }}</option>
+              <option value="{{ d.idDepartamento }}">{{ d.name }}</option>
               {% endif %} {% endfor %}
             </select>
           </div>

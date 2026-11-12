@@ -9,8 +9,8 @@ class Rol_Service():
             for row in data:
                 rol = {
                     "idRol": row["idRol"],
-                    "nombre": row["nombre"],
-                    "descripcion": row["descripcion"],
+                    "nombre_rol": row["nombre_rol"],
+                    "descripcion_rol": row["descripcion_rol"],
                 }
                 roles.append(rol)
             return roles
@@ -26,8 +26,8 @@ class Rol_Service():
             for row in data:
                 rol = {
                     "idRol": row["idRol"],
-                    "nombre": row["nombre"],
-                    "descripcion": row["descripcion"],
+                    "nombre_rol": row["nombre_rol"],
+                    "descripcion_rol": row["descripcion_rol"],
                     "asignado": True if row["asignado"] == 1 else False,
                 }
                 roles.append(rol)
@@ -39,12 +39,12 @@ class Rol_Service():
     @staticmethod
     def createRol_service(db, data):
         try:
-            nombre = data.get("nombre")
-            descripcion = data.get("descripcion")
+            nombre_rol = data.get("nombre_rol")
+            descripcion_rol = data.get("descripcion_rol")
             
             required_fields = {
-                    "nombre": nombre, 
-                    "descripcion": descripcion, 
+                    "nombre_rol": nombre_rol, 
+                    "descripcion_rol": descripcion_rol, 
                 }
             
             missing_fields = [key for key, value in required_fields.items() if value is None or value == ""]
@@ -52,7 +52,7 @@ class Rol_Service():
             if missing_fields:
                 return {"error": f"Faltan campos obligatorios: {', '.join(missing_fields)}"}
             
-            return RolRepository.createRol(db, nombre, descripcion)
+            return RolRepository.createRol(db, nombre_rol, descripcion_rol)
         
         except Exception as ex:
             return {"error": f"No se pudo crear el rol. {ex}"}
@@ -61,13 +61,13 @@ class Rol_Service():
     def updateRol_service(db, data):
         try:
             idRol = data.get("idRol")
-            nombre = data.get("nombre")
-            descripcion = data.get("descripcion")
+            nombre_rol = data.get("nombre_rol")
+            descripcion_rol = data.get("descripcion_rol")
 
             required_fields = {
                     "idRol": idRol, 
-                    "nombre": nombre, 
-                    "descripcion": descripcion, 
+                    "nombre_rol": nombre_rol, 
+                    "descripcion_rol": descripcion_rol, 
                 }
             
             missing_fields = [key for key, value in required_fields.items() if value is None or value == ""]
@@ -75,7 +75,7 @@ class Rol_Service():
             if missing_fields:
                 return {"error": f"Faltan campos obligatorios: {', '.join(missing_fields)}"}
             
-            return RolRepository.updateRol(db, idRol, nombre, descripcion)
+            return RolRepository.updateRol(db, idRol, nombre_rol, descripcion_rol)
         
         except Exception as ex:
             return {"error": f"No se pudo modificar el rol. {ex}"}

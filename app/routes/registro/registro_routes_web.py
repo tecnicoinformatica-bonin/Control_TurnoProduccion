@@ -40,7 +40,7 @@ def crearRegistro_web():
         data["fecha"] = fecha = programacion['fecha']
         data["idCentro"] = empleado['idCentro']
         data["badgeNumber"] = empleado['idCentro']
-        idDepartment = programacion['idDepartment']
+        idDepartamento = programacion['idDepartamento']
 
         result = Registro_Service.createRegistro_service(db, data)
 
@@ -49,20 +49,20 @@ def crearRegistro_web():
             return redirect(url_for(
                 "programacion_template.editarProgramacion_template",
                 fecha = fecha,
-                idDepartment = idDepartment,
+                idDepartamento = idDepartamento,
             ))
         else:
             FlashMessages.flash_success(result["mensaje"])
             return redirect(url_for(
                 "programacion_template.editarProgramacion_template",
                 fecha = fecha,
-                idDepartment = idDepartment,
+                idDepartamento = idDepartamento,
             ))
 
     return redirect(url_for(
                 "programacion_template.editarProgramacion_template",
                 fecha = fecha,
-                idDepartment = idDepartment,
+                idDepartamento = idDepartamento,
             ))
 
 @registro_web_bp.route("/editarRegistro_web", methods=["GET", "POST"])
@@ -90,7 +90,7 @@ def editarRegistro_web():
         data["fecha"] = fecha = programacion_actual['fecha']
         data["idCentro"] = empleado['idCentro']
         data["badgeNumber"] = empleado['idCentro']
-        idDepartment = programacion_actual['idDepartment']
+        idDepartamento = programacion_actual['idDepartamento']
 
         result = Registro_Service.updateRegistro_service(db, data)
 
@@ -99,20 +99,20 @@ def editarRegistro_web():
             return redirect(url_for(
                 "programacion_template.editarProgramacion_template",
                 fecha = fecha,
-                idDepartment = idDepartment,
+                idDepartamento = idDepartamento,
             ))
         else:
             FlashMessages.flash_success(result["mensaje"])
             return redirect(url_for(
                 "programacion_template.editarProgramacion_template",
                 fecha = fecha,
-                idDepartment = idDepartment,
+                idDepartamento = idDepartamento,
             ))
 
     return redirect(url_for(
         "programacion_template.editarProgramacion_template",
         fecha = fecha,
-        idDepartment = idDepartment,
+        idDepartamento = idDepartamento,
     ))    
 
 @registro_web_bp.route("/eliminarRegistro_web", methods=["GET", "POST"])
@@ -127,7 +127,7 @@ def eliminarRegistro_web():
         registro_actual = Registro_Service.getRegistroById_service(db, data['idRegistro'])
         programacion_actual = Programacion_Service.getProgramacionByIdProgramacion_service(db, registro_actual['idProgramacion'])
         fecha = programacion_actual['fecha']
-        idDepartment = programacion_actual['idDepartment']
+        idDepartamento = programacion_actual['idDepartamento']
 
         result = Registro_Service.deleteRegistro_service(db, data)
 
@@ -136,18 +136,18 @@ def eliminarRegistro_web():
             return redirect(url_for(
                 "programacion_template.editarProgramacion_template",
                 fecha = fecha,
-                idDepartment = idDepartment,
+                idDepartamento = idDepartamento,
             ))
         else:
             FlashMessages.flash_success(result["mensaje"])
             return redirect(url_for(
                 "programacion_template.editarProgramacion_template",
                 fecha = fecha,
-                idDepartment = idDepartment,
+                idDepartamento = idDepartamento,
             ))
 
     return redirect(url_for(
         "programacion_template.editarProgramacion_template",
         fecha = fecha,
-        idDepartment = idDepartment,
+        idDepartamento = idDepartamento,
     ))    

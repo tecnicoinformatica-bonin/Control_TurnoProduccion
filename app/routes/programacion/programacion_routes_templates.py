@@ -50,16 +50,16 @@ def listaProgramaciones_template():
         programaciones_borrador = programaciones_borrador,
     )
 
-@programacion_template_bp.route("/editarProgramacion/<idDepartment>/<fecha>")
+@programacion_template_bp.route("/editarProgramacion/<idDepartamento>/<fecha>")
 @login_required
 @permiso_requerido("programacion.ver")
-def editarProgramacion_template(idDepartment, fecha):
+def editarProgramacion_template(idDepartamento, fecha):
     programaciones = Programacion_Service.getProgramaciones_service(db)
     departamentos = Departamento_Service.getDepartamentos_service(db)
     usuarios = Usuario_Service.getUsuarios_service(db)
     programaciones_borrador = Programacion_Service.getProgramacionesActivas_service(db)
-    programacion_actual = Programacion_Service.getProgramacionByDateAndIdDepartment_service(db, fecha, idDepartment)
-    conteo_lineas = Programacion_Service.getCountsByLine_service(db, programacion_actual["idProgramacion"], programacion_actual["idDepartment"])
+    programacion_actual = Programacion_Service.getProgramacionByDateAndIdDepartment_service(db, fecha, idDepartamento)
+    conteo_lineas = Programacion_Service.getCountsByLine_service(db, programacion_actual["idProgramacion"], programacion_actual["idDepartamento"])
     registros = Registro_Service.getRegistros_service(db)
     motivos = Motivo_desasignacion_Service.getMotivos_desasignacion_service(db)
             
@@ -69,7 +69,7 @@ def editarProgramacion_template(idDepartment, fecha):
         departamentos = departamentos,
         usuarios = usuarios,
         programaciones_borrador = programaciones_borrador,
-        idDepartment = int(idDepartment), 
+        idDepartamento = int(idDepartamento), 
         fecha = fecha,
         programacion_actual = programacion_actual,
         conteo_lineas = conteo_lineas,
@@ -91,13 +91,13 @@ def programaciones_general():
 
     departamentos_usuario = UsuarioRepository.getUserDepartmentsById(db, current_user.id)
 
-    idDepartment = 0
+    idDepartamento = 0
     for d in departamentos_usuario:
-        idDepartment = d["idDepartment"]
+        idDepartamento = d["idDepartamento"]
 
     dept = 0
     for d in departamentos_aplica_horas_extra:
-        dept = d['idDepartment']
+        dept = d['idDepartamento']
     
     return render_template(
         "programacion/programaciones_general.html", 
@@ -109,5 +109,5 @@ def programaciones_general():
         programaciones_borrador = programaciones_borrador,
         dept = dept,
         programaciones = programaciones,
-        idDepartment = idDepartment,
+        idDepartamento = idDepartamento,
         )

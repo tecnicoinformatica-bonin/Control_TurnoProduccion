@@ -34,7 +34,7 @@ class UsuarioRepository:
                 SELECT  
                     tu.idUsuario,
                     tu.username,
-                    tu.nombre,
+                    tu.nombre_usuario,
                     tu.activo,
                     tu.scope_departamentos_global,
                     tu.scope_permisos_global,
@@ -59,7 +59,7 @@ class UsuarioRepository:
             cursor = db.connection.cursor(MySQLdb.cursors.DictCursor)
 
             query = """
-            SELECT idUsuario, username, nombre, password_hash, activo, scope_departamentos_global, scope_permisos_global, cambiar_password
+            SELECT idUsuario, username, nombre_usuario, password_hash, activo, scope_departamentos_global, scope_permisos_global, cambiar_password
 
             FROM turnos_usuario
             WHERE username = %s
@@ -84,7 +84,7 @@ class UsuarioRepository:
             cursor = db.connection.cursor(MySQLdb.cursors.DictCursor)
 
             query = """
-            SELECT idUsuario, username, nombre, password_hash, activo, scope_departamentos_global, scope_permisos_global, cambiar_password
+            SELECT idUsuario, username, nombre_usuario, password_hash, activo, scope_departamentos_global, scope_permisos_global, cambiar_password
             FROM turnos_usuario
             WHERE idUsuario = %s
             """
@@ -108,7 +108,7 @@ class UsuarioRepository:
             cursor = db.connection.cursor()
 
             query = """
-            SELECT r.nombre
+            SELECT r.nombre_rol
             FROM turnos_rol r
             JOIN turnos_usuario_rol ur ON r.idRol = ur.idRol
             WHERE ur.idUsuario  = %s
@@ -137,10 +137,10 @@ class UsuarioRepository:
             cursor = db.connection.cursor()
 
             query = """
-            SELECT DISTINCT nombrePermiso
+            SELECT DISTINCT nombre_permiso
             FROM (
                 -- permisos directos
-                SELECT p.nombrePermiso
+                SELECT p.nombre_permiso
                 FROM turnos_permiso p
                 JOIN turnos_usuario_permiso up
                     ON p.idPermiso = up.idPermiso
@@ -149,7 +149,7 @@ class UsuarioRepository:
                 UNION
 
                 -- permisos por rol
-                SELECT p.nombrePermiso
+                SELECT p.nombre_permiso
                 FROM turnos_permiso p
                 JOIN turnos_rol_permiso rp
                     ON p.idPermiso = rp.idPermiso
@@ -183,9 +183,9 @@ class UsuarioRepository:
             cursor = db.connection.cursor()
 
             query = """
-            SELECT d.idDepartment, d.name
+            SELECT d.idDepartamento, d.nombre_departamento
             FROM turnos_departamento d
-            JOIN turnos_usuario_departamento ud ON d.idDepartment  = ud.idDepartment 
+            JOIN turnos_usuario_departamento ud ON d.idDepartamento  = ud.idDepartamento 
             WHERE ud.idUsuario  = %s
             """
 
@@ -194,8 +194,8 @@ class UsuarioRepository:
 
             departamentos = [
                 {
-                    "idDepartment": row[0], 
-                    "name": row[1]
+                    "idDepartamento": row[0], 
+                    "nombre_departamento": row[1]
                 } 
                 
                 for row in rows
@@ -211,22 +211,22 @@ class UsuarioRepository:
                 cursor.close()
     
     @staticmethod
-    def get_usuarios_by_department_assigned(db, idDepartment):
+    def get_usuarios_by_department_assigned(db, idDepartamento):
         cursor = None
 
         try:
             cursor = db.connection.cursor(MySQLdb.cursors.DictCursor)
 
             query = """
-            SELECT ts.idUsuario, ts.nombre
+            SELECT ts.idUsuario, ts.nombre_usuario
             FROM turnos_usuario ts
             INNER JOIN 
                 turnos_usuario_departamento tud
                 ON tud.idUsuario = ts.idUsuario
-            WHERE tud.idDepartment = %s
+            WHERE tud.idDepartamento = %s
             """
 
-            cursor.execute(query, (idDepartment,))
+            cursor.execute(query, (idDepartamento,))
             
             usuarios = cursor.fetchall()
 
@@ -240,7 +240,7 @@ class UsuarioRepository:
                 cursor.close()
 
     @staticmethod
-    def createUsuario(db, username, nombre, password, activo, scope_departamentos_global, scope_permisos_global):
+    def createUsuario(db, username, nombre_usuario, password, activo, scope_departamentos_global, scope_permisos_global):
         cursor = None
 
         try:
@@ -251,17 +251,17 @@ class UsuarioRepository:
             hashedPassword = generate_password_hash(password)
 
             query = """
-                INSERT INTO turnos_usuario(username, nombre, password_hash, activo, scope_departamentos_global, scope_permisos_global) 
+                INSERT INTO turnos_usuario(username, nombre_usuario, password_hash, activo, scope_departamentos_global, scope_permisos_global) 
                 VALUES(%s, %s, %s, %s, %s, %s)
                 """
-            cursor.execute(query, (username, nombre, hashedPassword, activo, scope_departamentos_global, scope_permisos_global,))
+            cursor.execute(query, (username, nombre_usuario, hashedPassword, activo, scope_departamentos_global, scope_permisos_global,))
 
             db.connection.commit()
 
             newUser = {
                 "idUsuario": cursor.lastrowid,
                 "username": username,
-                "nombre": nombre,   
+                "nombre_usuario": nombre_usuario,   
                 "activo": activo,
                 "scope_departamentos_global": scope_permisos_global,
                 "scope_permisos_global": scope_departamentos_global,
@@ -272,7 +272,7 @@ class UsuarioRepository:
                     Usuario creado correctamente. 
                         ID: {newUser['idUsuario']}, 
                         Usuario: {newUser['username']},
-                        Nombre: {newUser['nombre']}, 
+                        Nombre: {newUser['nombre_usuario']}, 
                         Activo: {newUser['activo']},
                         Scope_depts: {newUser['scope_departamentos_global']},
                         Scope_permission: {newUser['scope_permisos_global']},
@@ -287,7 +287,7 @@ class UsuarioRepository:
                 cursor.close()
 
     @staticmethod
-    def updateUsuario(db, idUsuario, nombre, activo, scope_departamentos_global, scope_permisos_global):
+    def updateUsuario(db, idUsuario, nombre_usuario, activo, scope_departamentos_global, scope_permisos_global):
         cursor = None
 
         if scope_departamentos_global == 1 or scope_departamentos_global == True or scope_departamentos_global == "True":
@@ -304,17 +304,17 @@ class UsuarioRepository:
             cursor = db.connection.cursor()
             
             query = """
-                UPDATE turnos_usuario SET nombre = %s, activo = %s, scope_departamentos_global = %s, scope_permisos_global = %s
+                UPDATE turnos_usuario SET nombre_usuario = %s, activo = %s, scope_departamentos_global = %s, scope_permisos_global = %s
                 WHERE idUsuario = %s
                 """
             
-            cursor.execute(query, (nombre, activo, scope_departamentos_global, scope_permisos_global, idUsuario))
+            cursor.execute(query, (nombre_usuario, activo, scope_departamentos_global, scope_permisos_global, idUsuario))
             
             db.connection.commit()
 
             editedUsuario = {
                 "idUsuario": idUsuario,
-                "nombre": nombre,   
+                "nombre_usuario": nombre_usuario,   
                 "activo": activo,
                 "scope_departamentos_global": scope_departamentos_global,
                 "scope_permisos_global": scope_permisos_global,
@@ -324,7 +324,7 @@ class UsuarioRepository:
                     f"""
                     Usuario creado correctamente. 
                         ID: {editedUsuario['idUsuario']}, 
-                        Nombre: {editedUsuario['nombre']}, 
+                        Nombre: {editedUsuario['nombre_usuario']}, 
                         Activo: {editedUsuario['activo']},
                         Scope_depts: {editedUsuario['scope_departamentos_global']},
                         Scope_permission: {editedUsuario['scope_permisos_global']},

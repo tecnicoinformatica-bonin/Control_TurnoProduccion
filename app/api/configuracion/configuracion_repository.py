@@ -28,7 +28,7 @@ class ConfiguracionRepository:
             if cursor:
                 cursor.close()
 
-    def getConfiguracionByCategoria(db, categoria):
+    def getConfiguracionByCategoria(db, categoria_configuracion):
         cursor = None
 
         try:
@@ -37,10 +37,10 @@ class ConfiguracionRepository:
             query = """
             SELECT *
             FROM turnos_configuracion
-            WHERE categoria = %s
+            WHERE categoria_configuracion = %s
             """
 
-            cursor.execute(query, (categoria,))
+            cursor.execute(query, (categoria_configuracion,))
             configuraciones = cursor.fetchall()
 
             return configuraciones
@@ -77,7 +77,7 @@ class ConfiguracionRepository:
                 cursor.close()
 
     @staticmethod
-    def getConfiguracionesByClave(db, clave):
+    def getConfiguracionesByClave(db, clave_configuracion):
         cursor = None
         
         try: 
@@ -86,10 +86,10 @@ class ConfiguracionRepository:
             query = """
             SELECT * 
             FROM turnos_configuracion
-            WHERE clave = %s
-            ORDER BY clave
+            WHERE clave_configuracion = %s
+            ORDER BY clave_configuracion
             """
-            cursor.execute(query, (clave,))
+            cursor.execute(query, (clave_configuracion,))
 
             configuraciones = cursor.fetchall()
 
@@ -103,40 +103,40 @@ class ConfiguracionRepository:
                 cursor.close()
 
     @staticmethod
-    def createConfiguracion(db, categoria, clave, valor, tipo, descripcion):
+    def createConfiguracion(db, categoria_configuracion, clave_configuracion, valor_configuracion, tipo_configuracion, descripcion_configuracion):
         cursor = None
 
         try:
             data = ConfiguracionRepository.getConfiguraciones(db)
-            slugClave = Slugify.slugify(clave)
+            slugClave = Slugify.slugify(clave_configuracion)
 
             exists = any(
-                Slugify.slugify(row["clave"]) == slugClave
+                Slugify.slugify(row["clave_configuracion"]) == slugClave
                 for row in data
             )
 
             if exists:
                 return {
-                    "error": f"La clave de la configuración ya existe."
+                    "error": f"La clave_configuracion de la configuración ya existe."
                 }
 
             cursor = db.connection.cursor()
             
             query = """
-                INSERT INTO turnos_configuracion(categoria, clave, valor, tipo, descripcion)
+                INSERT INTO turnos_configuracion(categoria_configuracion, clave_configuracion, valor_configuracion, tipo_configuracion, descripcion_configuracion)
                 VALUES (%s, %s, %s, %s, %s)
                 """
-            cursor.execute(query, (categoria, clave, valor, tipo, descripcion,))
+            cursor.execute(query, (categoria_configuracion, clave_configuracion, valor_configuracion, tipo_configuracion, descripcion_configuracion,))
             
             db.connection.commit()
 
             newConfiguracion = {
                 "idConfiguracion": cursor.lastrowid,
-                "categoria": categoria,
-                "clave": clave,
-                "valor": valor,
-                "tipo": tipo,
-                "descripcion": descripcion,
+                "categoria_configuracion": categoria_configuracion,
+                "clave_configuracion": clave_configuracion,
+                "valor_configuracion": valor_configuracion,
+                "tipo_configuracion": tipo_configuracion,
+                "descripcion_configuracion": descripcion_configuracion,
             }
 
             return newConfiguracion
@@ -152,43 +152,43 @@ class ConfiguracionRepository:
                 cursor.close()
 
     @staticmethod
-    def updateConfiguracion(db, idConfiguracion, categoria, clave, valor, tipo, descripcion):
+    def updateConfiguracion(db, idConfiguracion, categoria_configuracion, clave_configuracion, valor_configuracion, tipo_configuracion, descripcion_configuracion):
         cursor = None
 
         try: 
             data = ConfiguracionRepository.getConfiguraciones(db)
             idConfiguracionData = int(idConfiguracion)
-            slugClave = Slugify.slugify(clave)
+            slugClave = Slugify.slugify(clave_configuracion)
 
             exists = any(
-                Slugify.slugify(row["clave"]) == slugClave
+                Slugify.slugify(row["clave_configuracion"]) == slugClave
                 and int(row["idConfiguracion"]) != idConfiguracionData
                 for row in data
             )
 
             if exists:
                 return {
-                    "error": f"La clave de la configuración ya existe."
+                    "error": f"La clave_configuracion de la configuración ya existe."
                 }
 
             cursor = db.connection.cursor()
             
             query = """
-                UPDATE turnos_configuracion SET categoria = %s, clave = %s, valor = %s, tipo = %s, descripcion = %s
+                UPDATE turnos_configuracion SET categoria_configuracion = %s, clave_configuracion = %s, valor_configuracion = %s, tipo_configuracion = %s, descripcion_configuracion = %s
                 WHERE idConfiguracion = %s
                 """
             
-            cursor.execute(query, (categoria, clave, valor, tipo, descripcion, idConfiguracion))
+            cursor.execute(query, (categoria_configuracion, clave_configuracion, valor_configuracion, tipo_configuracion, descripcion_configuracion, idConfiguracion))
             
             db.connection.commit()
 
             editedConfiguracion = {
                 "idConfiguracion": idConfiguracion,
-                "categoria": categoria,
-                "clave": clave,
-                "valor": valor,
-                "tipo": tipo,
-                "descripcion": descripcion,       
+                "categoria_configuracion": categoria_configuracion,
+                "clave_configuracion": clave_configuracion,
+                "valor_configuracion": valor_configuracion,
+                "tipo_configuracion": tipo_configuracion,
+                "descripcion_configuracion": descripcion_configuracion,       
             }
 
             return editedConfiguracion

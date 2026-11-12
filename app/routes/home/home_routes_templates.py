@@ -28,13 +28,13 @@ def index():
 
     departamentos_usuario = UsuarioRepository.getUserDepartmentsById(db, current_user.id)
 
-    idDepartment = 0
+    idDepartamento = 0
     for d in departamentos_usuario:
-        idDepartment = d["idDepartment"]
+        idDepartamento = d["idDepartamento"]
 
     dept = 0
     for d in departamentos_aplica_horas_extra:
-        dept = d['idDepartment']
+        dept = d['idDepartamento']
     
     return render_template(
         "home/home.html", 
@@ -46,5 +46,5 @@ def index():
         programaciones_borrador = programaciones_borrador,
         dept = dept,
         programaciones = programaciones,
-        idDepartment = idDepartment,
+        idDepartamento = idDepartamento,
         )

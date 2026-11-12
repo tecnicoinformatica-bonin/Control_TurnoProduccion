@@ -26,11 +26,11 @@ def get_procesos_details():
 
     return jsonify(data), 200
 
-@proceso_json_bp.route("/get_procesos_by_department/<int:idDepartment>", methods=["GET"])
+@proceso_json_bp.route("/get_procesos_by_department/<int:idDepartamento>", methods=["GET"])
 @login_required
 @permiso_requerido("programacion.ver", "proceso.ver")
-def get_procesos_by_department(idDepartment):
-    data = Proceso_Service.getProcesosByDepartment_service(db, idDepartment)
+def get_procesos_by_department(idDepartamento):
+    data = Proceso_Service.getProcesosByDepartment_service(db, idDepartamento)
     if not data:
         return jsonify([]), 200
 

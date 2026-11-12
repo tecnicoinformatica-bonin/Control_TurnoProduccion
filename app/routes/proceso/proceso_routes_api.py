@@ -42,7 +42,7 @@ def createProceso():
             proceso:
               type: string
               example: proceso
-            idDepartment:
+            idDepartamento:
               type: integer
               example: 1
     responses:
@@ -83,7 +83,7 @@ def updateProceso():
             proceso:
               type: string
               example: proceso
-            idDepartment:
+            idDepartamento:
               type: integer
               example: 1
     responses:

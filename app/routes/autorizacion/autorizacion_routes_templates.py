@@ -14,16 +14,16 @@ autorizacion_template_bp = Blueprint(
     template_folder="../../templates"
 )
 
-@autorizacion_template_bp.route("/autorizacion_horas/<string:from_date>/<string:to_date>/<int:idDepartment>")
+@autorizacion_template_bp.route("/autorizacion_horas/<string:from_date>/<string:to_date>/<int:idDepartamento>")
 @login_required
 @permiso_requerido("autorizacion.ver")
-def autorizacion_horas_template(from_date, to_date, idDepartment):
+def autorizacion_horas_template(from_date, to_date, idDepartamento):
     autorizaciones = Autorizacion_Service.getAutorizaciones_service(db)
     departamentos = Departamento_Service.getDepartamentos_service(db)
 
     departamentos_usuario = UsuarioRepository.getUserDepartmentsById(db, current_user.id)
     
-    idDepartment_value = idDepartment
+    idDepartamento_value = idDepartamento
     from_date_value = from_date
     to_date_value = to_date
 
@@ -31,7 +31,7 @@ def autorizacion_horas_template(from_date, to_date, idDepartment):
         f"autorizacion/autorizacion_horas.html", 
         autorizaciones = autorizaciones,
         departamentos = departamentos,
-        idDepartment_value = idDepartment_value,
+        idDepartamento_value = idDepartamento_value,
         from_date_value = from_date_value,
         to_date_value = to_date_value,
     )

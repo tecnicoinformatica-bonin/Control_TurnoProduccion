@@ -42,7 +42,7 @@ def createUsuario_Departamento():
             idUsuario:
               type: integer
               example: 1
-            idDepartment:
+            idDepartamento:
               type: integer
               example: 1
     responses:
@@ -80,7 +80,7 @@ def updateUsuario_Departamento():
             idUsuario:
               type: integer
               example: 1
-            idDepartment:
+            idDepartamento:
               type: integer
               example: 1
     responses:
@@ -118,7 +118,7 @@ def deleteUsuario_Departamento():
             idUsuario:
               type: integer
               example: 1
-            idDepartment:
+            idDepartamento:
               type: integer
               example: 1
     responses:

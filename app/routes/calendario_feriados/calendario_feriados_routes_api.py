@@ -73,13 +73,13 @@ def createFeriado():
         schema:
           type: object
           properties:
-            fecha:
+            fecha_feriado:
               type: string
               example: "2026-01-01"
-            nombre:
+            nombre_feriado:
               type: string
-              example: "nombre"
-            tipo:
+              example: "nombre_feriado"
+            tipo_feriado:
               type: string
               example: "asueto"
             es_medio_dia:
@@ -120,13 +120,13 @@ def updateFeriado():
             idFeriado:
               type: integer
               example: 1
-            fecha:
+            fecha_feriado:
               type: string
               example: "2026-01-01"
-            nombre:
+            nombre_feriado:
               type: string
-              example: "nombre"
-            tipo:
+              example: "nombre_feriado"
+            tipo_feriado:
               type: string
               example: "asueto"
             es_medio_dia:

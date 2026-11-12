@@ -19,8 +19,8 @@ feriado_web_bp = Blueprint(
 def crearFeriado_web():
     if request.method == "POST":
         data = {
-            "nameFeriado": request.form.get("nameFeriado"),
-            "idDepartment": request.form.get("idDepartment"),
+            "nombre_feriado": request.form.get("nombre_feriado"),
+            "idDepartamento": request.form.get("idDepartamento"),
             "minimo_requerido": request.form.get("minimo_requerido"),
         }
 

@@ -19,26 +19,26 @@ autorizacion_web_bp = Blueprint(
 def parametros_autorizacion_horas_web():
     if request.method == "POST":
         data = {
-            "idDepartment": request.form.get("idDepartment"),
+            "idDepartamento": request.form.get("idDepartamento"),
             "from_date": request.form.get("from_date"),
             "to_date": request.form.get("to_date"),
         }
 
-        idDepartment = int(data["idDepartment"])
+        idDepartamento = int(data["idDepartamento"])
         from_date = data["from_date"]
         to_date = data["to_date"]
 
         departamentos_usuario = {
-            d["idDepartment"]
+            d["idDepartamento"]
             for d in current_user.departamentos
         }
 
         print(data)
-        print(data["idDepartment"])
+        print(data["idDepartamento"])
         print(current_user.departamentos)
 
         if (
-            idDepartment not in departamentos_usuario
+            idDepartamento not in departamentos_usuario
             and current_user.scope_departamentos_global == 0
         ):
             FlashMessages.flash_error("No tiene permisos para ver ese departamento")
@@ -46,7 +46,7 @@ def parametros_autorizacion_horas_web():
 
     return redirect(url_for(
         "autorizacion_template.autorizacion_horas_template",
-        idDepartment = idDepartment,
+        idDepartamento = idDepartamento,
         from_date = from_date,
         to_date = to_date,
     ))

@@ -104,16 +104,16 @@ endblock %} {% block content %}
           </div>
 
           <div class="form-group">
-            <label for="nombrePermiso">Nombre del permiso</label>
+            <label for="nombre_permiso">Nombre del permiso</label>
             <input
               type="text"
               class="form-control bg-secondary"
-              id="nombrePermiso"
-              name="nombrePermiso"
+              id="nombre_permiso"
+              name="nombre_permiso"
               title="Nombre del permiso"
               min="1"
               required
-              value="{{ p.nombrePermiso }}"
+              value="{{ p.nombre_permiso }}"
               readonly
             />
           </div>
@@ -216,7 +216,7 @@ endblock %} {% block content %}
         },
         {
           title: "Nombre del permiso",
-          field: "nombrePermiso",
+          field: "nombre_permiso",
           editor: false,
 
           formatter: "textarea",

@@ -178,10 +178,10 @@ messages %}
                   <input
                     type="checkbox"
                     name="departamentos"
-                    value="{{ depto['idDepartment'] }}"
+                    value="{{ depto['idDepartamento'] }}"
                   />
                 </td>
-                <th scope="row">{{ depto["idDepartment"] }}</th>
+                <th scope="row">{{ depto["idDepartamento"] }}</th>
                 <td>{{ depto["name"] }}</td>
               </tr>
               {% endfor %}
@@ -210,7 +210,7 @@ messages %}
 {% block scripts %} {% include "layout/includes/tabulator.html" %} {% endblock
 %}
 <script>
-  const idDepartment = "{{ idDepartment }}";
+  const idDepartamento = "{{ idDepartamento }}";
 
   let departamentos = {};
   let departamentosFullData = {};
@@ -227,12 +227,12 @@ messages %}
       const usuariosData = await usuariosResponse.json();
 
       departamentosData.forEach(
-        (d) => (departamentos[d.idDepartment] = d.name),
+        (d) => (departamentos[d.idDepartamento] = d.name),
       );
       usuariosData.forEach((u) => (usuarios[u.idUsuario] = u.nombre));
 
       departamentosData.forEach((d) => {
-        departamentosFullData[d.idDepartment] = {
+        departamentosFullData[d.idDepartamento] = {
           name: d.name,
           aplica_horas_extra: d.aplica_horas_extra,
           nameSlug: d.nameSlug,
@@ -259,7 +259,7 @@ messages %}
         maxHeight: "400px",
         layout: "fitColumns",
 
-        ajaxURL: `/json/programacion/get_programaciones_activas_by_idDepartment`,
+        ajaxURL: `/json/programacion/get_programaciones_activas_by_idDepartamento`,
         ajaxConfig: "GET",
         columns: [
           {
@@ -292,7 +292,7 @@ messages %}
           },
           {
             title: "Departamento",
-            field: "idDepartment",
+            field: "idDepartamento",
             editor: false,
             hozAlign: "center",
 
@@ -362,7 +362,7 @@ messages %}
               const data = cell.getRow().getData();
 
               return `<a
-              href="/template/programacion/editarProgramacion/${data.idDepartment}/${data.fecha}"
+              href="/template/programacion/editarProgramacion/${data.idDepartamento}/${data.fecha}"
               class='btn btn-success'
               style="width:100%; height:100%;"
              >
@@ -378,12 +378,12 @@ messages %}
 
           const el = row.getElement();
 
-          const { idDepartment } = row.getData();
+          const { idDepartamento } = row.getData();
 
-          if (!departamentosFullData[idDepartment]) return;
+          if (!departamentosFullData[idDepartamento]) return;
 
           el.style.backgroundColor =
-            departamentosFullData[idDepartment].dept_color;
+            departamentosFullData[idDepartamento].dept_color;
         },
       },
     );
@@ -397,7 +397,7 @@ messages %}
         maxHeight: "400px",
         layout: "fitColumns",
 
-        ajaxURL: `/json/programacion/get_programaciones_cerradas_by_idDepartment`,
+        ajaxURL: `/json/programacion/get_programaciones_cerradas_by_idDepartamento`,
         ajaxConfig: "GET",
         columns: [
           {
@@ -436,7 +436,7 @@ messages %}
           },
           {
             title: "Departamento",
-            field: "idDepartment",
+            field: "idDepartamento",
             editor: false,
             hozAlign: "center",
 
@@ -506,7 +506,7 @@ messages %}
               const data = cell.getRow().getData();
 
               return `<a
-              href="/template/programacion/editarProgramacion/${data.idDepartment}/${data.fecha}"
+              href="/template/programacion/editarProgramacion/${data.idDepartamento}/${data.fecha}"
               class='btn btn-success'
               style="width:100%; height:100%;"
              >
@@ -522,12 +522,12 @@ messages %}
 
           const el = row.getElement();
 
-          const { idDepartment } = row.getData();
+          const { idDepartamento } = row.getData();
 
-          if (!departamentosFullData[idDepartment]) return;
+          if (!departamentosFullData[idDepartamento]) return;
 
           el.style.backgroundColor =
-            departamentosFullData[idDepartment].dept_color;
+            departamentosFullData[idDepartamento].dept_color;
         },
       },
     );
@@ -541,7 +541,7 @@ messages %}
         height: "calc(75vh - 86px)",
         layout: "fitColumns",
 
-        ajaxURL: `/json/programacion/get_programaciones_by_idDepartment`,
+        ajaxURL: `/json/programacion/get_programaciones_by_idDepartamento`,
         ajaxConfig: "GET",
 
         pagination: true,
@@ -607,7 +607,7 @@ messages %}
           },
           {
             title: "Departamento",
-            field: "idDepartment",
+            field: "idDepartamento",
             editor: false,
             hozAlign: "center",
 
@@ -677,7 +677,7 @@ messages %}
               const data = cell.getRow().getData();
 
               return `<a
-              href="/template/programacion/editarProgramacion/${data.idDepartment}/${data.fecha}"
+              href="/template/programacion/editarProgramacion/${data.idDepartamento}/${data.fecha}"
               class='btn btn-success'
               style="width:100%; height:100%;"
              >
@@ -693,12 +693,12 @@ messages %}
 
           const el = row.getElement();
 
-          const { idDepartment } = row.getData();
+          const { idDepartamento } = row.getData();
 
-          if (!departamentosFullData[idDepartment]) return;
+          if (!departamentosFullData[idDepartamento]) return;
 
           el.style.backgroundColor =
-            departamentosFullData[idDepartment].dept_color;
+            departamentosFullData[idDepartamento].dept_color;
         },
       },
     );

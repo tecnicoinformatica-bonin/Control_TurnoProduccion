@@ -39,21 +39,21 @@ def createConfiguracion():
         schema:
           type: object
           properties:
-            categoria:
+            categoria_configuracion:
               type: string
-              example: "categoria"
-            clave:
+              example: "categoria_configuracion"
+            clave_configuracion:
               type: string
-              example: "clave"
-            valor:
+              example: "clave_configuracion"
+            valor_configuracion:
               type: string
-              example: "valor"
-            tipo:
+              example: "valor_configuracion"
+            tipo_configuracion:
               type: string
-              example: "tipo"
-            descripcion:
+              example: "tipo_configuracion"
+            descripcion_configuracion:
               type: string
-              example: "descripcion"
+              example: "descripcion_configuracion"
     responses:
       200:
         description: Configuracion creado correctamente
@@ -89,21 +89,21 @@ def updateConfiguracion():
             idConfiguracion:
               type: integer
               example: 1
-            categoria:
+            categoria_configuracion:
               type: string
-              example: "categoria"
-            clave:
+              example: "categoria_configuracion"
+            clave_configuracion:
               type: string
-              example: "clave"
-            valor:
+              example: "clave_configuracion"
+            valor_configuracion:
               type: string
-              example: "valor"
-            tipo:
+              example: "valor_configuracion"
+            tipo_configuracion:
               type: string
-              example: "tipo"
-            descripcion:
+              example: "tipo_configuracion"
+            descripcion_configuracion:
               type: string
-              example: "descripcion"
+              example: "descripcion_configuracion"
     responses:
       200:
         description: Configuracion modificado correctamente

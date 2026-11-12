@@ -52,20 +52,20 @@ Turnos Bonin {% endblock %} {% block content %}
                 method="POST"
               >
                 <div class="form-group">
-                  <label for="idDepartment">Departamento</label>
+                  <label for="idDepartamento">Departamento</label>
                   <select
                     type="text"
                     class="form-control"
-                    id="idDepartment"
+                    id="idDepartamento"
                     title="Departamento"
-                    name="idDepartment"
+                    name="idDepartamento"
                     required
                   >
                     <option selected disabled value="{{ None }}">
                       -- Seleccione una opción --
                     </option>
                     {% for d in departamentos %}
-                    <option value="{{ d.idDepartment }}">{{ d.name }}</option>
+                    <option value="{{ d.idDepartamento }}">{{ d.name }}</option>
                     {% endfor %}
                   </select>
                 </div>

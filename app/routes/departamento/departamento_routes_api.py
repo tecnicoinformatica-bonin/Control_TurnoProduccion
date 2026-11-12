@@ -50,13 +50,13 @@ def createDepartamento():
     tags:
       - Departamento
     parameters:
-      - name: body
+      - nombre_departamento: body
         in: body
         required: true
         schema:
           type: object
           properties:
-            name:
+            nombre_departamento:
               type: string
               example: "Bonin"
             aplica_horas_extra:
@@ -88,13 +88,13 @@ def updateDepartamento():
     tags:
       - Departamento
     parameters:
-      - name: body
+      - nombre_departamento: body
         in: body
         required: true
         schema:
           type: object
           properties:
-            idDepartment:
+            idDepartamento:
               type: integer
               example: 1
     responses:

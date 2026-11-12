@@ -29,7 +29,7 @@ class Centro_de_costoRepository:
                 cursor.close()
     
     @staticmethod
-    def getCentro_de_costoByDepartment(db, idDepartment):
+    def getCentro_de_costoByDepartment(db, idDepartamento):
         cursor = None
 
         try:
@@ -38,10 +38,10 @@ class Centro_de_costoRepository:
             query = """
             SELECT *
             FROM turnos_centro_de_costo
-            WHERE idDepartment = %s
+            WHERE idDepartamento = %s
             """
 
-            cursor.execute(query, (idDepartment,))
+            cursor.execute(query, (idDepartamento,))
             centro_de_costo = cursor.fetchall()
 
             return centro_de_costo
@@ -53,7 +53,7 @@ class Centro_de_costoRepository:
             if cursor:
                 cursor.close()
 
-    def getCentro_de_costoByName(db, nombreCentro):
+    def getCentro_de_costoByName(db, nombre_centro):
         cursor = None
 
         try:
@@ -62,10 +62,10 @@ class Centro_de_costoRepository:
             query = """
             SELECT *
             FROM turnos_centro_de_costo
-            WHERE nombreCentro = %s
+            WHERE nombre_centro = %s
             """
 
-            cursor.execute(query, (nombreCentro,))
+            cursor.execute(query, (nombre_centro,))
             centros_de_costo = cursor.fetchone()
 
             return centros_de_costo
@@ -100,42 +100,42 @@ class Centro_de_costoRepository:
                 cursor.close()
 
     @staticmethod
-    def createCentro_de_costo(db, nombreCentro, idDepartment):
+    def createCentro_de_costo(db, nombre_centro, idDepartamento):
         cursor = None
 
         try:
             data = Centro_de_costoRepository.getCentros_de_costo(db)
-            slugNameCentro_de_costo = Slugify.slugify(nombreCentro)
-            idDepartment = int(idDepartment)
+            slugNameCentro_de_costo = Slugify.slugify(nombre_centro)
+            idDepartamento = int(idDepartamento)
 
-            """  Row[2] is the idDepartment an row[1] es el nombreCentro """
+            """  Row[2] is the idDepartamento an row[1] es el nombre_centro """
             exists = any(
-                int(row["idDepartment"]) == idDepartment and Slugify.slugify(row["nombreCentro"]) == slugNameCentro_de_costo
+                int(row["idDepartamento"]) == idDepartamento and Slugify.slugify(row["nombre_centro"]) == slugNameCentro_de_costo
                 for row in data
             )
 
             if exists:
                 return {
-                    "error": f"El centro de costo ya existe para ese departamento: {nombreCentro} en departamento ID {idDepartment}"
+                    "error": f"El centro de costo ya existe para ese departamento: {nombre_centro} en departamento ID {idDepartamento}"
                 }
 
             cursor = db.connection.cursor()
             
             query = """
-                INSERT INTO turnos_centro_de_costo(nombreCentro, idDepartment)
+                INSERT INTO turnos_centro_de_costo(nombre_centro, idDepartamento)
                 VALUES (%s, %s)
                 """
-            cursor.execute(query, (nombreCentro, idDepartment,))
+            cursor.execute(query, (nombre_centro, idDepartamento,))
             
             db.connection.commit()
 
             newCentro_de_costo = {
                 "idCentro": cursor.lastrowid, 
-                "nombreCentro": nombreCentro,          
-                "idDepartment": idDepartment,          
+                "nombre_centro": nombre_centro,          
+                "idDepartamento": idDepartamento,          
             }
 
-            return {"mensaje": f"Línea creada correctamente. ID: {newCentro_de_costo['idCentro']}, Nombre: {newCentro_de_costo['nombreCentro']}, idDepartment: {newCentro_de_costo['idDepartment']}"}
+            return {"mensaje": f"Línea creada correctamente. ID: {newCentro_de_costo['idCentro']}, Nombre: {newCentro_de_costo['nombre_centro']}, idDepartamento: {newCentro_de_costo['idDepartamento']}"}
 
         
         except Exception as ex:
@@ -148,43 +148,43 @@ class Centro_de_costoRepository:
                 cursor.close()
 
     @staticmethod
-    def updateCentro_de_costo(db, idCentro, nombreCentro, idDepartment):
+    def updateCentro_de_costo(db, idCentro, nombre_centro, idDepartamento):
         cursor = None
 
         try: 
             data = Centro_de_costoRepository.getCentros_de_costo(db)
-            slugNameCentro_de_costo = Slugify.slugify(nombreCentro)
-            idDepartment = int(idDepartment)
+            slugNameCentro_de_costo = Slugify.slugify(nombre_centro)
+            idDepartamento = int(idDepartamento)
 
-            """  Row[2] is the idDepartment an row[1] es el nombreCentro """
+            """  Row[2] is the idDepartamento an row[1] es el nombre_centro """
             exists = any(
-                int(row["idDepartment"]) == idDepartment and slugNameCentro_de_costo == Slugify.slugify(row["nombreCentro"]) and idCentro != int(row["idCentro"])
+                int(row["idDepartamento"]) == idDepartamento and slugNameCentro_de_costo == Slugify.slugify(row["nombre_centro"]) and idCentro != int(row["idCentro"])
                 for row in data
             )
 
             if exists:
                 return {
-                    "error": f"El centro de costo ya existe para ese departamento: {nombreCentro} en departamento ID {idDepartment}"
+                    "error": f"El centro de costo ya existe para ese departamento: {nombre_centro} en departamento ID {idDepartamento}"
                 }
 
             cursor = db.connection.cursor()
             
             query = """
-                UPDATE turnos_centro_de_costo SET nombreCentro = %s, idDepartment = %s
+                UPDATE turnos_centro_de_costo SET nombre_centro = %s, idDepartamento = %s
                 WHERE idCentro = %s
                 """
             
-            cursor.execute(query, (nombreCentro, idDepartment, idCentro))
+            cursor.execute(query, (nombre_centro, idDepartamento, idCentro))
             
             db.connection.commit()
 
             editedCentro_de_costo = {
                 "idCentro": idCentro, 
-                "nombreCentro": nombreCentro, 
-                "idDepartment": idDepartment,          
+                "nombre_centro": nombre_centro, 
+                "idDepartamento": idDepartamento,          
             }
 
-            return {"mensaje": f"Línea modificada correctamente. ID: {editedCentro_de_costo['idCentro']}, Nombre: {editedCentro_de_costo['nombreCentro']}, idDepartment: {editedCentro_de_costo['idDepartment']}"}
+            return {"mensaje": f"Línea modificada correctamente. ID: {editedCentro_de_costo['idCentro']}, Nombre: {editedCentro_de_costo['nombre_centro']}, idDepartamento: {editedCentro_de_costo['idDepartamento']}"}
 
         except Exception as ex:
             db.connection.rollback()

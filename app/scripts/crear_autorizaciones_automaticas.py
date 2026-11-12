@@ -38,7 +38,7 @@ with app.app_context():
                 resultado = Autorizacion_Service.create_autorizacion_automatica(
                     db,
                     day_str,
-                    d["idDepartment"]
+                    d["idDepartamento"]
                 )
 
                 if isinstance(resultado, dict):

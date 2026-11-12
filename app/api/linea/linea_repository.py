@@ -95,7 +95,7 @@ class LineaRepository:
             FROM turnos_linea tl
             LEFT JOIN 
                 turnos_departamento td 
-                ON td.idDepartment = tl.idDepartment 
+                ON td.idDepartamento = tl.idDepartamento 
             """
             cursor.execute(query)
 
@@ -109,7 +109,7 @@ class LineaRepository:
                 cursor.close()
     
     @staticmethod
-    def getLineasByDepartment(db, idDepartment):
+    def getLineasByDepartment(db, idDepartamento):
         cursor = None
         
         try: 
@@ -118,10 +118,10 @@ class LineaRepository:
             query = """
             SELECT * 
             FROM turnos_linea
-            WHERE idDepartment = %s
+            WHERE idDepartamento = %s
             ORDER BY nameLinea
             """
-            cursor.execute(query, (idDepartment,))
+            cursor.execute(query, (idDepartamento,))
 
             lineas = cursor.fetchall()
 
@@ -136,43 +136,43 @@ class LineaRepository:
                 cursor.close()
 
     @staticmethod
-    def createLinea(db, nameLinea, idDepartment, minimo_requerido):
+    def createLinea(db, nameLinea, idDepartamento, minimo_requerido):
         cursor = None
 
         try:
             data = LineaRepository.getLineas(db)
             slugNameLinea = Slugify.slugify(nameLinea)
-            idDepartment = int(idDepartment)
+            idDepartamento = int(idDepartamento)
 
-            """  Row[2] is the idDepartment an row[1] es el nameLinea """
+            """  Row[2] is the idDepartamento an row[1] es el nameLinea """
             exists = any(
-                int(row[2]) == idDepartment and Slugify.slugify(row[1]) == slugNameLinea
+                int(row[2]) == idDepartamento and Slugify.slugify(row[1]) == slugNameLinea
                 for row in data
             )
 
             if exists:
                 return {
-                    "error": f"La línea ya existe para ese departamento: {nameLinea} en departamento ID {idDepartment}"
+                    "error": f"La línea ya existe para ese departamento: {nameLinea} en departamento ID {idDepartamento}"
                 }
 
             cursor = db.connection.cursor()
             
             query = """
-                INSERT INTO turnos_linea(nameLinea, idDepartment, minimo_requerido)
+                INSERT INTO turnos_linea(nameLinea, idDepartamento, minimo_requerido)
                 VALUES (%s, %s, %s)
                 """
-            cursor.execute(query, (nameLinea, idDepartment, minimo_requerido,))
+            cursor.execute(query, (nameLinea, idDepartamento, minimo_requerido,))
             
             db.connection.commit()
 
             newLinea = {
                 "idLinea": cursor.lastrowid, 
                 "nameLinea": nameLinea,
-                "idDepartment": idDepartment,
+                "idDepartamento": idDepartamento,
                 "minimo_requerido": minimo_requerido,
             }
 
-            return {"mensaje": f"Línea creada correctamente. ID: {newLinea['idLinea']}, Nombre: {newLinea['nameLinea']}, idDepartment: {newLinea['idDepartment']} Mínimo requerido: {newLinea['minimo_requerido']}"}
+            return {"mensaje": f"Línea creada correctamente. ID: {newLinea['idLinea']}, Nombre: {newLinea['nameLinea']}, idDepartamento: {newLinea['idDepartamento']} Mínimo requerido: {newLinea['minimo_requerido']}"}
 
         
         except Exception as ex:
@@ -184,46 +184,46 @@ class LineaRepository:
                 cursor.close()
 
     @staticmethod
-    def updateLinea(db, idLinea, nameLinea, idDepartment, minimo_requerido):
+    def updateLinea(db, idLinea, nameLinea, idDepartamento, minimo_requerido):
         cursor = None
 
         try: 
             data = LineaRepository.getLineas(db)
             slugNameLinea = Slugify.slugify(nameLinea)
-            idDepartment = int(idDepartment)
+            idDepartamento = int(idDepartamento)
 
-            """  Row[2] is the idDepartment an row[1] es el nameLinea """
+            """  Row[2] is the idDepartamento an row[1] es el nameLinea """
             exists = any(
                 int(row[0]) != int(idLinea )
-                and int(row[2]) == idDepartment 
+                and int(row[2]) == idDepartamento 
                 and Slugify.slugify(row[1]) == slugNameLinea
                 for row in data
             )
 
             if exists:
                 return {
-                    "error": f"La línea ya existe para ese departamento: {nameLinea} en departamento ID {idDepartment}"
+                    "error": f"La línea ya existe para ese departamento: {nameLinea} en departamento ID {idDepartamento}"
                 }
 
             cursor = db.connection.cursor()
             
             query = """
-                UPDATE turnos_linea SET nameLinea = %s, idDepartment = %s, minimo_requerido = %s
+                UPDATE turnos_linea SET nameLinea = %s, idDepartamento = %s, minimo_requerido = %s
                 WHERE idLinea = %s
                 """
             
-            cursor.execute(query, (nameLinea, idDepartment, minimo_requerido, idLinea,))
+            cursor.execute(query, (nameLinea, idDepartamento, minimo_requerido, idLinea,))
             
             db.connection.commit()
 
             editedLinea = {
                 "idLinea": idLinea,
                 "nameLinea": nameLinea,
-                "idDepartment": idDepartment,
+                "idDepartamento": idDepartamento,
                 "minimo_requerido": minimo_requerido,
             }
 
-            return {"mensaje": f"Línea modificada correctamente. ID: {editedLinea['idLinea']}, Nombre: {editedLinea['nameLinea']}, idDepartment: {editedLinea['idDepartment']}, Mínimo requerido: {editedLinea['minimo_requerido']}"}
+            return {"mensaje": f"Línea modificada correctamente. ID: {editedLinea['idLinea']}, Nombre: {editedLinea['nameLinea']}, idDepartamento: {editedLinea['idDepartamento']}, Mínimo requerido: {editedLinea['minimo_requerido']}"}
 
         except Exception as ex:
             db.connection.rollback()

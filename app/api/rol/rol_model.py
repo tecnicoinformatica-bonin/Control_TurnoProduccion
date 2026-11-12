@@ -1,6 +1,6 @@
 class Rol():
-    def __init__(self, idRol, nombre, descripcion):
+    def __init__(self, idRol, nombre_rol, descripcion_rol):
         self.idRol = idRol
-        self.nombre = nombre
-        self.descripcion = descripcion
+        self.nombre_rol = nombre_rol
+        self.descripcion_rol = descripcion_rol
         

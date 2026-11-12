@@ -27,16 +27,16 @@ class Usuario_Departamento_Repository:
                 cursor.close()
 
     @staticmethod
-    def createUsuario_Departamento(db, idUsuario, idDepartment):
+    def createUsuario_Departamento(db, idUsuario, idDepartamento):
         cursor = None
 
         try:
             data = Usuario_Departamento_Repository.getUsuario_Departamentos(db)
             idUsuario = int(idUsuario)
-            idDepartment = int(idDepartment)
+            idDepartamento = int(idDepartamento)
 
             exists = any(
-                int(row["idUsuario"]) == idUsuario and int(row["idDepartment"]) == idDepartment
+                int(row["idUsuario"]) == idUsuario and int(row["idDepartamento"]) == idDepartamento
                 for row in data
             )
 
@@ -48,19 +48,19 @@ class Usuario_Departamento_Repository:
             cursor = db.connection.cursor()
             
             query = """
-                INSERT INTO turnos_usuario_departamento(idUsuario, idDepartment)
+                INSERT INTO turnos_usuario_departamento(idUsuario, idDepartamento)
                 VALUES (%s, %s)
                 """
-            cursor.execute(query, (idUsuario, idDepartment,))
+            cursor.execute(query, (idUsuario, idDepartamento,))
             
             db.connection.commit()
 
             newUsuario_Departamento = {
                 "idUsuario": idUsuario, 
-                "idDepartment": idDepartment,          
+                "idDepartamento": idDepartamento,          
             }
 
-            return {"mensaje": f"Usuario_Departamento creado correctamente. ID: {newUsuario_Departamento['idUsuario']}, Rol: {newUsuario_Departamento['idDepartment']}"}
+            return {"mensaje": f"Usuario_Departamento creado correctamente. ID: {newUsuario_Departamento['idUsuario']}, Rol: {newUsuario_Departamento['idDepartamento']}"}
 
         
         except Exception as ex:
@@ -73,23 +73,23 @@ class Usuario_Departamento_Repository:
                 cursor.close()
 
     @staticmethod
-    def create_usuario_departamento_con_duplicados(db, idUsuario, idDepartment):
+    def create_usuario_departamento_con_duplicados(db, idUsuario, idDepartamento):
         cursor = None
         
         try:
             cursor = db.connection.cursor()
             
             query = """
-                INSERT IGNORE INTO turnos_usuario_departamento (idUsuario, idDepartment)
+                INSERT IGNORE INTO turnos_usuario_departamento (idUsuario, idDepartamento)
                 VALUES (%s, %s);
                 """
-            cursor.execute(query, (idUsuario, idDepartment,))
+            cursor.execute(query, (idUsuario, idDepartamento,))
             
             db.connection.commit()
 
             return {
                 "idUsuario": idUsuario,          
-                "idDepartment": idDepartment, 
+                "idDepartamento": idDepartamento, 
             }
         
         except Exception as ex:
@@ -102,16 +102,16 @@ class Usuario_Departamento_Repository:
                 cursor.close()
 
     @staticmethod
-    def updateUsuario_Departamento(db, idUsuario, idDepartment):
+    def updateUsuario_Departamento(db, idUsuario, idDepartamento):
         cursor = None
 
         try: 
             data = Usuario_Departamento_Repository.getUsuario_Departamentos(db)
             idUsuario = int(idUsuario)
-            idDepartment = int(idDepartment)
+            idDepartamento = int(idDepartamento)
 
             exists = any(
-                int(row["idUsuario"]) == idUsuario and int(row["idDepartment"]) == idDepartment
+                int(row["idUsuario"]) == idUsuario and int(row["idDepartamento"]) == idDepartamento
                 for row in data
             )
 
@@ -123,20 +123,20 @@ class Usuario_Departamento_Repository:
             cursor = db.connection.cursor()
             
             query = """
-                UPDATE turnos_usuario_departamento SET idDepartment = %s
+                UPDATE turnos_usuario_departamento SET idDepartamento = %s
                 WHERE idUsuario = %s
                 """
             
-            cursor.execute(query, (idDepartment, idUsuario))
+            cursor.execute(query, (idDepartamento, idUsuario))
             
             db.connection.commit()
 
             editedUsuario_Departamento = {
                 "idUsuario": idUsuario, 
-                "idDepartment": idDepartment, 
+                "idDepartamento": idDepartamento, 
             }
 
-            return {"mensaje": f"Usuario_Departamento_ modificado correctamente. ID: {editedUsuario_Departamento['idUsuario']}, Rol: {editedUsuario_Departamento['idDepartment']}"}
+            return {"mensaje": f"Usuario_Departamento_ modificado correctamente. ID: {editedUsuario_Departamento['idUsuario']}, Rol: {editedUsuario_Departamento['idDepartamento']}"}
 
         except Exception as ex:
             db.connection.rollback()
@@ -148,7 +148,7 @@ class Usuario_Departamento_Repository:
                 cursor.close()
         
     @staticmethod
-    def deleteUsuario_Departamento(db, idUsuario, idDepartment):
+    def deleteUsuario_Departamento(db, idUsuario, idDepartamento):
         cursor = None
 
         try:
@@ -156,10 +156,10 @@ class Usuario_Departamento_Repository:
 
             query = """
             DELETE FROM turnos_usuario_departamento
-            WHERE idUsuario = %s AND idDepartment = %s
+            WHERE idUsuario = %s AND idDepartamento = %s
             """
 
-            cursor.execute(query, (idUsuario, idDepartment, ))
+            cursor.execute(query, (idUsuario, idDepartamento, ))
             db.connection.commit()
             
             return {"mensaje": "Usuario_Departamento eliminado."}

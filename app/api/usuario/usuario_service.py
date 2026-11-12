@@ -18,7 +18,7 @@ class Usuario_Service():
             usuario =  {
                "idUsuario": row[0],
                "username": row[1],
-               "nombre": row[2],
+               "nombre_usuario": row[2],
                "activo": row[4],
                "scope_departamentos_global": row[5],
                "scope_permisos_global": row[6],
@@ -39,7 +39,7 @@ class Usuario_Service():
             usuario =  {
                "idUsuario": row["idUsuario"],
                "username": row["username"],
-               "nombre": row["nombre"],
+               "nombre_usuario": row["nombre_usuario"],
                "activo": "Sí" if row["activo"] == 1 else "No",
                "scope_departamentos_global": "Sí" if row["scope_departamentos_global"] == 1 else "No",
                "scope_permisos_global": "Sí" if row["scope_permisos_global"] == 1 else "No",
@@ -52,15 +52,15 @@ class Usuario_Service():
          raise Exception(f"No se puede listar los usuarios. {str(ex)}")
       
    @staticmethod
-   def get_usuarios_by_department_assigned_service(db, idDepartment):
+   def get_usuarios_by_department_assigned_service(db, idDepartamento):
       try:
-         data = UsuarioRepository.get_usuarios_by_department_assigned(db, idDepartment)
+         data = UsuarioRepository.get_usuarios_by_department_assigned(db, idDepartamento)
          usuarios = []
          
          for row in data:
             usuario = {
                "idUsuario": row["idUsuario"],
-               "nombre": row["nombre"],
+               "nombre_usuario": row["nombre_usuario"],
             }
             usuarios.append(usuario)
          
@@ -76,7 +76,7 @@ class Usuario_Service():
          usuario =  {
             "idUsuario": data["idUsuario"],
             "username": data["username"],
-            "nombre": data["nombre"],
+            "nombre_usuario": data["nombre_usuario"],
             "activo": data["activo"],
             "scope_departamentos_global": data["scope_departamentos_global"],
             "scope_permisos_global": data["scope_permisos_global"],
@@ -91,7 +91,7 @@ class Usuario_Service():
    def createUsuario_service(db, data):
       try:
          username = data.get("username")
-         nombre = data.get("nombre")
+         nombre_usuario = data.get("nombre_usuario")
          password = data.get("password")
          activo = bool(data.get("activo"))
          scope_departamentos_global = bool(data.get("scope_departamentos_global"))
@@ -100,7 +100,7 @@ class Usuario_Service():
          if not username or not password:
             return {"error": "Nombre de usuario y contraseña son obligatorios"}, 400
          
-         return UsuarioRepository.createUsuario(db, username, nombre, password, activo, scope_departamentos_global, scope_permisos_global)
+         return UsuarioRepository.createUsuario(db, username, nombre_usuario, password, activo, scope_departamentos_global, scope_permisos_global)
          
       except Exception as ex:
          raise Exception(f"No se pudo crear el usuario. {str(ex)}")
@@ -109,14 +109,14 @@ class Usuario_Service():
    def updateUsuario_service(db, data):
       try:
          idUsuario = data.get("idUsuario")
-         nombre = data.get("nombre")
+         nombre_usuario = data.get("nombre_usuario")
          activo = bool(data.get("activo"))
          scope_departamentos_global = bool(data.get("scope_departamentos_global"))
          scope_permisos_global = bool(data.get("scope_permisos_global"))
          
          required_fields = {
                   "idUsuario": idUsuario, 
-                  "nombre": nombre,
+                  "nombre_usuario": nombre_usuario,
                   "activo": activo,
                   "scope_departamentos_global": scope_departamentos_global,
                   "scope_permisos_global": scope_permisos_global,
@@ -127,7 +127,7 @@ class Usuario_Service():
          if missing_fields:
                return {"error": f"Faltan campos obligatorios: {', '.join(missing_fields)}"}
          
-         return UsuarioRepository.updateUsuario(db, idUsuario, nombre, activo, scope_departamentos_global, scope_permisos_global)
+         return UsuarioRepository.updateUsuario(db, idUsuario, nombre_usuario, activo, scope_departamentos_global, scope_permisos_global)
       
       except Exception as ex:
          raise Exception(f"No se pudo actualizar el usuario. {str(ex)}")
@@ -206,7 +206,7 @@ class Usuario_Service():
       usuarioALoguear = Usuario_Logging(
          usuario["idUsuario"],
          usuario["username"],
-         usuario["nombre"],
+         usuario["nombre_usuario"],
          usuario["activo"],
          roles_usuario,
          permisos,
@@ -237,7 +237,7 @@ class Usuario_Service():
       return {
             "idUsuario": usuarioALoguear.id,
             "username": usuarioALoguear.username,
-            "nombre": usuarioALoguear.nombre,
+            "nombre_usuario": usuarioALoguear.nombre_usuario,
             "activo": usuarioALoguear.activo,
             "cambiar_password": usuarioALoguear.cambiar_password,
          }
@@ -266,7 +266,7 @@ class Usuario_Service():
       user = Usuario_Logging(
          usuario["idUsuario"],
          usuario["username"],
-         usuario["nombre"],
+         usuario["nombre_usuario"],
          usuario["activo"],
          roles,
          permisos,

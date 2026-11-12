@@ -16,18 +16,18 @@ estadisticas_template_bp = Blueprint(
     template_folder="../../templates"
 )
 
-@estadisticas_template_bp.route("/estadisticas/<string:from_date>/<string:to_date>/<int:idDepartment>")
+@estadisticas_template_bp.route("/estadisticas/<string:from_date>/<string:to_date>/<int:idDepartamento>")
 @login_required
 @permiso_requerido("estadisticas.ver")
-def estadisticas_template(from_date, to_date, idDepartment):
+def estadisticas_template(from_date, to_date, idDepartamento):
 
-    idDepartment_value = idDepartment
+    idDepartamento_value = idDepartamento
     from_date_value = from_date
     to_date_value = to_date
     
     return render_template(
         "estadisticas/estadisticas.html", 
-        idDepartment_value = idDepartment_value,
+        idDepartamento_value = idDepartamento_value,
         from_date_value = from_date_value,
         to_date_value = to_date_value,
     )

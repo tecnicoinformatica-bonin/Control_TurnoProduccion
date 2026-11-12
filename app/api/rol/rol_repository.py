@@ -28,7 +28,7 @@ class RolRepository:
             if cursor:
                 cursor.close()
 
-    def getRolByName(db, nombre):
+    def getRolByName(db, nombre_rol):
         cursor = None
 
         try:
@@ -37,16 +37,16 @@ class RolRepository:
             query = """
             SELECT *
             FROM turnos_rol
-            WHERE nombre = %s
+            WHERE nombre_rol = %s
             """
 
-            cursor.execute(query, (nombre,))
+            cursor.execute(query, (nombre_rol,))
             roles = cursor.fetchall()
 
             return roles
         
         except Exception as ex:
-            return {"error": f"No se puede encontrar por nombre en repositorio: {str(ex)}"}
+            return {"error": f"No se puede encontrar por nombre_rol en repositorio: {str(ex)}"}
 
         finally:
             if cursor:
@@ -86,8 +86,8 @@ class RolRepository:
             query = """
             SELECT
                 tr.idRol,
-                tr.nombre ,
-                tr.descripcion,
+                tr.nombre_rol ,
+                tr.descripcion_rol,
                 CASE
                     WHEN tur.idRol IS NOT NULL THEN 1
                     ELSE 0
@@ -96,7 +96,7 @@ class RolRepository:
             LEFT JOIN turnos_usuario_rol tur
                 ON tr.idRol = tur.idRol 
                 AND tur.idUsuario = %s
-            ORDER BY tr.nombre;
+            ORDER BY tr.nombre_rol;
             """
             cursor.execute(query, (idUsuario,))
 
@@ -110,41 +110,41 @@ class RolRepository:
                 cursor.close()
 
     @staticmethod
-    def createRol(db, nombre, descripcion):
+    def createRol(db, nombre_rol, descripcion_rol):
         cursor = None
 
         try:
             data = RolRepository.getRoles(db)
-            slugNombre = Slugify.slugify(nombre)
+            slugNombre = Slugify.slugify(nombre_rol)
 
-            """  Row[2] is the descripcion an row[1] es el rol """
+            """  Row[2] is the descripcion_rol an row[1] es el rol """
             exists = any(
-                Slugify.slugify(row["nombre"]) == slugNombre
+                Slugify.slugify(row["nombre_rol"]) == slugNombre
                 for row in data
             )
 
             if exists:
                 return {
-                    "error": f"El rol {nombre} ya existe."
+                    "error": f"El rol {nombre_rol} ya existe."
                 }
 
             cursor = db.connection.cursor()
             
             query = """
-                INSERT INTO turnos_rol(nombre, descripcion)
+                INSERT INTO turnos_rol(nombre_rol, descripcion_rol)
                 VALUES (%s, %s)
                 """
-            cursor.execute(query, (nombre, descripcion,))
+            cursor.execute(query, (nombre_rol, descripcion_rol,))
             
             db.connection.commit()
 
             newRol = {
                 "idRol": cursor.lastrowid, 
-                "nombre": nombre,          
-                "descripcion": descripcion,          
+                "nombre_rol": nombre_rol,          
+                "descripcion_rol": descripcion_rol,          
             }
 
-            return {"mensaje": f"Rol creado correctamente. ID: {newRol['idRol']}, Nombre: {newRol['nombre']}, descripcion: {newRol['descripcion']}"}
+            return {"mensaje": f"Rol creado correctamente. ID: {newRol['idRol']}, Nombre: {newRol['nombre_rol']}, descripcion_rol: {newRol['descripcion_rol']}"}
 
         
         except Exception as ex:
@@ -157,42 +157,42 @@ class RolRepository:
                 cursor.close()
 
     @staticmethod
-    def updateRol(db, idRol, nombre, descripcion):
+    def updateRol(db, idRol, nombre_rol, descripcion_rol):
         cursor = None
 
         try: 
             data = RolRepository.getRoles(db)
-            slugNombre = Slugify.slugify(nombre)
+            slugNombre = Slugify.slugify(nombre_rol)
 
             exists = any(
-                Slugify.slugify(row["nombre"]) == slugNombre 
+                Slugify.slugify(row["nombre_rol"]) == slugNombre 
                 and int(row["idRol"]) != int(idRol)
                 for row in data
             )
 
             if exists:
                 return {
-                    "error": f"El rol {nombre} ya existe"
+                    "error": f"El rol {nombre_rol} ya existe"
                 }
 
             cursor = db.connection.cursor()
             
             query = """
-                UPDATE turnos_rol SET nombre = %s, descripcion = %s
+                UPDATE turnos_rol SET nombre_rol = %s, descripcion_rol = %s
                 WHERE idRol = %s
                 """
             
-            cursor.execute(query, (nombre, descripcion, idRol))
+            cursor.execute(query, (nombre_rol, descripcion_rol, idRol))
             
             db.connection.commit()
 
             editedRol = {
                 "idRol": idRol, 
-                "nombre": nombre, 
-                "descripcion": descripcion,          
+                "nombre_rol": nombre_rol, 
+                "descripcion_rol": descripcion_rol,          
             }
 
-            return {"mensaje": f"Rol modificado correctamente. ID: {editedRol['idRol']}, Nombre: {editedRol['nombre']}, descripcion: {editedRol['descripcion']}"}
+            return {"mensaje": f"Rol modificado correctamente. ID: {editedRol['idRol']}, Nombre: {editedRol['nombre_rol']}, descripcion_rol: {editedRol['descripcion_rol']}"}
 
         except Exception as ex:
             db.connection.rollback()

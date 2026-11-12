@@ -24,7 +24,7 @@ def crearUsuario_Departamento_web():
     if request.method == "POST":
         data = {
             "idUsuario": request.form.get("idUsuario"),
-            "idDepartment": request.form.get("idDepartment"),
+            "idDepartamento": request.form.get("idDepartamento"),
         }
 
         result = Usuario_Departamento_Service.createUsuario_Departamento_service(db, data)
@@ -51,7 +51,7 @@ def eliminarUsuario_Departamento_web():
     if request.method == "POST":
         data = {
             "idUsuario": request.form.get("idUsuario"),
-            "idDepartment": request.form.get("idDepartment"),
+            "idDepartamento": request.form.get("idDepartamento"),
         }
 
         result = Usuario_Departamento_Service.deleteUsuario_Departamento_service(db, data)

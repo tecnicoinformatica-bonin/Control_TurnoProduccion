@@ -20,7 +20,7 @@ def crearLinea_web():
     if request.method == "POST":
         data = {
             "nameLinea": request.form.get("nameLinea"),
-            "idDepartment": request.form.get("idDepartment"),
+            "idDepartamento": request.form.get("idDepartamento"),
             "minimo_requerido": request.form.get("minimo_requerido"),
         }
 
@@ -43,7 +43,7 @@ def editarLinea_web():
         data = {
             "idLinea": request.form.get("idLinea"),
             "nameLinea": request.form.get("nameLinea"),
-            "idDepartment": request.form.get("idDepartment"),
+            "idDepartamento": request.form.get("idDepartamento"),
             "minimo_requerido": request.form.get("minimo_requerido"),
         }
 

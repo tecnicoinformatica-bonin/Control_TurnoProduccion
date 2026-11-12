@@ -63,13 +63,13 @@
       return window.USER_CONTEXT?.roles?.includes(rol) ?? false;
     }
 
-    function puedeVerDepartamento(idDepartment) {
+    function puedeVerDepartamento(idDepartamento) {
       if (window.USER_CONTEXT?.scopeGlobal) {
         return true;
       }
 
       return window.USER_CONTEXT?.departamentos?.some(
-        (d) => d.idDepartment === idDepartment,
+        (d) => d.idDepartamento === idDepartamento,
       );
     }
 

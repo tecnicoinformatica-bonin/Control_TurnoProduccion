@@ -1,6 +1,6 @@
 class Centro_de_costo():
-    def __init__(self, idCentro, nombreCentro, idDepartment):
+    def __init__(self, idCentro, nombre_centro, idDepartamento):
         self.idCentro = idCentro
-        self.nombreCentro = nombreCentro
-        self.idDepartment = idDepartment
+        self.nombre_centro = nombre_centro
+        self.idDepartamento = idDepartamento
         

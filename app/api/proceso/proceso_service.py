@@ -10,7 +10,7 @@ class Proceso_Service():
                 proceso = {
                     "idProceso": row[0], 
                     "proceso": row[1], 
-                    "idDepartment": row[2], 
+                    "idDepartamento": row[2], 
                 }
                 procesos.append(proceso)
             return procesos
@@ -37,15 +37,15 @@ class Proceso_Service():
             raise Exception(f"No se pudo obtener proceso en el servicio: {str(ex)}")
     
     @staticmethod
-    def getProcesosByDepartment_service(db, idDepartment):
+    def getProcesosByDepartment_service(db, idDepartamento):
         try:
-            data = ProcesoRepository.getProcesosByDepartment(db, idDepartment)
+            data = ProcesoRepository.getProcesosByDepartment(db, idDepartamento)
             procesos = []
             for row in data:
                 proceso = {
                     "idProceso": row["idProceso"],
                     "proceso": row["proceso"],
-                    "idDepartment": row["idDepartment"],
+                    "idDepartamento": row["idDepartamento"],
                 }
                 procesos.append(proceso)
             return procesos
@@ -60,7 +60,7 @@ class Proceso_Service():
             proceso = {
                 "idProceso": data[0], 
                 "proceso": data[1], 
-                "idDepartment": data[2], 
+                "idDepartamento": data[2], 
             }
 
             return proceso
@@ -72,11 +72,11 @@ class Proceso_Service():
     def createProceso_service(db, data):
         try:
             proceso = data.get("proceso")
-            idDepartment = data.get("idDepartment")
+            idDepartamento = data.get("idDepartamento")
             
             required_fields = {
                     "proceso": proceso, 
-                    "idDepartment": idDepartment, 
+                    "idDepartamento": idDepartamento, 
                 }
             
             missing_fields = [key for key, value in required_fields.items() if value is None or value == ""]
@@ -84,7 +84,7 @@ class Proceso_Service():
             if missing_fields:
                 return {"error": f"Faltan campos obligatorios: {', '.join(missing_fields)}"}
             
-            return ProcesoRepository.createProceso(db, proceso, idDepartment)
+            return ProcesoRepository.createProceso(db, proceso, idDepartamento)
         
         except Exception as ex:
             return {"error": f"No se pudo crear el proceso. {ex}"}
@@ -94,12 +94,12 @@ class Proceso_Service():
         try:
             idProceso = data.get("idProceso")
             proceso = data.get("proceso")
-            idDepartment = data.get("idDepartment")
+            idDepartamento = data.get("idDepartamento")
 
             required_fields = {
                     "idProceso": idProceso, 
                     "proceso": proceso, 
-                    "idDepartment": idDepartment, 
+                    "idDepartamento": idDepartamento, 
                 }
             
             missing_fields = [key for key, value in required_fields.items() if value is None or value == ""]
@@ -107,7 +107,7 @@ class Proceso_Service():
             if missing_fields:
                 return {"error": f"Faltan campos obligatorios: {', '.join(missing_fields)}"}
             
-            return ProcesoRepository.updateProceso(db, idProceso, proceso, idDepartment)
+            return ProcesoRepository.updateProceso(db, idProceso, proceso, idDepartamento)
         
         except Exception as ex:
             return {"error": f"No se pudo modificar el proceso. {ex}"}

@@ -14,7 +14,7 @@ class DepartamentoRepository:
             query = """
             SELECT *
             FROM turnos_departamento
-            WHERE idDepartment = %s
+            WHERE idDepartamento = %s
             """
 
             cursor.execute(query, (id,))
@@ -30,7 +30,7 @@ class DepartamentoRepository:
                 cursor.close()
     
     @staticmethod
-    def getDepartamentoByName(db, name):
+    def getDepartamentoByName(db, nombre_departamento):
         cursor = None
 
         try:
@@ -39,10 +39,10 @@ class DepartamentoRepository:
             query = """
             SELECT *
             FROM turnos_departamento
-            WHERE name = %s
+            WHERE nombre_departamento = %s
             """
 
-            cursor.execute(query, (name,))
+            cursor.execute(query, (nombre_departamento,))
             departamento = cursor.fetchone()
 
             return departamento
@@ -64,7 +64,7 @@ class DepartamentoRepository:
             query = """
             SELECT * 
             FROM turnos_departamento
-            ORDER BY name
+            ORDER BY nombre_departamento
             """
             cursor.execute(query)
 
@@ -88,18 +88,18 @@ class DepartamentoRepository:
 
             query = """
             SELECT
-                td.idDepartment,
-                td.name,
+                td.idDepartamento,
+                td.nombre_departamento,
                 CASE
                     WHEN tud.idUsuario IS NOT NULL THEN 1
                     ELSE 0
                 END AS asignado
             FROM turnos_departamento td 
             LEFT JOIN turnos_usuario_departamento tud
-                ON td.idDepartment  = tud.idDepartment 
+                ON td.idDepartamento  = tud.idDepartamento 
                 AND tud.idUsuario = %s
             WHERE td.aplica_horas_extra = 1
-            ORDER BY td.name;
+            ORDER BY td.nombre_departamento;
             """
             cursor.execute(query, (idUsuario,))
 
@@ -122,7 +122,7 @@ class DepartamentoRepository:
             query = """
             SELECT * 
             FROM turnos_departamento
-            ORDER BY name 
+            ORDER BY nombre_departamento 
             """
             cursor.execute(query)
 
@@ -148,7 +148,7 @@ class DepartamentoRepository:
             SELECT * 
             FROM turnos_departamento
             WHERE aplica_horas_extra = 1
-            ORDER BY name
+            ORDER BY nombre_departamento
             """
             cursor.execute(query)
 
@@ -164,16 +164,16 @@ class DepartamentoRepository:
                 cursor.close()
 
     @staticmethod
-    def createDepartamento(db, name, aplica_horas_extra, dept_color):
+    def createDepartamento(db, nombre_departamento, aplica_horas_extra, dept_color):
         cursor = None
 
         try:
-            data = DepartamentoRepository.getDepartamentoByName(db, name)
+            data = DepartamentoRepository.getDepartamentoByName(db, nombre_departamento)
             name_DB = ""
             if data:
                 name_DB = Slugify.slugify(data[1]) 
 
-            name_slugified = Slugify.slugify(name) 
+            name_slugified = Slugify.slugify(nombre_departamento) 
             
             if(name_DB == name_slugified):
                 return {"error": "Departamento ya existe."}
@@ -181,22 +181,22 @@ class DepartamentoRepository:
             cursor = db.connection.cursor()
             
             query = """
-                INSERT INTO turnos_departamento(name, aplica_horas_extra, dept_color)
+                INSERT INTO turnos_departamento(nombre_departamento, aplica_horas_extra, dept_color)
                 VALUES (%s, %s, %s)
                 """
             
-            cursor.execute(query, (name, aplica_horas_extra, dept_color,))
+            cursor.execute(query, (nombre_departamento, aplica_horas_extra, dept_color,))
             
             db.connection.commit()
 
             newDepartamento = {
-                "idDepartment": cursor.lastrowid,
-                "name": name,
+                "idDepartamento": cursor.lastrowid,
+                "nombre_departamento": nombre_departamento,
                 "aplica_horas_extra": aplica_horas_extra,
                 "dept_color": dept_color,
             }
 
-            return {"mensaje": f"Departamento creado correctamente. ID: {newDepartamento['idDepartment']}, Nombre: {newDepartamento['name']}, Aplica para horas extra: {newDepartamento['aplica_horas_extra']}"}
+            return {"mensaje": f"Departamento creado correctamente. ID: {newDepartamento['idDepartamento']}, Nombre: {newDepartamento['nombre_departamento']}, Aplica para horas extra: {newDepartamento['aplica_horas_extra']}"}
 
         
         except Exception as ex:
@@ -208,41 +208,41 @@ class DepartamentoRepository:
                 cursor.close()
 
     @staticmethod
-    def updateDepartamento(db, idDepartment, name, aplica_horas_extra, dept_color):
+    def updateDepartamento(db, idDepartamento, nombre_departamento, aplica_horas_extra, dept_color):
         cursor = None
 
         try: 
-            data = DepartamentoRepository.getDepartamentoByName(db, name)
+            data = DepartamentoRepository.getDepartamentoByName(db, nombre_departamento)
             name_DB = ""
-            idDepartment_DB = 0
+            idDepartamento_DB = 0
             if data:
-                idDepartment_DB = int(data[0])
+                idDepartamento_DB = int(data[0])
                 name_DB = Slugify.slugify(data[1]) 
 
-            name_slugified = Slugify.slugify(name) 
+            name_slugified = Slugify.slugify(nombre_departamento) 
 
-            if int(idDepartment) != idDepartment_DB and name_slugified == name_DB:
-                return {"error": f"ID del departamento ya existe. {name}"}
+            if int(idDepartamento) != idDepartamento_DB and name_slugified == name_DB:
+                return {"error": f"ID del departamento ya existe. {nombre_departamento}"}
 
             cursor = db.connection.cursor()
             
             query = """
-                UPDATE turnos_departamento SET name = %s, aplica_horas_extra = %s, dept_color = %s
-                WHERE idDepartment = %s
+                UPDATE turnos_departamento SET nombre_departamento = %s, aplica_horas_extra = %s, dept_color = %s
+                WHERE idDepartamento = %s
                 """
             
-            cursor.execute(query, (name, aplica_horas_extra, dept_color, idDepartment,))
+            cursor.execute(query, (nombre_departamento, aplica_horas_extra, dept_color, idDepartamento,))
             
             db.connection.commit()
 
             editedDepartamento = {
-                "idDepartment": idDepartment,
-                "name": name,
+                "idDepartamento": idDepartamento,
+                "nombre_departamento": nombre_departamento,
                 "aplica_horas_extra": aplica_horas_extra,
                 "dept_color": dept_color,
             }
 
-            return {"mensaje": f"Departamento modificado correctamente. ID: {editedDepartamento['idDepartment']}, Nombre: {editedDepartamento['name']}, Aplica para horas extra: {editedDepartamento['aplica_horas_extra']}"}
+            return {"mensaje": f"Departamento modificado correctamente. ID: {editedDepartamento['idDepartamento']}, Nombre: {editedDepartamento['nombre_departamento']}, Aplica para horas extra: {editedDepartamento['aplica_horas_extra']}"}
 
         
         except Exception as ex:
@@ -254,7 +254,7 @@ class DepartamentoRepository:
                 cursor.close()
         
     @staticmethod
-    def deleteDepartamento(db, idDepartment):
+    def deleteDepartamento(db, idDepartamento):
         cursor = None
 
         try:
@@ -262,10 +262,10 @@ class DepartamentoRepository:
 
             query = """
             DELETE FROM turnos_departamento
-            WHERE idDepartment = %s
+            WHERE idDepartamento = %s
             """
 
-            cursor.execute(query, (idDepartment,))
+            cursor.execute(query, (idDepartamento,))
             db.connection.commit()
             
             return {"mensaje": "Departamento eliminado"}

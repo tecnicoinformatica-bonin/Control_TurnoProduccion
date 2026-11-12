@@ -83,8 +83,8 @@
             <div class="modal-body">
               <input
                 type="hidden"
-                id="modal-idDepartment"
-                name="idDepartment"
+                id="modal-idDepartamento"
+                name="idDepartamento"
               />
 
               <div class="mb-3">
@@ -152,8 +152,8 @@
             <div class="modal-body">
               <input
                 type="hidden"
-                id="delete-idDepartment"
-                name="idDepartment"
+                id="delete-idDepartamento"
+                name="idDepartamento"
               />
 
               <p id="delete-mensaje"></p>
@@ -180,7 +180,7 @@
     const departamentosData = await departamentosResponse.json();
 
     departamentosData.forEach((d) => {
-      departamentos[d.idDepartment] = {
+      departamentos[d.idDepartamento] = {
         name: d.name,
         dept_color: d.dept_color,
       };
@@ -189,9 +189,9 @@
 
   function colocarColoresEnBadges() {
     document.querySelectorAll(".badge").forEach((d) => {
-      const idDepartment = d.dataset.idDepartment;
+      const idDepartamento = d.dataset.idDepartamento;
 
-      d.style.backgroundColor = departamentos[idDepartment]?.dept_color;
+      d.style.backgroundColor = departamentos[idDepartamento]?.dept_color;
     });
   }
 
@@ -221,7 +221,7 @@
                 class="btn btn-success"
                 data-bs-toggle="modal"
                 data-bs-target="#editModal"
-                data-id="${data.idDepartment}"
+                data-id="${data.idDepartamento}"
                 data-name="${data.name}"
                 data-dept_color="${data.dept_color ? data.dept_color : ""}"
                 data-aplica_horas_extra="${data.aplica_horas_extra}"
@@ -233,7 +233,7 @@
         },
         {
           title: "ID",
-          field: "idDepartment",
+          field: "idDepartamento",
           editor: false,
           width: 60,
           headerFilter: "number",
@@ -319,7 +319,7 @@
                 class="btn btn-danger"
                 data-bs-toggle="modal"
                 data-bs-target="#deleteModal"
-                data-id="${data.idDepartment}"
+                data-id="${data.idDepartamento}"
                 data-name="${data.name}"
               >
                 <i class="bi bi-trash3"></i>
@@ -351,7 +351,7 @@
 
     document.body.focus();
 
-    document.getElementById("modal-idDepartment").value = button.dataset.id;
+    document.getElementById("modal-idDepartamento").value = button.dataset.id;
 
     document.getElementById("modal-name").value = button.dataset.name;
 
@@ -374,7 +374,7 @@
   deleteModal.addEventListener("show.bs.modal", function (event) {
     const button = event.relatedTarget;
 
-    document.getElementById("delete-idDepartment").value = button.dataset.id;
+    document.getElementById("delete-idDepartamento").value = button.dataset.id;
 
     document.getElementById("delete-mensaje").textContent =
       `¿Seguro que desea eliminar el departamento: ${button.dataset.name}?`;

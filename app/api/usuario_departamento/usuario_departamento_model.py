@@ -1,5 +1,5 @@
 class Usuario_Departamento():
-    def __init__(self, idUsuario, idDepartment):
+    def __init__(self, idUsuario, idDepartamento):
         self.idUsuario = idUsuario
-        self.idDepartment = idDepartment
+        self.idDepartamento = idDepartamento
         

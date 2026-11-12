@@ -1,6 +1,6 @@
 class Proceso():
-    def __init__(self, idLinea, proceso, idDepartment):
+    def __init__(self, idLinea, proceso, idDepartamento):
         self.idLinea = idLinea
         self.proceso = proceso
-        self.idDepartment = idDepartment
+        self.idDepartamento = idDepartamento
         

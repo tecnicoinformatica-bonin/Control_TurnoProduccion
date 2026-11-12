@@ -19,7 +19,7 @@ departamento_web_bp = Blueprint(
 def crearDepartamento_web():
     if request.method == "POST":
         data = {
-            "name": request.form.get("name"),
+            "nombre_departamento": request.form.get("nombre_departamento"),
             "aplica_horas_extra": request.form.get("aplica_horas_extra"),
             "dept_color": request.form.get("dept_color"),
         }
@@ -41,8 +41,8 @@ def crearDepartamento_web():
 def editarDepartamento_web():
     if request.method == "POST":
         data = {
-            "idDepartment": request.form.get("idDepartment"),
-            "name": request.form.get("name"),
+            "idDepartamento": request.form.get("idDepartamento"),
+            "nombre_departamento": request.form.get("nombre_departamento"),
             "aplica_horas_extra": request.form.get("aplica_horas_extra"),
             "dept_color": request.form.get("dept_color"),
         }
@@ -64,7 +64,7 @@ def editarDepartamento_web():
 def eliminarDepartamento_web():
     if request.method == "POST":
         data = {
-            "idDepartment": request.form.get("idDepartment"),
+            "idDepartamento": request.form.get("idDepartamento"),
         }
 
         result = Departamento_Service.deleteDepartamento_service(db, data)

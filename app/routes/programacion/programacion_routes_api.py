@@ -93,7 +93,7 @@ def createProgramacion():
             fecha:
               type: string
               example: 2026-04-28
-            idDepartment:
+            idDepartamento:
               type: integer
               example: 5
     responses:
@@ -213,7 +213,7 @@ def reOpenProgramacion():
             fecha:
               type: string
               example: 2026-04-28
-            idDepartment:
+            idDepartamento:
               type: integer
               example: 5
             reabierto_por:

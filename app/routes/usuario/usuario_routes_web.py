@@ -55,7 +55,7 @@ def crearUsuario_web():
     if request.method == "POST":
         data = {
             "username": request.form.get("username"),
-            "nombre": request.form.get("nombre"),
+            "nombre_usuario": request.form.get("nombre_usuario"),
             "password": request.form.get("password"),
             "activo": request.form.get("activo"),
             "scope_departamentos_global": request.form.get("scope_departamentos_global"),
@@ -81,7 +81,7 @@ def editarUsuario_web():
         data = {
             "idUsuario": request.form.get("idUsuario"),
             "username": request.form.get("username"),
-            "nombre": request.form.get("nombre"),
+            "nombre_usuario": request.form.get("nombre_usuario"),
             "password": request.form.get("password"),
             "activo": request.form.get("activo"),
             "scope_departamentos_global": request.form.get("scope_departamentos_global"),

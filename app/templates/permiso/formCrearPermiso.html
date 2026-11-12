@@ -11,12 +11,12 @@
       method="POST"
     >
       <div hidden class="form-group">
-        <label for="nombrePermiso">Nombre del permiso</label>
+        <label for="nombre_permiso">Nombre del permiso</label>
         <input
           type="text"
           class="form-control"
-          id="nombrePermiso"
-          name="nombrePermiso"
+          id="nombre_permiso"
+          name="nombre_permiso"
           title="Nombre del permiso"
           required
         />
@@ -106,11 +106,11 @@
     const formCrearPermiso = document.getElementById("formCrearPermiso");
     const modulo = document.getElementById("modulo");
     const nombreClave = document.getElementById("nombreClave");
-    const nombrePermiso = document.getElementById("nombrePermiso");
+    const nombre_permiso = document.getElementById("nombre_permiso");
 
     let moduloYNombreClave = `${modulo.value}.${nombreClave.value}`;
 
-    nombrePermiso.value = moduloYNombreClave;
+    nombre_permiso.value = moduloYNombreClave;
 
     formCrearPermiso.submit();
   }

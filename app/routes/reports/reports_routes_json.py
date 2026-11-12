@@ -99,15 +99,15 @@ def descargar_programacion(idProgramacion, isPDF):
         programacion = Programacion_Service.getDetallesProgramacionByIdProgramacion_service(db, idProgramacion)
         return redirect(url_for(
             "programacion_template.editarProgramacion_template",
-            idDepartment = programacion["idDepartment"],
+            idDepartamento = programacion["idDepartamento"],
             fecha = programacion["fecha"],
         ))
 
-@reports_json_bp.route("/autorizacion/descargar_autorizacion_horas_extra/<string:from_date>/<string:to_date>/<int:idDepartment>/isPDF=<int:isPDF>")
+@reports_json_bp.route("/autorizacion/descargar_autorizacion_horas_extra/<string:from_date>/<string:to_date>/<int:idDepartamento>/isPDF=<int:isPDF>")
 @login_required
 @permiso_requerido("autorizacion.ver")
-def descargar_autorizacion_horas_extra(from_date, to_date, idDepartment, isPDF):
-    encabezado_detalles, detalles = Autorizacion_Service.get_detalles_autorizaciones_reporte_service(db, from_date, to_date, idDepartment)
+def descargar_autorizacion_horas_extra(from_date, to_date, idDepartamento, isPDF):
+    encabezado_detalles, detalles = Autorizacion_Service.get_detalles_autorizaciones_reporte_service(db, from_date, to_date, idDepartamento)
 
     archivo = generar_reporte_horas_extra_autorizadas(encabezado_detalles, detalles)
 
@@ -160,11 +160,11 @@ def descargar_autorizacion_horas_extra(from_date, to_date, idDepartment, isPDF):
         )
     )
 
-@reports_json_bp.route("/autorizacion/descargar_horas_extra_pendientes/<string:from_date>/<string:to_date>/<int:idDepartment>/isPDF=<int:isPDF>")
+@reports_json_bp.route("/autorizacion/descargar_horas_extra_pendientes/<string:from_date>/<string:to_date>/<int:idDepartamento>/isPDF=<int:isPDF>")
 @login_required
 @permiso_requerido("autorizacion.ver")
-def descargar_horas_extra_pendientes(from_date, to_date, idDepartment, isPDF):
-    encabezado_detalles, detalles = Autorizacion_Service.get_detalles_pendientes_reporte_service(db, from_date, to_date, idDepartment)
+def descargar_horas_extra_pendientes(from_date, to_date, idDepartamento, isPDF):
+    encabezado_detalles, detalles = Autorizacion_Service.get_detalles_pendientes_reporte_service(db, from_date, to_date, idDepartamento)
 
     archivo = generar_reporte_horas_extra_pendientes(encabezado_detalles, detalles)
 
@@ -217,11 +217,11 @@ def descargar_horas_extra_pendientes(from_date, to_date, idDepartment, isPDF):
         )
     )
 
-@reports_json_bp.route("/autorizacion/descargar_resumen_horas_autorizadas/<string:from_date>/<string:to_date>/<int:idDepartment>/isPDF=<int:isPDF>")
+@reports_json_bp.route("/autorizacion/descargar_resumen_horas_autorizadas/<string:from_date>/<string:to_date>/<int:idDepartamento>/isPDF=<int:isPDF>")
 @login_required
 @permiso_requerido("autorizacion.ver")
-def descargar_resumen_horas_autorizadas(from_date, to_date, idDepartment, isPDF):
-    encabezado_detalles, detalles = Autorizacion_Service.get_resumen_horas_autorizadas_reporte_service(db, from_date, to_date, idDepartment)
+def descargar_resumen_horas_autorizadas(from_date, to_date, idDepartamento, isPDF):
+    encabezado_detalles, detalles = Autorizacion_Service.get_resumen_horas_autorizadas_reporte_service(db, from_date, to_date, idDepartamento)
 
     archivo = generar_reporte_resumen_horas_autorizadas(encabezado_detalles, detalles)
 
@@ -274,11 +274,11 @@ def descargar_resumen_horas_autorizadas(from_date, to_date, idDepartment, isPDF)
         )
     )
 
-@reports_json_bp.route("/autorizacion/descargar_horas_autorizadas_por_empleado_linea_fecha/<string:from_date>/<string:to_date>/<int:idDepartment>/isPDF=<int:isPDF>")
+@reports_json_bp.route("/autorizacion/descargar_horas_autorizadas_por_empleado_linea_fecha/<string:from_date>/<string:to_date>/<int:idDepartamento>/isPDF=<int:isPDF>")
 @login_required
 @permiso_requerido("autorizacion.ver")
-def descargar_horas_autorizadas_por_empleado_linea_fecha(from_date, to_date, idDepartment, isPDF):
-    encabezado_detalles, detalles = Autorizacion_Service.get_horas_autorizadas_por_empleado_linea_fecha_service(db, from_date, to_date, idDepartment)
+def descargar_horas_autorizadas_por_empleado_linea_fecha(from_date, to_date, idDepartamento, isPDF):
+    encabezado_detalles, detalles = Autorizacion_Service.get_horas_autorizadas_por_empleado_linea_fecha_service(db, from_date, to_date, idDepartamento)
 
     archivo = generar_reporte_horas_autorizadas_por_empleado_linea_fecha(encabezado_detalles, detalles)
 
@@ -331,11 +331,11 @@ def descargar_horas_autorizadas_por_empleado_linea_fecha(from_date, to_date, idD
         )
     )
 
-@reports_json_bp.route("/autorizacion/descargar_horas_autorizadas_por_empleado_linea/<string:from_date>/<string:to_date>/<int:idDepartment>/isPDF=<int:isPDF>")
+@reports_json_bp.route("/autorizacion/descargar_horas_autorizadas_por_empleado_linea/<string:from_date>/<string:to_date>/<int:idDepartamento>/isPDF=<int:isPDF>")
 @login_required
 @permiso_requerido("autorizacion.ver")
-def descargar_horas_autorizadas_por_empleado_linea(from_date, to_date, idDepartment, isPDF):
-    encabezado_detalles, detalles = Autorizacion_Service.get_horas_autorizadas_por_empleado_linea_service(db, from_date, to_date, idDepartment)
+def descargar_horas_autorizadas_por_empleado_linea(from_date, to_date, idDepartamento, isPDF):
+    encabezado_detalles, detalles = Autorizacion_Service.get_horas_autorizadas_por_empleado_linea_service(db, from_date, to_date, idDepartamento)
 
     archivo = generar_reporte_horas_autorizadas_por_empleado_linea(encabezado_detalles, detalles)
 
@@ -388,14 +388,14 @@ def descargar_horas_autorizadas_por_empleado_linea(from_date, to_date, idDepartm
         )
     )
 
-@reports_json_bp.route("/autorizacion/descargar_reporte_resumen_general/<string:from_date>/<string:to_date>/<int:idDepartment>/isPDF=<int:isPDF>")
+@reports_json_bp.route("/autorizacion/descargar_reporte_resumen_general/<string:from_date>/<string:to_date>/<int:idDepartamento>/isPDF=<int:isPDF>")
 @login_required
 @permiso_requerido("autorizacion.ver")
-def descargar_reporte_resumen_general(from_date, to_date, idDepartment, isPDF):
-    encabezado_detalles_parte1, detalles_parte1 = Autorizacion_Service.get_resumen_horas_autorizadas_centros_de_costo_service(db, from_date, to_date, idDepartment)
-    _, detalles_parte2 = Autorizacion_Service.get_resumen_horas_autorizadas_centros_asignados_service(db, from_date, to_date, idDepartment)
-    _, detalles_parte3 = Autorizacion_Service.get_resumen_horas_autorizadas_lineas_asignados_service(db, from_date, to_date, idDepartment)
-    _, detalles_parte4 = Autorizacion_Service.get_resumen_horas_autorizadas_lineas_service(db, from_date, to_date, idDepartment)
+def descargar_reporte_resumen_general(from_date, to_date, idDepartamento, isPDF):
+    encabezado_detalles_parte1, detalles_parte1 = Autorizacion_Service.get_resumen_horas_autorizadas_centros_de_costo_service(db, from_date, to_date, idDepartamento)
+    _, detalles_parte2 = Autorizacion_Service.get_resumen_horas_autorizadas_centros_asignados_service(db, from_date, to_date, idDepartamento)
+    _, detalles_parte3 = Autorizacion_Service.get_resumen_horas_autorizadas_lineas_asignados_service(db, from_date, to_date, idDepartamento)
+    _, detalles_parte4 = Autorizacion_Service.get_resumen_horas_autorizadas_lineas_service(db, from_date, to_date, idDepartamento)
 
     archivo = generar_reporte_resumen_general(encabezado_detalles_parte1, detalles_parte1, detalles_parte2, detalles_parte3, detalles_parte4)
 

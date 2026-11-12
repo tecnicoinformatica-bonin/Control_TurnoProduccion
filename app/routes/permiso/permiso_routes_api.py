@@ -39,12 +39,12 @@ def createPermiso():
         schema:
           type: object
           properties:
-            nombrePermiso:
+            nombre_permiso:
               type: string
-              example: "nombrePermiso"
-            descripcion:
+              example: "nombre_permiso"
+            descripcion_permiso:
               type: string
-              example: "descripcion"
+              example: "descripcion_permiso"
     responses:
       200:
         description: permiso creada correctamente
@@ -80,12 +80,12 @@ def updatePermiso():
             idPermiso:
               type: integer
               example: 1
-            nombrePermiso:
+            nombre_permiso:
               type: string
-              example: "nombrePermiso"
-            descripcion:
+              example: "nombre_permiso"
+            descripcion_permiso:
               type: string
-              example: "descripcion"
+              example: "descripcion_permiso"
     responses:
       200:
         description: permiso modificada correctamente

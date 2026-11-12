@@ -27,7 +27,7 @@ class Programacion_Service():
                 programacion = {
                     "idProgramacion": row[0], 
                     "fecha": row[1], 
-                    "idDepartment": row[2],
+                    "idDepartamento": row[2],
                     "elaborado_por": row[3], 
                     "fecha_creacion": row[4], 
                     "estado": row[5], 
@@ -57,7 +57,7 @@ class Programacion_Service():
 
                 programacion = {
                     "idProgramacion": row["idProgramacion"],
-                    "idDepartment": row["idDepartment"],
+                    "idDepartamento": row["idDepartamento"],
                     "fecha": fecha,
                     "departamento": row["departamento"],
                     "elaborado_por": row["elaborado_por"],
@@ -77,9 +77,9 @@ class Programacion_Service():
             raise Exception(f"No se pudieron obtener las programaciones en el servicio: {str(ex)}")
     
     @staticmethod
-    def getCountsByLine_service(db, idProgramacion, idDepartment):
+    def getCountsByLine_service(db, idProgramacion, idDepartamento):
         try:
-            data = ProgramacionRepository.getCountsByLine(db, idProgramacion, idDepartment)
+            data = ProgramacionRepository.getCountsByLine(db, idProgramacion, idDepartamento)
             detalles_linea = []
             for row in data:
                 detalle = {
@@ -96,13 +96,13 @@ class Programacion_Service():
             return {"error": f"No se pudieron obtener las programaciones en el servicio: {str(ex)}"}
     
     @staticmethod
-    def getProgramacionByDateAndIdDepartment_service(db, fecha, idDepartment):
+    def getProgramacionByDateAndIdDepartment_service(db, fecha, idDepartamento):
         try:
-            data = ProgramacionRepository.getProgramacionByDateAndIdDepartment(db, fecha, idDepartment)
+            data = ProgramacionRepository.getProgramacionByDateAndIdDepartment(db, fecha, idDepartamento)
             programacion = {
                 "idProgramacion": data[0], 
                 "fecha": data[1], 
-                "idDepartment": data[2],
+                "idDepartamento": data[2],
                 "elaborado_por": data[3], 
                 "fecha_creacion": data[4], 
                 "estado": data[5], 
@@ -126,7 +126,7 @@ class Programacion_Service():
             programacion = {
                 "idProgramacion": data[0], 
                 "fecha": data[1], 
-                "idDepartment": data[2],
+                "idDepartamento": data[2],
                 "elaborado_por": data[3], 
                 "fecha_creacion": data[4], 
                 "estado": data[5], 
@@ -153,7 +153,7 @@ class Programacion_Service():
             programacion = {
                 "idProgramacion": dataProgramacion[0], 
                 "fecha": dataProgramacion[1], 
-                "idDepartment": dataProgramacion[2],
+                "idDepartamento": dataProgramacion[2],
                 "elaborado_por": dataProgramacion[3], 
                 "fecha_creacion": dataProgramacion[4], 
                 "estado": dataProgramacion[5], 
@@ -175,7 +175,7 @@ class Programacion_Service():
             programacion["esFeriado"] = "SÍ" if es_feriado else "NO"
 
             for row in dataDepartamento:
-                if row["idDepartment"] == programacion["idDepartment"]:
+                if row["idDepartamento"] == programacion["idDepartamento"]:
                     programacion["nombreDepartamento"] = row["name"]
 
             for row in dataUsuario:
@@ -206,7 +206,7 @@ class Programacion_Service():
                 programacion = {
                     "idProgramacion": row["idProgramacion"],
                     "fecha": fecha,
-                    "idDepartment": row["idDepartment"],
+                    "idDepartamento": row["idDepartamento"],
                     "elaborado_por": row["elaborado_por"],
                     "fecha_creacion": fecha_creacion,
                     "estado": row["estado"],
@@ -234,7 +234,7 @@ class Programacion_Service():
                 departamentos = UsuarioRepository.getUserDepartmentsById(db, idUsuario)
 
             ids_Department = [
-                d["idDepartment"]
+                d["idDepartamento"]
                 for d in departamentos
             ]
 
@@ -248,7 +248,7 @@ class Programacion_Service():
                 programacion = {
                     "idProgramacion": row["idProgramacion"],
                     "fecha": fecha,
-                    "idDepartment": row["idDepartment"],
+                    "idDepartamento": row["idDepartamento"],
                     "elaborado_por": row["elaborado_por"],
                     "fecha_creacion": fecha_creacion,
                     "estado": row["estado"],
@@ -276,7 +276,7 @@ class Programacion_Service():
                 departamentos = UsuarioRepository.getUserDepartmentsById(db, idUsuario)
 
             ids_Department = [
-                d["idDepartment"]
+                d["idDepartamento"]
                 for d in departamentos
             ]
 
@@ -290,7 +290,7 @@ class Programacion_Service():
                 programacion = {
                     "idProgramacion": row["idProgramacion"],
                     "fecha": fecha,
-                    "idDepartment": row["idDepartment"],
+                    "idDepartamento": row["idDepartamento"],
                     "elaborado_por": row["elaborado_por"],
                     "fecha_creacion": fecha_creacion,
                     "estado": row["estado"],
@@ -320,7 +320,7 @@ class Programacion_Service():
                 programacion = {
                     "idProgramacion": row["idProgramacion"],
                     "fecha": fecha,
-                    "idDepartment": row["idDepartment"],
+                    "idDepartamento": row["idDepartamento"],
                     "elaborado_por": row["elaborado_por"],
                     "fecha_creacion": fecha_creacion,
                     "estado": row["estado"],
@@ -348,7 +348,7 @@ class Programacion_Service():
                 departamentos = UsuarioRepository.getUserDepartmentsById(db, idUsuario)
 
             ids_Department = [
-                d["idDepartment"]
+                d["idDepartamento"]
                 for d in departamentos
             ]
 
@@ -362,7 +362,7 @@ class Programacion_Service():
                 programacion = {
                     "idProgramacion": row["idProgramacion"],
                     "fecha": fecha,
-                    "idDepartment": row["idDepartment"],
+                    "idDepartamento": row["idDepartamento"],
                     "elaborado_por": row["elaborado_por"],
                     "fecha_creacion": fecha_creacion,
                     "estado": row["estado"],
@@ -380,7 +380,7 @@ class Programacion_Service():
             return {"error": f"No se pudieron obtener las programaciones CERRADAS desde el servicio: {str(ex)}"}
 
     @staticmethod
-    def get_filtros_programacion_service(db, idDepartment):
+    def get_filtros_programacion_service(db, idDepartamento):
         try:
             estados = [
                 "Editando",
@@ -388,11 +388,11 @@ class Programacion_Service():
                 "Guardado",
                 "Sin asignación"
             ]
-            empleados = Empleado_Service.get_filter_empleados_by_department_service(db, idDepartment)
-            centros_de_costo = Centro_de_costo_Service.getCentros_de_costoByDepartment_service(db, idDepartment)
-            lineas = Linea_Service.getLineasByDepartment_service(db, idDepartment)
-            procesos = Proceso_Service.getProcesosByDepartment_service(db, idDepartment)
-            usuarios = Usuario_Service.get_usuarios_by_department_assigned_service(db, idDepartment)
+            empleados = Empleado_Service.get_filter_empleados_by_department_service(db, idDepartamento)
+            centros_de_costo = Centro_de_costo_Service.getCentros_de_costoByDepartment_service(db, idDepartamento)
+            lineas = Linea_Service.getLineasByDepartment_service(db, idDepartamento)
+            procesos = Proceso_Service.getProcesosByDepartment_service(db, idDepartamento)
+            usuarios = Usuario_Service.get_usuarios_by_department_assigned_service(db, idDepartamento)
             
             return {
                 "estados": estados,
@@ -410,7 +410,7 @@ class Programacion_Service():
     def createProgramacion_service(db, data):
         try:
             fecha = data.get("fecha")
-            idDepartment = data.get("idDepartment")
+            idDepartamento = data.get("idDepartamento")
             elaborado_por = data.get("elaborado_por")
             fecha_creacion = datetime.now()
             estado = "BORRADOR"
@@ -418,7 +418,7 @@ class Programacion_Service():
 
             required_fields = {
                     "fecha": fecha, 
-                    "idDepartment": idDepartment,
+                    "idDepartamento": idDepartamento,
                     "fecha_creacion": fecha_creacion, 
                 }
             
@@ -427,7 +427,7 @@ class Programacion_Service():
             if missing_fields:
                 return {"error": f"Faltan campos obligatorios: {', '.join(missing_fields)}"}
             
-            return ProgramacionRepository.createProgramacion(db, fecha, idDepartment, elaborado_por, fecha_creacion, estado)
+            return ProgramacionRepository.createProgramacion(db, fecha, idDepartamento, elaborado_por, fecha_creacion, estado)
         
         except Exception as ex:
             return {"error": f"No se pudo crear el programacion. {str(ex)}"}
@@ -451,12 +451,12 @@ class Programacion_Service():
                 return {"error": f"Faltan campos obligatorios: {', '.join(missing_fields)}"}
 
             for depto in departamentos_aplica_horas_extra:
-                existsProgramacion = ProgramacionRepository.getProgramacionByDateAndIdDepartment(db, fecha, depto['idDepartment'])
+                existsProgramacion = ProgramacionRepository.getProgramacionByDateAndIdDepartment(db, fecha, depto['idDepartamento'])
 
                 if existsProgramacion:
                     continue
 
-                ProgramacionRepository.createProgramacion(db, fecha, depto['idDepartment'], elaborado_por, current_time, estado)
+                ProgramacionRepository.createProgramacion(db, fecha, depto['idDepartamento'], elaborado_por, current_time, estado)
 
             return {"mensaje": "Reportes creados correctamente."}
             
@@ -482,13 +482,13 @@ class Programacion_Service():
             
             creados = 0
             
-            for idDepartment in departamentos:
+            for idDepartamento in departamentos:
                 existsProgramacion = (
                     ProgramacionRepository
                         .getProgramacionByDateAndIdDepartment(
                             db, 
                             fecha, 
-                            idDepartment
+                            idDepartamento
                         )
                 )
                         
@@ -498,13 +498,13 @@ class Programacion_Service():
                 idProgramacion = ProgramacionRepository.createProgramacion(
                     db, 
                     fecha, 
-                    idDepartment,
+                    idDepartamento,
                     elaborado_por, 
                     fecha_creacion, 
                     estado
                 )
 
-                empleados = Empleado_Service.getActiveEmpleadosByDepartment_service(db, idDepartment)
+                empleados = Empleado_Service.getActiveEmpleadosByDepartment_service(db, idDepartamento)
 
                 for e in empleados:
                     if e["idLinea"] is not None and (e["idProceso"] is not None):
@@ -580,7 +580,7 @@ class Programacion_Service():
         try:
 
             fecha = data.get("fecha")
-            idDepartment = data.get("idDepartment")
+            idDepartamento = data.get("idDepartamento")
             elaborado_por = data.get("elaborado_por")
             estado = "CERRADO"
             fecha_cierre = datetime.now()
@@ -588,7 +588,7 @@ class Programacion_Service():
 
             required_fields = {
                     "fecha": fecha, 
-                    "idDepartment": idDepartment,
+                    "idDepartamento": idDepartamento,
                     "elaborado_por": elaborado_por,
                     "estado": estado,
                     "fecha_cierre": fecha_cierre,
@@ -600,7 +600,7 @@ class Programacion_Service():
             if missing_fields:
                 return {"error": f"Faltan campos obligatorios: {', '.join(missing_fields)}"}
             
-            return ProgramacionRepository.cerrarProgramacion(db, fecha, idDepartment, elaborado_por, estado, fecha_cierre, cerrado_por)
+            return ProgramacionRepository.cerrarProgramacion(db, fecha, idDepartamento, elaborado_por, estado, fecha_cierre, cerrado_por)
         
         except Exception as ex:
             return {"error": f"No se pudo cerrar la programación. {str(ex)}"}
@@ -610,20 +610,20 @@ class Programacion_Service():
         try:
 
             fecha = data.get("fecha")
-            idDepartment = data.get("idDepartment")
+            idDepartamento = data.get("idDepartamento")
             estado = "BORRADOR"
             fecha_reapertura = datetime.now()
             reabierto_por = data.get("reabierto_por")
             motivo_reapertura = data.get("motivo_reapertura")
 
-            programacion = ProgramacionRepository.getProgramacionByDateAndIdDepartment(db, fecha, idDepartment)
+            programacion = ProgramacionRepository.getProgramacionByDateAndIdDepartment(db, fecha, idDepartamento)
 
             if programacion[5] == "BORRADOR":
                 return { "error": "La programación ya está en borrador." }
 
             required_fields = {
                     "fecha": fecha, 
-                    "idDepartment": idDepartment,
+                    "idDepartamento": idDepartamento,
                     "estado": estado,
                     "fecha_reapertura": fecha_reapertura,
                     "reabierto_por": reabierto_por,
@@ -635,7 +635,7 @@ class Programacion_Service():
             if missing_fields:
                 return {"error": f"Faltan campos obligatorios: {', '.join(missing_fields)}"}
             
-            return ProgramacionRepository.reOpenProgramacion(db, fecha, idDepartment, estado, fecha_reapertura, reabierto_por, motivo_reapertura)
+            return ProgramacionRepository.reOpenProgramacion(db, fecha, idDepartamento, estado, fecha_reapertura, reabierto_por, motivo_reapertura)
         
         except Exception as ex:
             return {"error": f"No se pudo reabrir la programación en el servicio: {str(ex)}"}

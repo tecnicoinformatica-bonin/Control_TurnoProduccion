@@ -91,7 +91,7 @@ class ProcesoRepository:
             FROM turnos_proceso tp
             LEFT JOIN 
                 turnos_departamento td 
-                ON td.idDepartment = tp.idDepartment 
+                ON td.idDepartamento = tp.idDepartamento 
             """
             cursor.execute(query)
 
@@ -105,7 +105,7 @@ class ProcesoRepository:
                 cursor.close()
 
     @staticmethod
-    def getProcesosByDepartment(db, idDepartment):
+    def getProcesosByDepartment(db, idDepartamento):
         cursor = None
         
         try: 
@@ -114,10 +114,10 @@ class ProcesoRepository:
             query = """
             SELECT * 
             FROM turnos_proceso
-            WHERE idDepartment = %s
+            WHERE idDepartamento = %s
             ORDER BY proceso
             """
-            cursor.execute(query, (idDepartment,))
+            cursor.execute(query, (idDepartamento,))
 
             procesos = cursor.fetchall()
 
@@ -131,42 +131,42 @@ class ProcesoRepository:
                 cursor.close()
 
     @staticmethod
-    def createProceso(db, proceso, idDepartment):
+    def createProceso(db, proceso, idDepartamento):
         cursor = None
 
         try:
             data = ProcesoRepository.getProcesos(db)
             slugNameProceso = Slugify.slugify(proceso)
-            idDepartment = int(idDepartment)
+            idDepartamento = int(idDepartamento)
 
-            """  Row[2] is the idDepartment an row[1] es el proceso """
+            """  Row[2] is the idDepartamento an row[1] es el proceso """
             exists = any(
-                int(row[2]) == idDepartment and Slugify.slugify(row[1]) == slugNameProceso
+                int(row[2]) == idDepartamento and Slugify.slugify(row[1]) == slugNameProceso
                 for row in data
             )
 
             if exists:
                 return {
-                    "error": f"El proceso ya existe para ese departamento: {proceso} en departamento ID {idDepartment}"
+                    "error": f"El proceso ya existe para ese departamento: {proceso} en departamento ID {idDepartamento}"
                 }
 
             cursor = db.connection.cursor()
             
             query = """
-                INSERT INTO turnos_proceso(proceso, idDepartment)
+                INSERT INTO turnos_proceso(proceso, idDepartamento)
                 VALUES (%s, %s)
                 """
-            cursor.execute(query, (proceso, idDepartment,))
+            cursor.execute(query, (proceso, idDepartamento,))
             
             db.connection.commit()
 
             newProceso = {
                 "idProceso": cursor.lastrowid, 
                 "proceso": proceso,          
-                "idDepartment": idDepartment,          
+                "idDepartamento": idDepartamento,          
             }
 
-            return {"mensaje": f"Proceso creado correctamente. ID: {newProceso['idProceso']}, Nombre: {newProceso['proceso']}, idDepartment: {newProceso['idDepartment']}"}
+            return {"mensaje": f"Proceso creado correctamente. ID: {newProceso['idProceso']}, Nombre: {newProceso['proceso']}, idDepartamento: {newProceso['idDepartamento']}"}
 
         
         except Exception as ex:
@@ -179,43 +179,43 @@ class ProcesoRepository:
                 cursor.close()
 
     @staticmethod
-    def updateProceso(db, idProceso, proceso, idDepartment):
+    def updateProceso(db, idProceso, proceso, idDepartamento):
         cursor = None
 
         try: 
             data = ProcesoRepository.getProcesos(db)
             slugNameProceso = Slugify.slugify(proceso)
-            idDepartment = int(idDepartment)
+            idDepartamento = int(idDepartamento)
 
-            """  Row[2] is the idDepartment an row[1] es el proceso """
+            """  Row[2] is the idDepartamento an row[1] es el proceso """
             exists = any(
-                int(row[2]) == idDepartment and Slugify.slugify(row[1]) == slugNameProceso
+                int(row[2]) == idDepartamento and Slugify.slugify(row[1]) == slugNameProceso
                 for row in data
             )
 
             if exists:
                 return {
-                    "error": f"El proceso ya existe para ese departamento: {proceso} en departamento ID {idDepartment}"
+                    "error": f"El proceso ya existe para ese departamento: {proceso} en departamento ID {idDepartamento}"
                 }
 
             cursor = db.connection.cursor()
             
             query = """
-                UPDATE turnos_proceso SET proceso = %s, idDepartment = %s
+                UPDATE turnos_proceso SET proceso = %s, idDepartamento = %s
                 WHERE idProceso = %s
                 """
             
-            cursor.execute(query, (proceso, idDepartment, idProceso))
+            cursor.execute(query, (proceso, idDepartamento, idProceso))
             
             db.connection.commit()
 
             editedProceso = {
                 "idProceso": idProceso, 
                 "proceso": proceso, 
-                "idDepartment": idDepartment,          
+                "idDepartamento": idDepartamento,          
             }
 
-            return {"mensaje": f"Proceso modificado correctamente. ID: {editedProceso['idProceso']}, Nombre: {editedProceso['proceso']}, idDepartment: {editedProceso['idDepartment']}"}
+            return {"mensaje": f"Proceso modificado correctamente. ID: {editedProceso['idProceso']}, Nombre: {editedProceso['proceso']}, idDepartamento: {editedProceso['idDepartamento']}"}
 
         except Exception as ex:
             db.connection.rollback()

@@ -29,8 +29,8 @@ messages %}
         class="encabezado__text grid-autorizacion__departamento-name"
         data-fecha="{{ fecha }}"
       >
-        {% for d in departamentos %} {% if d.idDepartment == idDepartment_value
-        %} {{ d.name }} {% endif %} {% endfor %}
+        {% for d in departamentos %} {% if d.idDepartamento ==
+        idDepartamento_value %} {{ d.name }} {% endif %} {% endfor %}
       </div>
       <div class="reportes">
         <div class="accordion" id="accordionPanelsStayOpenExample">
@@ -70,13 +70,13 @@ messages %}
                             <td>
                               <div class="text-center">
                                 <button
-                                  onclick="descargarExcel(1, '{{from_date_value}}', '{{to_date_value}}', '{{idDepartment_value}}')"
+                                  onclick="descargarExcel(1, '{{from_date_value}}', '{{to_date_value}}', '{{idDepartamento_value}}')"
                                   class="btn btn-success"
                                 >
                                   Excel
                                 </button>
                                 <button
-                                  onclick="descargarPDF(1, '{{from_date_value}}', '{{to_date_value}}', '{{idDepartment_value}}')"
+                                  onclick="descargarPDF(1, '{{from_date_value}}', '{{to_date_value}}', '{{idDepartamento_value}}')"
                                   class="btn btn-danger"
                                 >
                                   PDF
@@ -91,13 +91,13 @@ messages %}
                             <td>
                               <div class="text-center">
                                 <button
-                                  onclick="descargarExcel(2, '{{from_date_value}}', '{{to_date_value}}', '{{idDepartment_value}}')"
+                                  onclick="descargarExcel(2, '{{from_date_value}}', '{{to_date_value}}', '{{idDepartamento_value}}')"
                                   class="btn btn-success"
                                 >
                                   Excel
                                 </button>
                                 <button
-                                  onclick="descargarPDF(2, '{{from_date_value}}', '{{to_date_value}}', '{{idDepartment_value}}')"
+                                  onclick="descargarPDF(2, '{{from_date_value}}', '{{to_date_value}}', '{{idDepartamento_value}}')"
                                   class="btn btn-danger"
                                 >
                                   PDF
@@ -112,13 +112,13 @@ messages %}
                             <td>
                               <div class="text-center">
                                 <button
-                                  onclick="descargarExcel(3, '{{from_date_value}}', '{{to_date_value}}', '{{idDepartment_value}}')"
+                                  onclick="descargarExcel(3, '{{from_date_value}}', '{{to_date_value}}', '{{idDepartamento_value}}')"
                                   class="btn btn-success"
                                 >
                                   Excel
                                 </button>
                                 <button
-                                  onclick="descargarPDF(3, '{{from_date_value}}', '{{to_date_value}}', '{{idDepartment_value}}')"
+                                  onclick="descargarPDF(3, '{{from_date_value}}', '{{to_date_value}}', '{{idDepartamento_value}}')"
                                   class="btn btn-danger"
                                 >
                                   PDF
@@ -134,13 +134,13 @@ messages %}
                             <td>
                               <div class="text-center">
                                 <button
-                                  onclick="descargarExcel(4, '{{from_date_value}}', '{{to_date_value}}', '{{idDepartment_value}}')"
+                                  onclick="descargarExcel(4, '{{from_date_value}}', '{{to_date_value}}', '{{idDepartamento_value}}')"
                                   class="btn btn-success"
                                 >
                                   Excel
                                 </button>
                                 <button
-                                  onclick="descargarPDF(4, '{{from_date_value}}', '{{to_date_value}}', '{{idDepartment_value}}')"
+                                  onclick="descargarPDF(4, '{{from_date_value}}', '{{to_date_value}}', '{{idDepartamento_value}}')"
                                   class="btn btn-danger"
                                 >
                                   PDF
@@ -156,13 +156,13 @@ messages %}
                             <td>
                               <div class="text-center">
                                 <button
-                                  onclick="descargarExcel(5, '{{from_date_value}}', '{{to_date_value}}', '{{idDepartment_value}}')"
+                                  onclick="descargarExcel(5, '{{from_date_value}}', '{{to_date_value}}', '{{idDepartamento_value}}')"
                                   class="btn btn-success"
                                 >
                                   Excel
                                 </button>
                                 <button
-                                  onclick="descargarPDF(5, '{{from_date_value}}', '{{to_date_value}}', '{{idDepartment_value}}')"
+                                  onclick="descargarPDF(5, '{{from_date_value}}', '{{to_date_value}}', '{{idDepartamento_value}}')"
                                   class="btn btn-danger"
                                 >
                                   PDF
@@ -178,13 +178,13 @@ messages %}
                             <td>
                               <div class="text-center">
                                 <button
-                                  onclick="descargarExcel(6, '{{from_date_value}}', '{{to_date_value}}', '{{idDepartment_value}}')"
+                                  onclick="descargarExcel(6, '{{from_date_value}}', '{{to_date_value}}', '{{idDepartamento_value}}')"
                                   class="btn btn-success"
                                 >
                                   Excel
                                 </button>
                                 <button
-                                  onclick="descargarPDF(6, '{{from_date_value}}', '{{to_date_value}}', '{{idDepartment_value}}')"
+                                  onclick="descargarPDF(6, '{{from_date_value}}', '{{to_date_value}}', '{{idDepartamento_value}}')"
                                   class="btn btn-danger"
                                 >
                                   PDF
@@ -501,7 +501,7 @@ messages %}
 <script>
   const fechaActual = new Date();
   const fecha = `${fechaActual.getFullYear()}-${String(fechaActual.getMonth() + 1).padStart(2, "0")}-${String(fechaActual.getDay()).padStart(2, "0")}`;
-  const idDepartmentValue = "{{ idDepartment_value }}";
+  const idDepartamentoValue = "{{ idDepartamento_value }}";
   const fromDateValue = "{{ from_date_value }}";
   const toDateValue = "{{ to_date_value }}";
 
@@ -623,8 +623,8 @@ messages %}
     resizableColumnGuide: true,
     initialFilter: [{ field: "diferencia", type: ">", value: 0 }],
 
-    ajaxURL: `/json/autorizacion/get_detalles_autorizaciones/${fromDateValue}/${toDateValue}/${idDepartmentValue}`,
-    // ajaxURL: `/json/autorizacion/get_detalles_autorizaciones/${fecha}/${fecha}/${idDepartmentUser}`,
+    ajaxURL: `/json/autorizacion/get_detalles_autorizaciones/${fromDateValue}/${toDateValue}/${idDepartamentoValue}`,
+    // ajaxURL: `/json/autorizacion/get_detalles_autorizaciones/${fecha}/${fecha}/${idDepartamentoUser}`,
     ajaxConfig: "GET",
     ajaxResponse: function (url, params, response) {
       if (response.session_expired) {
@@ -1211,42 +1211,42 @@ messages %}
     numeroReporte,
     from_date,
     to_date,
-    idDepartment,
+    idDepartamento,
   ) {
     switch (numeroReporte) {
       case 1:
         window.open(
-          `/json/reports/autorizacion/descargar_autorizacion_horas_extra/${from_date}/${to_date}/${idDepartment}/isPDF=${0}`,
+          `/json/reports/autorizacion/descargar_autorizacion_horas_extra/${from_date}/${to_date}/${idDepartamento}/isPDF=${0}`,
         );
         break;
 
       case 2:
         window.open(
-          `/json/reports/autorizacion/descargar_horas_extra_pendientes/${from_date}/${to_date}/${idDepartment}/isPDF=${0}`,
+          `/json/reports/autorizacion/descargar_horas_extra_pendientes/${from_date}/${to_date}/${idDepartamento}/isPDF=${0}`,
         );
         break;
 
       case 3:
         window.open(
-          `/json/reports/autorizacion/descargar_resumen_horas_autorizadas/${from_date}/${to_date}/${idDepartment}/isPDF=${0}`,
+          `/json/reports/autorizacion/descargar_resumen_horas_autorizadas/${from_date}/${to_date}/${idDepartamento}/isPDF=${0}`,
         );
         break;
 
       case 4:
         window.open(
-          `/json/reports/autorizacion/descargar_horas_autorizadas_por_empleado_linea/${from_date}/${to_date}/${idDepartment}/isPDF=${0}`,
+          `/json/reports/autorizacion/descargar_horas_autorizadas_por_empleado_linea/${from_date}/${to_date}/${idDepartamento}/isPDF=${0}`,
         );
         break;
 
       case 5:
         window.open(
-          `/json/reports/autorizacion/descargar_horas_autorizadas_por_empleado_linea_fecha/${from_date}/${to_date}/${idDepartment}/isPDF=${0}`,
+          `/json/reports/autorizacion/descargar_horas_autorizadas_por_empleado_linea_fecha/${from_date}/${to_date}/${idDepartamento}/isPDF=${0}`,
         );
         break;
 
       case 6:
         window.open(
-          `/json/reports/autorizacion/descargar_reporte_resumen_general/${from_date}/${to_date}/${idDepartment}/isPDF=${0}`,
+          `/json/reports/autorizacion/descargar_reporte_resumen_general/${from_date}/${to_date}/${idDepartamento}/isPDF=${0}`,
         );
         break;
 
@@ -1255,41 +1255,46 @@ messages %}
     }
   }
 
-  async function descargarPDF(numeroReporte, from_date, to_date, idDepartment) {
+  async function descargarPDF(
+    numeroReporte,
+    from_date,
+    to_date,
+    idDepartamento,
+  ) {
     switch (numeroReporte) {
       case 1:
         window.open(
-          `/json/reports/autorizacion/descargar_autorizacion_horas_extra/${from_date}/${to_date}/${idDepartment}/isPDF=${1}`,
+          `/json/reports/autorizacion/descargar_autorizacion_horas_extra/${from_date}/${to_date}/${idDepartamento}/isPDF=${1}`,
         );
         break;
 
       case 2:
         window.open(
-          `/json/reports/autorizacion/descargar_horas_extra_pendientes/${from_date}/${to_date}/${idDepartment}/isPDF=${1}`,
+          `/json/reports/autorizacion/descargar_horas_extra_pendientes/${from_date}/${to_date}/${idDepartamento}/isPDF=${1}`,
         );
         break;
 
       case 3:
         window.open(
-          `/json/reports/autorizacion/descargar_resumen_horas_autorizadas/${from_date}/${to_date}/${idDepartment}/isPDF=${1}`,
+          `/json/reports/autorizacion/descargar_resumen_horas_autorizadas/${from_date}/${to_date}/${idDepartamento}/isPDF=${1}`,
         );
         break;
 
       case 4:
         window.open(
-          `/json/reports/autorizacion/descargar_horas_autorizadas_por_empleado_linea/${from_date}/${to_date}/${idDepartment}/isPDF=${1}`,
+          `/json/reports/autorizacion/descargar_horas_autorizadas_por_empleado_linea/${from_date}/${to_date}/${idDepartamento}/isPDF=${1}`,
         );
         break;
 
       case 5:
         window.open(
-          `/json/reports/autorizacion/descargar_horas_autorizadas_por_empleado_linea_fecha/${from_date}/${to_date}/${idDepartment}/isPDF=${1}`,
+          `/json/reports/autorizacion/descargar_horas_autorizadas_por_empleado_linea_fecha/${from_date}/${to_date}/${idDepartamento}/isPDF=${1}`,
         );
         break;
 
       case 6:
         window.open(
-          `/json/reports/autorizacion/descargar_reporte_resumen_general/${from_date}/${to_date}/${idDepartment}/isPDF=${1}`,
+          `/json/reports/autorizacion/descargar_reporte_resumen_general/${from_date}/${to_date}/${idDepartamento}/isPDF=${1}`,
         );
         break;
 

@@ -1,6 +1,6 @@
 class Proceso():
-    def __init__(self, idPermiso, namePermiso, descripcion):
+    def __init__(self, idPermiso, nombre_permiso, descripcion_permiso):
         self.idPermiso = idPermiso
-        self.namePermiso = namePermiso
-        self.descripcion = descripcion
+        self.nombre_permiso = nombre_permiso
+        self.descripcion_permiso = descripcion_permiso
         

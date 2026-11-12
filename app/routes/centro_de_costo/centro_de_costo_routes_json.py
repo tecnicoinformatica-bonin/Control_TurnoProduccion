@@ -16,12 +16,12 @@ def get_centros_de_costo():
 
     return jsonify(data), 200
 
-@centro_de_costo_json_bp.route("/get_centros_de_costo_byDepartment_json/<int:idDepartment>", methods=["GET"])
+@centro_de_costo_json_bp.route("/get_centros_de_costo_byDepartment_json/<int:idDepartamento>", methods=["GET"])
 @login_required
 @permiso_requerido("centro_de_costo.ver")
-def get_centros_de_costo_byDepartmento_json(idDepartment):
+def get_centros_de_costo_byDepartmento_json(idDepartamento):
     try :
-        data = Centro_de_costo_Service.getCentros_de_costoByDepartment_service(db, idDepartment)
+        data = Centro_de_costo_Service.getCentros_de_costoByDepartment_service(db, idDepartamento)
         
         if not data:
             return jsonify([]), 200
@@ -31,15 +31,15 @@ def get_centros_de_costo_byDepartmento_json(idDepartment):
     except Exception as ex:
         return jsonify({"error": str(ex)}), 500
 
-@centro_de_costo_json_bp.route("/isAvailable/<string:nombreCentro_input>/<int:idDepartment>", methods=["POST", "GET"])
+@centro_de_costo_json_bp.route("/isAvailable/<string:nombreCentro_input>/<int:idDepartamento>", methods=["POST", "GET"])
 @login_required
 @permiso_requerido("centro_de_costo.ver")
-def exist_centro(nombreCentro_input, idDepartment):
+def exist_centro(nombreCentro_input, idDepartamento):
     try :
         data_nombreCentro_input = nombreCentro_input
-        data_idDepartment = idDepartment
+        data_idDepartamento = idDepartamento
 
-        data = Centro_de_costo_Service.exist_centro(db, data_nombreCentro_input, data_idDepartment)
+        data = Centro_de_costo_Service.exist_centro(db, data_nombreCentro_input, data_idDepartamento)
         
         if not data:
             return jsonify([]), 200
@@ -61,7 +61,7 @@ def guardar_masivo():
         }, 400
 
     for row in data:
-        result = Centro_de_costo_Service.exist_centro(db, row["nombreCentro"], row["idDepartment"])
+        result = Centro_de_costo_Service.exist_centro(db, row["nombre_centro"], row["idDepartamento"])
 
         if not result["available"]:
             continue

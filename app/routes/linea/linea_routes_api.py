@@ -42,7 +42,7 @@ def createLinea():
             nameLinea:
               type: string
               example: nombreLinea
-            idDepartment:
+            idDepartamento:
               type: integer
               example: 1
             minimo_requerido:
@@ -86,7 +86,7 @@ def updateLinea():
             nameLinea:
               type: string
               example: nombreLinea
-            idDepartment:
+            idDepartamento:
               type: integer
               example: 1
             minimo_requerido:

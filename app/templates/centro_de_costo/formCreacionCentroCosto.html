@@ -37,22 +37,22 @@
           </div>
 
           <div class="form-group">
-            <label for="idDepartment"
+            <label for="idDepartamento"
               >Departamento al que corresponde la línea</label
             >
             <select
               type="text"
               class="form-control"
-              id="idDepartment"
+              id="idDepartamento"
               title="Departamento"
               required
-              name="idDepartment"
+              name="idDepartamento"
             >
               <option selected disabled value="{{ None }}">
                 -- Seleccione una opción --
               </option>
               {% for d in departamentos_horas_extra %}
-              <option value="{{ d.idDepartment }}">{{ d.name }}</option>
+              <option value="{{ d.idDepartamento }}">{{ d.name }}</option>
               {% endfor %}
             </select>
           </div>
@@ -99,8 +99,8 @@
               <select
                 type="text"
                 class="form-select"
-                name="idDepartment_data"
-                id="idDepartment_data"
+                name="idDepartamento_data"
+                id="idDepartamento_data"
                 placeholder="Elija el departamento"
                 title="Elija el departamento por favor"
                 required
@@ -109,7 +109,7 @@
                   -- Seleccione una opción --
                 </option>
                 {% for d in departamentos_horas_extra %}
-                <option value="{{ d.idDepartment }}">{{ d.name }}</option>
+                <option value="{{ d.idDepartamento }}">{{ d.name }}</option>
                 {% endfor %}
               </select>
               <label for="username" class="form-label">Departamento</label>
@@ -211,34 +211,34 @@
       const lineasData = await lineasResponse.json();
 
       departamentosData.forEach((el) => {
-        departamentos[el.idDepartment] = el.name;
+        departamentos[el.idDepartamento] = el.name;
       });
       centrosData.forEach((el) => {
         centros[el.idCentro] = {
           name: el.nombreCentro,
-          idDepartment: el.idDepartment,
+          idDepartamento: el.idDepartamento,
         };
       });
       lineasData.forEach((el) => {
         lineas[el.idLinea] = {
           name: el.nameLinea,
-          idDepartment: el.idDepartment,
+          idDepartamento: el.idDepartamento,
         };
       });
 
       departamentosData.forEach((el) => {
         let temp = [];
         centrosData.forEach((c) => {
-          if (el.idDepartment === c.idDepartment) temp.push(c.nombreCentro);
+          if (el.idDepartamento === c.idDepartamento) temp.push(c.nombreCentro);
         });
-        if (temp.length > 0) centrosPorDepartamento[el.idDepartment] = temp;
+        if (temp.length > 0) centrosPorDepartamento[el.idDepartamento] = temp;
 
         temp.splice(0);
 
         lineasData.forEach((l) => {
-          if (el.idDepartment === l.idDepartment) temp.push(l.nameLinea);
+          if (el.idDepartamento === l.idDepartamento) temp.push(l.nameLinea);
         });
-        if (temp.length > 0) lineasPorDepartamento[el.idDepartment] = temp;
+        if (temp.length > 0) lineasPorDepartamento[el.idDepartamento] = temp;
       });
     }
 
@@ -249,7 +249,7 @@
   function colocarDepartamentos() {}
 
   const nameInput = document.querySelector("#nameInput");
-  const idDepartmentData = document.querySelector("#idDepartment_data");
+  const idDepartamentoData = document.querySelector("#idDepartamento_data");
   const btnAddCentro = document.querySelector(".btn-add-centro");
   const btnConfirmarTodo = document.querySelector(
     ".centro-lineas__button-confirmar-todo",
@@ -261,7 +261,7 @@
   let timer;
 
   nameInput.addEventListener("input", verificarNombreCentro);
-  idDepartmentData.addEventListener("change", verificarNombreCentro);
+  idDepartamentoData.addEventListener("change", verificarNombreCentro);
 
   function verificarNombreCentro() {
     nameInput.value = nameInput.value.replace(/\s{2,}/g, " ");
@@ -302,11 +302,11 @@
 
   async function obtenerRespuestaCentroValido() {
     let nameValue = nameInput.value.trim().replace(/\s{2,}/g, " ");
-    let idDepartmentValue = idDepartmentData.value;
+    let idDepartamentoValue = idDepartamentoData.value;
     let msg;
     let result = {};
 
-    if (idDepartmentValue === "None") {
+    if (idDepartamentoValue === "None") {
       msg = "Seleccione un departamento primero";
       result.mensaje = msg;
       return result;
@@ -319,7 +319,7 @@
     }
 
     const response = await fetch(
-      `/json/centro_de_costo/isAvailable/${nameValue}/${idDepartmentValue}`,
+      `/json/centro_de_costo/isAvailable/${nameValue}/${idDepartamentoValue}`,
     );
 
     resp = await response.json();
@@ -352,7 +352,7 @@
       },
       {
         title: "Departamento",
-        field: "idDepartment",
+        field: "idDepartamento",
         editor: false,
         visible: true,
       },
@@ -388,7 +388,7 @@
       },
       {
         title: "Departamento",
-        field: "idDepartment",
+        field: "idDepartamento",
         editor: false,
         visible: true,
       },
@@ -413,13 +413,13 @@
 
     tableCentros.addRow({
       nombreCentro: centro,
-      idDepartment: idDepartmentData.value,
+      idDepartamento: idDepartamentoData.value,
     });
 
     tableLineas.addRow({
       nameLinea: centro,
       minimo_requerido: 0,
-      idDepartment: idDepartmentData.value,
+      idDepartamento: idDepartamentoData.value,
     });
   }
 

@@ -38,8 +38,8 @@ class PermisoRepository:
             query = """
             SELECT
                 tp.idPermiso,
-                tp.nombrePermiso,
-                tp.descripcion,
+                tp.nombre_permiso,
+                tp.descripcion_permiso,
                 CASE
                     WHEN trp.idPermiso IS NOT NULL THEN 1
                     ELSE 0
@@ -48,7 +48,7 @@ class PermisoRepository:
             LEFT JOIN turnos_rol_permiso trp
                 ON tp.idPermiso = trp.idPermiso
                 AND trp.idRol = %s
-            ORDER BY tp.nombrePermiso;
+            ORDER BY tp.nombre_permiso;
             """
 
             cursor.execute(query, (idRol,))
@@ -72,8 +72,8 @@ class PermisoRepository:
             query = """
             SELECT
                 tp.idPermiso,
-                tp.nombrePermiso,
-                tp.descripcion,
+                tp.nombre_permiso,
+                tp.descripcion_permiso,
                 CASE
                     WHEN tup.idUsuario IS NOT NULL THEN 1
                     ELSE 0
@@ -82,7 +82,7 @@ class PermisoRepository:
             LEFT JOIN turnos_usuario_permiso tup
                 ON tup.idPermiso = tp.idPermiso  
                 AND tup.idUsuario = %s
-            ORDER BY tp.nombrePermiso;
+            ORDER BY tp.nombre_permiso;
             """
 
             cursor.execute(query, (idUsuario,))
@@ -96,7 +96,7 @@ class PermisoRepository:
             if cursor:
                 cursor.close()
 
-    def getPermisoByName(db, nombrePermiso):
+    def getPermisoByName(db, nombre_permiso):
         cursor = None
 
         try:
@@ -105,10 +105,10 @@ class PermisoRepository:
             query = """
             SELECT *
             FROM turnos_permiso
-            WHERE nombrePermiso = %s
+            WHERE nombre_permiso = %s
             """
 
-            cursor.execute(query, (nombrePermiso,))
+            cursor.execute(query, (nombre_permiso,))
             permisos = cursor.fetchall()
 
             return permisos
@@ -130,7 +130,7 @@ class PermisoRepository:
             query = """
             SELECT * 
             FROM turnos_permiso
-            ORDER BY nombrePermiso
+            ORDER BY nombre_permiso
             """
             cursor.execute(query)
 
@@ -146,12 +146,12 @@ class PermisoRepository:
                 cursor.close()
 
     @staticmethod
-    def createPermiso(db, nombrePermiso, descripcion):
+    def createPermiso(db, nombre_permiso, descripcion_permiso):
         cursor = None
 
         try:
             data = PermisoRepository.getPermisos(db)
-            slugNamePermiso = Slugify.slugify(nombrePermiso)
+            slugNamePermiso = Slugify.slugify(nombre_permiso)
 
             exists = any(
                 Slugify.slugify(row[1]) == slugNamePermiso
@@ -160,26 +160,26 @@ class PermisoRepository:
 
             if exists:
                 return {
-                    "error": f"Ya existe un permiso con ese nombre: {nombrePermiso}"
+                    "error": f"Ya existe un permiso con ese nombre: {nombre_permiso}"
                 }
 
             cursor = db.connection.cursor()
             
             query = """
-                INSERT INTO turnos_permiso(nombrePermiso, descripcion)
+                INSERT INTO turnos_permiso(nombre_permiso, descripcion_permiso)
                 VALUES (%s, %s)
                 """
-            cursor.execute(query, (nombrePermiso, descripcion,))
+            cursor.execute(query, (nombre_permiso, descripcion_permiso,))
             
             db.connection.commit()
 
             newPermiso = {
                 "idPermiso": cursor.lastrowid, 
-                "nombrePermiso": nombrePermiso,          
-                "descripcion": descripcion,          
+                "nombre_permiso": nombre_permiso,          
+                "descripcion_permiso": descripcion_permiso,          
             }
 
-            return {"mensaje": f"Línea creada correctamente. ID: {newPermiso['idPermiso']}, Nombre: {newPermiso['nombrePermiso']}, descripcion: {newPermiso['descripcion']}"}
+            return {"mensaje": f"Línea creada correctamente. ID: {newPermiso['idPermiso']}, Nombre: {newPermiso['nombre_permiso']}, descripcion_permiso: {newPermiso['descripcion_permiso']}"}
 
         
         except Exception as ex:
@@ -192,12 +192,12 @@ class PermisoRepository:
                 cursor.close()
 
     @staticmethod
-    def updatePermiso(db, idPermiso, nombrePermiso, descripcion):
+    def updatePermiso(db, idPermiso, nombre_permiso, descripcion_permiso):
         cursor = None
 
         try: 
             data = PermisoRepository.getPermisos(db)
-            slugNamePermiso = Slugify.slugify(nombrePermiso)
+            slugNamePermiso = Slugify.slugify(nombre_permiso)
 
             exists = any(
                 Slugify.slugify(row[1]) == slugNamePermiso and int(row[0]) != int(idPermiso)
@@ -206,27 +206,27 @@ class PermisoRepository:
 
             if exists:
                 return {
-                    "error": f"Ya existe un permiso con ese nombre: {nombrePermiso}"
+                    "error": f"Ya existe un permiso con ese nombre: {nombre_permiso}"
                 }
 
             cursor = db.connection.cursor()
             
             query = """
-                UPDATE turnos_permiso SET nombrePermiso = %s, descripcion = %s
+                UPDATE turnos_permiso SET nombre_permiso = %s, descripcion_permiso = %s
                 WHERE idPermiso = %s
                 """
             
-            cursor.execute(query, (nombrePermiso, descripcion, idPermiso))
+            cursor.execute(query, (nombre_permiso, descripcion_permiso, idPermiso))
             
             db.connection.commit()
 
             editedPermiso = {
                 "idPermiso": idPermiso, 
-                "nombrePermiso": nombrePermiso, 
-                "descripcion": descripcion,          
+                "nombre_permiso": nombre_permiso, 
+                "descripcion_permiso": descripcion_permiso,          
             }
 
-            return {"mensaje": f"Línea modificada correctamente. ID: {editedPermiso['idPermiso']}, Nombre: {editedPermiso['nombrePermiso']}, descripcion: {editedPermiso['descripcion']}"}
+            return {"mensaje": f"Línea modificada correctamente. ID: {editedPermiso['idPermiso']}, Nombre: {editedPermiso['nombre_permiso']}, descripcion_permiso: {editedPermiso['descripcion_permiso']}"}
 
         except Exception as ex:
             db.connection.rollback()

@@ -77,7 +77,7 @@ def createEmpleado():
             position:
               type: string
               example: puesto
-            idDepartment:
+            idDepartamento:
               type: integer
               example: 1
             activo:
@@ -154,7 +154,7 @@ def updateEmpleado():
             position:
               type: string
               example: puesto
-            idDepartment:
+            idDepartamento:
               type: integer
               example: 1
             activo:

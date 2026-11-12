@@ -11,7 +11,7 @@ class Linea_Service():
                 linea = {
                     "idLinea": row[0],
                     "nameLinea": row[1],
-                    "idDepartment": row[2],
+                    "idDepartamento": row[2],
                     "minimo_requerido": row[3],
                 }
                 lineas.append(linea)
@@ -39,15 +39,15 @@ class Linea_Service():
             return {"error": f"No se pudo obtener líneas en servicio: {str(ex)}"}
     
     @staticmethod
-    def getLineasByDepartment_service(db, idDepartment):
+    def getLineasByDepartment_service(db, idDepartamento):
         try:
-            data = LineaRepository.getLineasByDepartment(db, idDepartment)
+            data = LineaRepository.getLineasByDepartment(db, idDepartamento)
             lineas = []
             for row in data:
                 linea = {
                     "idLinea": row["idLinea"],
                     "nameLinea": row["nameLinea"],
-                    "idDepartment": row["idDepartment"],
+                    "idDepartamento": row["idDepartamento"],
                     "minimo_requerido": row["minimo_requerido"],
                 }
                 lineas.append(linea)
@@ -63,7 +63,7 @@ class Linea_Service():
             linea = {
                 "idLinea": data[0], 
                 "nameLinea": data[1], 
-                "idDepartment": data[2], 
+                "idDepartamento": data[2], 
                 "minimo_requerido": data[3],
             }
             
@@ -76,12 +76,12 @@ class Linea_Service():
     def createLinea_service(db, data):
         try:
             nameLinea = data.get("nameLinea")
-            idDepartment = data.get("idDepartment")
+            idDepartamento = data.get("idDepartamento")
             minimo_requerido = data.get("minimo_requerido")
             
             required_fields = {
                 "nameLinea": nameLinea, 
-                "idDepartment": idDepartment, 
+                "idDepartamento": idDepartamento, 
                 "minimo_requerido": minimo_requerido, 
             }
             
@@ -90,7 +90,7 @@ class Linea_Service():
             if missing_fields:
                 return {"error": f"Faltan campos obligatorios: {', '.join(missing_fields)}"}
             
-            return LineaRepository.createLinea(db, nameLinea, idDepartment, minimo_requerido)
+            return LineaRepository.createLinea(db, nameLinea, idDepartamento, minimo_requerido)
         
         except Exception as ex:
             return {"error": f"No se pudo crear la línea en el servicio. {str(ex)}"}
@@ -100,13 +100,13 @@ class Linea_Service():
         try:
             idLinea = data.get("idLinea")
             nameLinea = data.get("nameLinea")
-            idDepartment = data.get("idDepartment")
+            idDepartamento = data.get("idDepartamento")
             minimo_requerido = data.get("minimo_requerido")
 
             required_fields = {
                     "idLinea": idLinea, 
                     "nameLinea": nameLinea, 
-                    "idDepartment": idDepartment, 
+                    "idDepartamento": idDepartamento, 
                     "minimo_requerido": minimo_requerido, 
                 }
             
@@ -115,7 +115,7 @@ class Linea_Service():
             if missing_fields:
                 return {"error": f"Faltan campos obligatorios: {', '.join(missing_fields)}"}
             
-            return LineaRepository.updateLinea(db, idLinea, nameLinea, idDepartment, minimo_requerido)
+            return LineaRepository.updateLinea(db, idLinea, nameLinea, idDepartamento, minimo_requerido)
         
         except Exception as ex:
             return {"error": f"No se pudo modificar la línea. {str(ex)}"}
@@ -134,13 +134,13 @@ class Linea_Service():
             return {"error": f"No se pudo eliminar la línea. {str(ex)}"}
 
     @staticmethod
-    def exist_linea(db, nameLinea, idDepartment):
+    def exist_linea(db, nameLinea, idDepartamento):
         try:
             lineas = Linea_Service.getLineas_service(db)
 
             avaliable = any(
                 Slugify.slugify(nameLinea) == Slugify.slugify(l["nameLinea"])
-                and int(idDepartment) == int(l["idDepartment"])
+                and int(idDepartamento) == int(l["idDepartamento"])
                 for l in lineas
             )
 

@@ -17,7 +17,7 @@ class Empleado_Service():
                 "lastName": data[4],
                 "lastName2": data[5],
                 "position": data[6],
-                "idDepartment": data[7],
+                "idDepartamento": data[7],
                 "activo": data[8],
                 "idCentro": data[9],
                 "idLinea": data[10],
@@ -44,7 +44,7 @@ class Empleado_Service():
                     "lastName": row["lastName"],
                     "lastName2": row["lastName2"],
                     "position": row["position"],
-                    "idDepartment": row["idDepartment"],
+                    "idDepartamento": row["idDepartamento"],
                     "activo": row["activo"],
                     "idCentro": row["idCentro"],
                     "idLinea": row["idLinea"],
@@ -92,7 +92,7 @@ class Empleado_Service():
                 departamentos = UsuarioRepository.getUserDepartmentsById(db, idUsuario)
 
             ids_Department = [
-                d["idDepartment"]
+                d["idDepartamento"]
                 for d in departamentos
             ]
 
@@ -125,9 +125,9 @@ class Empleado_Service():
             return {"error": f"No se pudo obtener empleados en el servicio: {str(ex)}"}
     
     @staticmethod
-    def getActiveEmpleadosByDepartment_service(db, idDepartment):
+    def getActiveEmpleadosByDepartment_service(db, idDepartamento):
         try:
-            data = EmpleadoRepository.getActiveEmpleadosByDepartment(db, idDepartment)
+            data = EmpleadoRepository.getActiveEmpleadosByDepartment(db, idDepartamento)
             empleados = []
             for row in data:
                 empleado = {
@@ -138,7 +138,7 @@ class Empleado_Service():
                     "lastName": row["lastName"],
                     "lastName2": row["lastName2"],
                     "position": row["position"],
-                    "idDepartment": row["idDepartment"],
+                    "idDepartamento": row["idDepartamento"],
                     "activo": row["activo"],
                     "idCentro": row["idCentro"],
                     "idLinea": row["idLinea"],
@@ -153,9 +153,9 @@ class Empleado_Service():
             return {"error": f"No se pudo obtener empleados activos en el servicio: {str(ex)}"}
     
     @staticmethod
-    def get_filter_empleados_by_department_service(db, idDepartment):
+    def get_filter_empleados_by_department_service(db, idDepartamento):
         try:
-            data = EmpleadoRepository.get_filter_empleados_by_department(db, idDepartment)
+            data = EmpleadoRepository.get_filter_empleados_by_department(db, idDepartamento)
             empleados = []
             for row in data:
                 empleado = {
@@ -179,7 +179,7 @@ class Empleado_Service():
             lastName = data.get("lastName")
             lastName2 = data.get("lastName2")
             position = data.get("position")
-            idDepartment = data.get("idDepartment")
+            idDepartamento = data.get("idDepartamento")
             activo = bool(data.get("activo"))
             idCentro = data.get("idCentro")
             idLinea = data.get("idLinea")
@@ -192,7 +192,7 @@ class Empleado_Service():
                     "firstName": firstName, 
                     "lastName": lastName, 
                     "position": position, 
-                    "idDepartment": idDepartment,
+                    "idDepartamento": idDepartamento,
                     "idCentro": idCentro,
                     "idHorario": idHorario,
                 }
@@ -202,7 +202,7 @@ class Empleado_Service():
             if missing_fields:
                 return {"error": f"Faltan campos obligatorios: {', '.join(missing_fields)}"}
             
-            return EmpleadoRepository.createEmpleado(db, idEmpleado, badgeNumber, firstName, secondName, lastName, lastName2, position, idDepartment, activo, idCentro, idLinea, idProceso, idHorario)
+            return EmpleadoRepository.createEmpleado(db, idEmpleado, badgeNumber, firstName, secondName, lastName, lastName2, position, idDepartamento, activo, idCentro, idLinea, idProceso, idHorario)
         
         except Exception as ex:
             return {"error": f"No se pudo crear el empleado en el servicio: {str(ex)}"}
@@ -219,7 +219,7 @@ class Empleado_Service():
             lastName = data.get("lastName")
             lastName2 = data.get("lastName2")
             position = data.get("position")
-            idDepartment = data.get("idDepartment")
+            idDepartamento = data.get("idDepartamento")
             activo = bool(data.get("activo"))
             idCentro = data.get("idCentro")
             idLinea = data.get("idLinea")
@@ -232,7 +232,7 @@ class Empleado_Service():
                     "firstName": firstName, 
                     "lastName": lastName, 
                     "position": position, 
-                    "idDepartment": idDepartment,
+                    "idDepartamento": idDepartamento,
                     "oldIdEmpleado": oldIdEmpleado,
                     "oldBadgeNumber": oldBadgeNumber,
                     "idCentro": idCentro,
@@ -253,7 +253,7 @@ class Empleado_Service():
                 lastName,
                 lastName2,
                 position,
-                idDepartment,
+                idDepartamento,
                 activo,
                 idCentro,
                 oldIdEmpleado,
