@@ -161,9 +161,18 @@ class EmpleadoRepository:
                     te.lastName2
                 ) AS nombre_completo 
             FROM turnos_empleado te
+            LEFT JOIN
+                turnos_proceso tp
+                ON te.idProceso = tp.idProceso
+            LEFT JOIN
+                turnos_linea tl
+                ON tp.idLinea = tl.idLinea
+            LEFT JOIN
+                turnos_centro_de_costo tcdc
+                ON tl.idCentro = tcdc.idCentro
             WHERE 
                 te.activo = 1
-                AND te.idDepartamento in ({placeholders})
+                AND tcdc.idDepartamento in ({placeholders})
             ORDER BY te.firstName
             """
             cursor.execute(query, ids_Department)
