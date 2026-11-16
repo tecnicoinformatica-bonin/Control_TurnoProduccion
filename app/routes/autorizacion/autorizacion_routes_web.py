@@ -1,5 +1,8 @@
+from datetime import datetime
+
 from flask import Blueprint, render_template, abort, request, redirect, url_for
 from flask_login import current_user, login_required
+import pytz
 
 # Extensions
 from app.api.departamento.departamento_service import Departamento_Service
@@ -49,4 +52,85 @@ def parametros_autorizacion_horas_web():
         idDepartamento = idDepartamento,
         from_date = from_date,
         to_date = to_date,
+    ))
+
+@autorizacion_web_bp.route("/crear_autorizacion_web", methods=["POST"])
+@login_required
+@permiso_requerido("autorizacion.crear")
+def crear_autorizacion_web():
+    if request.method == "POST":
+        data = {
+            "idEmpleado": request.form.get("idEmpleado"),
+            "fecha_registro": request.form.get("fecha_registro"),
+            "horas_autorizadas": request.form.get("horas_autorizadas"),
+            "autorizado_horas_extra": request.form.get("autorizado_horas_extra"),
+            "observacion_autorizacion": request.form.get("observacion_autorizacion"),
+            "fecha_autorizacion": datetime.now(pytz.timezone("America/Guatemala")),
+            "idUsuario_autorizacion": current_user.id
+        }
+
+        result = Autorizacion_Service.create_autorizacion_service(db, data)
+
+        if "error" in result:
+            FlashMessages.flash_error(result["error"])
+            return redirect(url_for("autorizacion_template.listaAutorizaciones_template"))
+        else:
+            FlashMessages.flash_success("Autorización creada correctamente.")
+            return redirect(url_for("autorizacion_template.listaAutorizaciones_template"))
+
+    return redirect(url_for("autorizacion_template.listaAutorizaciones_template"))
+
+@autorizacion_web_bp.route("/editar_autorizacion_web", methods=["GET", "POST"])
+@login_required
+@permiso_requerido("autorizacion.editar")
+def editar_autorizacion_web():
+    if request.method == "POST":
+        data = {
+            "idAutorizacion": request.form.get("idAutorizacion"),
+            "fecha_registro": request.form.get("fecha_registro"),
+            "horas_autorizadas": request.form.get("horas_autorizadas"),
+            "observacion_autorizacion": request.form.get("observacion_autorizacion"),
+        }
+
+        result = Autorizacion_Service.update_autorizacion_service(db, data)
+
+        if "error" in result:
+            FlashMessages.flash_error(result["error"])
+            return redirect(url_for(
+                "autorizacion_template.listaAutorizaciones_template", 
+            ))
+        else:
+            FlashMessages.flash_success(result["mensaje"])
+            return redirect(url_for(
+                "autorizacion_template.listaAutorizaciones_template", 
+            ))
+
+    return redirect(url_for(
+        "autorizacion_template.listaAutorizaciones_template", 
+    ))    
+
+@autorizacion_web_bp.route("/delete_autorizacion_web", methods=["POST"])
+@login_required
+@permiso_requerido("autorizacion.eliminar")
+def delete_autorizacion_web():
+    if request.method == "POST":
+        data = {
+            "idAutorizacion": request.form.get("idAutorizacion"),
+        }
+
+        result = Autorizacion_Service.delete_autorizacion_service(db, data)
+
+        if "error" in result:
+            FlashMessages.flash_error(result["error"])
+            return redirect(url_for(
+                "autorizacion_template.listaAutorizaciones_template",
+            ))
+        else:
+            FlashMessages.flash_success(result["mensaje"])
+            return redirect(url_for(
+                "autorizacion_template.listaAutorizaciones_template",
+            ))
+
+    return redirect(url_for(
+        "autorizacion_template.listaAutorizaciones_template", 
     ))

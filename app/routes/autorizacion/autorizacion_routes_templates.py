@@ -50,3 +50,14 @@ def parametros_autorizacion_horas_template():
         departamentos_usuario = departamentos_usuario,
         empleados = empleados,
     )
+
+@autorizacion_template_bp.route("/listaAutorizaciones")
+@login_required
+@permiso_requerido("autorizacion.verGeneral")
+def listaAutorizaciones_template():
+    empleados = Empleado_Service.get_empleados_id_nombre_service(db, current_user.id)
+
+    return render_template(
+        f"autorizacion/listaAutorizaciones.html", 
+        empleados = empleados,
+    )

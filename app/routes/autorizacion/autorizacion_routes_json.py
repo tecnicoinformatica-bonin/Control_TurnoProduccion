@@ -16,6 +16,16 @@ def get_autorizaciones():
 
     return jsonify(data), 200
 
+@autorizacion_json_bp.route("/get_autorizaciones_lista", methods=["GET"])
+@login_required
+@permiso_requerido('autorizacion.verGeneral')
+def get_autorizaciones_lista():
+    data = Autorizacion_Service.get_autorizaciones_lista_service(db)
+    if not data:
+        return jsonify([]), 200
+
+    return jsonify(data), 200
+
 @autorizacion_json_bp.route("/get_detalles_autorizaciones/<string:from_date>/<string:to_date>/<int:idDepartamento>", methods=["GET"])
 @login_required
 @permiso_requerido('autorizacion.ver')

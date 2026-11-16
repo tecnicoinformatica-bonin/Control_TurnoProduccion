@@ -19,11 +19,37 @@ class Autorizacion_Service():
                     "idEmpleado": row["idEmpleado"],
                     "fecha_registro": row["fecha_registro"],
                     "horas_autorizadas": row["horas_autorizadas"],
-                    "autorizado_por_supervisor": row["autorizado_por_supervisor"],
+                    "autorizado_horas_extra": row["autorizado_horas_extra"],
                     "observacion_autorizacion": row["observacion_autorizacion"],
                     "fecha_autorizacion": row["fecha_autorizacion"],
                     "idUsuario_autorizacion": row["idUsuario_autorizacion"],
-                    "idRegistro": row["idRegistro"],
+                }
+                
+                autorizaciones.append(autorizacion)
+            return autorizaciones
+
+        except Exception as ex:
+            return {"error": f"No se pudo obtener autorizacion en el servicio: {str(ex)}"}
+    
+    @staticmethod
+    def get_autorizaciones_lista_service(db):
+        try:
+            data = AutorizacionRepository.get_autorizaciones_lista(db)
+            autorizaciones = []
+            for row in data:
+                fecha_registro = row["fecha_registro"].strftime("%d/%m/%Y"),
+                fecha_autorizacion = row["fecha_autorizacion"].strftime("%d/%m/%Y %H:%M"),
+                autorizacion = {
+                    "idAutorizacion": row["idAutorizacion"],
+                    "idEmpleado": row["idEmpleado"],
+                    "badgeNumber": row["badgeNumber"],
+                    "nombre_completo": row["nombre_completo"],
+                    "fecha_registro": fecha_registro,
+                    "horas_autorizadas": row["horas_autorizadas"],
+                    "autorizado_horas_extra": row["autorizado_horas_extra"],
+                    "observacion_autorizacion": row["observacion_autorizacion"],
+                    "fecha_autorizacion": fecha_autorizacion,
+                    "nombre_usuario": row["nombre_usuario"],
                 }
                 
                 autorizaciones.append(autorizacion)
@@ -43,11 +69,10 @@ class Autorizacion_Service():
                     "idEmpleado": row["idEmpleado"],
                     "fecha_registro": row["fecha_registro"],
                     "horas_autorizadas": row["horas_autorizadas"],
-                    "autorizado_por_supervisor": row["autorizado_por_supervisor"],
+                    "autorizado_horas_extra": row["autorizado_horas_extra"],
                     "observacion_autorizacion": row["observacion_autorizacion"],
                     "fecha_autorizacion": row["fecha_autorizacion"],
                     "idUsuario_autorizacion": row["idUsuario_autorizacion"],
-                    "idRegistro": row["idRegistro"],
                 }
                 autorizaciones.append(autorizacion)
             return autorizaciones
@@ -56,19 +81,18 @@ class Autorizacion_Service():
             return {"error": f"No se pudo obtener autorizacion en el servicio: {str(ex)}"}
    
     @staticmethod
-    def getAutorizacionById_service(db, idAutorizacion):
+    def get_autorizacion_by_id_service(db, idAutorizacion):
         try:
-            data = AutorizacionRepository.getAutorizacionById(db, idAutorizacion)
+            data = AutorizacionRepository.get_autorizacion_by_id(db, idAutorizacion)
             autorizacion = {
                 "idAutorizacion": data["idAutorizacion"],
                 "idEmpleado": data["idEmpleado"],
                 "fecha_registro": data["fecha_registro"],
                 "horas_autorizadas": data["horas_autorizadas"],
-                "autorizado_por_supervisor": data["autorizado_por_supervisor"],
+                "autorizado_horas_extra": data["autorizado_horas_extra"],
                 "observacion_autorizacion": data["observacion_autorizacion"],
                 "fecha_autorizacion": data["fecha_autorizacion"],
                 "idUsuario_autorizacion": data["idUsuario_autorizacion"],
-                "idRegistro": data["idRegistro"],
             }
 
             return autorizacion
@@ -105,7 +129,7 @@ class Autorizacion_Service():
                     "diferencia": row["diferencia"], 
                     "total_horas_autorizables": row["total_horas_autorizables"], 
                     "horas_autorizadas": row["horas_autorizadas"], 
-                    "autorizado_por_supervisor": row["autorizado_por_supervisor"], 
+                    "autorizado_horas_extra": row["autorizado_horas_extra"], 
                     "observacion_autorizacion": row["observacion_autorizacion"], 
                     "idUsuario_autorizacion": row["idUsuario_autorizacion"], 
                     "fecha_autorizacion": fecha_autorizacion, 
@@ -116,11 +140,11 @@ class Autorizacion_Service():
                 if autorizacion["horas_autorizadas"] is None:
                     autorizacion["pendiente_de_autorizar"] = int(autorizacion["total_horas_autorizables"])
 
-                if autorizacion["autorizado_por_supervisor"] == 0 and autorizacion["idUsuario_autorizacion"] == None:
+                if autorizacion["autorizado_horas_extra"] == 0 and autorizacion["idUsuario_autorizacion"] == None:
                     autorizacion["_saveStatus"] = "pending"
-                if autorizacion["autorizado_por_supervisor"] == 1 or autorizacion["autorizado_por_supervisor"] == True: 
+                if autorizacion["autorizado_horas_extra"] == 1 or autorizacion["autorizado_horas_extra"] == True: 
                     autorizacion["_saveStatus"] = "authorized"
-                if (autorizacion["autorizado_por_supervisor"] == 0 or autorizacion["autorizado_por_supervisor"] == False) and autorizacion["idUsuario_autorizacion"] is not None: 
+                if (autorizacion["autorizado_horas_extra"] == 0 or autorizacion["autorizado_horas_extra"] == False) and autorizacion["idUsuario_autorizacion"] is not None: 
                     autorizacion["_saveStatus"] = "unauthorized"
 
                 if (autorizacion["horas_autorizadas"] is None):
@@ -179,7 +203,7 @@ class Autorizacion_Service():
             idEmpleado = data.get("idEmpleado")
             fecha_registro = data.get("fecha_registro")
             horas_autorizadas = data.get("horas_autorizadas")
-            autorizado_por_supervisor = data.get("autorizado_por_supervisor")
+            autorizado_horas_extra = data.get("autorizado_horas_extra")
             observacion_autorizacion = data.get("observacion_autorizacion")
             fecha_autorizacion = data.get("fecha_autorizacion")
             idUsuario_autorizacion = data.get("idUsuario_autorizacion")
@@ -189,7 +213,7 @@ class Autorizacion_Service():
                 "idEmpleado": idEmpleado, 
                 "fecha_registro": fecha_registro, 
                 "horas_autorizadas": horas_autorizadas, 
-                "autorizado_por_supervisor": autorizado_por_supervisor, 
+                "autorizado_horas_extra": autorizado_horas_extra, 
                 "observacion_autorizacion": observacion_autorizacion, 
                 "fecha_autorizacion": fecha_autorizacion, 
                 "idUsuario_autorizacion": idUsuario_autorizacion, 
@@ -206,7 +230,7 @@ class Autorizacion_Service():
                 idEmpleado,
                 fecha_registro,
                 horas_autorizadas,
-                autorizado_por_supervisor,
+                autorizado_horas_extra,
                 observacion_autorizacion,
                 fecha_autorizacion,
                 idUsuario_autorizacion,
@@ -250,7 +274,7 @@ class Autorizacion_Service():
                         "diferencia": row["diferencia"],
                         "total_horas_autorizables": row["total_horas_autorizables"],
                         "horas_autorizadas": row["horas_autorizadas"],
-                        "autorizado_por_supervisor": row["autorizado_por_supervisor"],
+                        "autorizado_horas_extra": row["autorizado_horas_extra"],
                         "observacion_autorizacion": row["observacion_autorizacion"],
                         "idUsuario_autorizacion": row["idUsuario_autorizacion"],
                         "fecha_autorizacion": row["fecha_autorizacion"],
@@ -279,7 +303,7 @@ class Autorizacion_Service():
                     "idEmpleado": row["idEmpleado"], 
                     "fecha_registro": fecha_registro, 
                     "horas_autorizadas": row["total_horas"], 
-                    "autorizado_por_supervisor": 1, 
+                    "autorizado_horas_extra": 1, 
                     "observacion_autorizacion": "Autorizado automáticamente por el sistema", 
                     "fecha_autorizacion": fecha_actual, 
                     "idUsuario_autorizacion": 0, 
@@ -324,7 +348,7 @@ class Autorizacion_Service():
                     "diferencia": row["diferencia"], 
                     "total_horas_autorizables": row["total_horas_autorizables"], 
                     "horas_autorizadas": row["horas_autorizadas"], 
-                    "autorizado_por_supervisor": row["autorizado_por_supervisor"], 
+                    "autorizado_horas_extra": row["autorizado_horas_extra"], 
                     "observacion_autorizacion": row["observacion_autorizacion"], 
                     "idUsuario_autorizacion": row["idUsuario_autorizacion"], 
                     "fecha_autorizacion": row["fecha_autorizacion"], 
@@ -627,3 +651,109 @@ class Autorizacion_Service():
 
         except Exception as ex:
             raise Exception (f"No se pudo obtener autorizacion en el servicio: {str(ex)}")
+
+    @staticmethod
+    def create_autorizacion_service(db, data):
+        try:
+            idEmpleado = data.get("idEmpleado")
+            fecha_registro = data.get("fecha_registro")
+            horas_autorizadas = data.get("horas_autorizadas")
+            autorizado_horas_extra = data.get("autorizado_horas_extra")
+            observacion_autorizacion = data.get("observacion_autorizacion")
+            fecha_autorizacion = data.get("fecha_autorizacion")
+            idUsuario_autorizacion = data.get("idUsuario_autorizacion")
+
+            autorizacion_db = AutorizacionRepository.exist_autorizacion(db, idEmpleado, fecha_registro)
+
+            if autorizacion_db:
+                if int(autorizacion_db["existe"]) == 1:
+                    return {
+                        "error": f"Ya existe una autorización para el empleado {idEmpleado} en dicha fecha {fecha_registro}"
+                    }
+
+            required_fields = {
+                "idEmpleado": idEmpleado,
+                "fecha_registro": fecha_registro,
+                "horas_autorizadas": horas_autorizadas,
+                "autorizado_horas_extra": autorizado_horas_extra,
+                "observacion_autorizacion": observacion_autorizacion,
+                "fecha_autorizacion": fecha_autorizacion,
+                "idUsuario_autorizacion": idUsuario_autorizacion,
+            }
+        
+            missing_fields = [key for key, value in required_fields.items() if value is None or value == ""]
+
+            if missing_fields:
+                return {"error": f"Faltan campos obligatorios: {', '.join(missing_fields)}"}
+            
+            return AutorizacionRepository.create_autorizacion(db, idEmpleado, fecha_registro, horas_autorizadas, autorizado_horas_extra, observacion_autorizacion, fecha_autorizacion, idUsuario_autorizacion)
+        
+        except Exception as ex:
+            raise Exception(f"No se pudo crear autorizacion de horas extra en servicio: {str(ex)}") 
+    
+    @staticmethod
+    def update_autorizacion_service(db, data):
+        try:
+            idAutorizacion = data.get("idAutorizacion")
+            fecha_registro = data.get("fecha_registro")
+            horas_autorizadas = data.get("horas_autorizadas")
+            observacion_autorizacion = data.get("observacion_autorizacion")
+
+            autorizacion_db = AutorizacionRepository.get_autorizacion_by_id(db, idAutorizacion)
+            
+            idEmpleado = autorizacion_db["idEmpleado"]
+            autorizado_horas_extra = autorizacion_db["autorizado_horas_extra"]
+            fecha_autorizacion = autorizacion_db["fecha_autorizacion"]
+            idUsuario_autorizacion = autorizacion_db["idUsuario_autorizacion"]
+
+            autorizacion_db = AutorizacionRepository.exist_autorizacion(db, idEmpleado, fecha_registro)
+
+            if autorizacion_db:
+                if int(autorizacion_db["existe"]) == 1 and int(autorizacion_db["idAutorizacion"]) != int(idAutorizacion):
+                    return {
+                        "error": f"Ya existe una autorización para el empleado {idEmpleado} en dicha fecha {fecha_registro}"
+                    }
+            
+            required_fields = {
+                "idAutorizacion": idAutorizacion,
+                "idEmpleado": idEmpleado,
+                "fecha_registro": fecha_registro,
+                "horas_autorizadas": horas_autorizadas,
+                "autorizado_horas_extra": autorizado_horas_extra,
+                "observacion_autorizacion": observacion_autorizacion,
+                "fecha_autorizacion": fecha_autorizacion,
+                "idUsuario_autorizacion": idUsuario_autorizacion,
+            }
+        
+            missing_fields = [key for key, value in required_fields.items() if value is None or value == ""]
+
+            if missing_fields:
+                return {"error": f"Faltan campos obligatorios: {', '.join(missing_fields)}"}
+            
+            return AutorizacionRepository.update_autorizacion(
+                db, 
+                idAutorizacion, 
+                idEmpleado, 
+                fecha_registro, 
+                horas_autorizadas, 
+                autorizado_horas_extra, 
+                observacion_autorizacion, 
+                fecha_autorizacion, 
+                idUsuario_autorizacion
+            )
+        
+        except Exception as ex:
+            raise Exception(f"No se pudo actualizar autorizacion de horas extra en servicio: {str(ex)}") 
+
+    @staticmethod
+    def delete_autorizacion_service(db, data):
+        try:
+            idAutorizacion = data.get("idAutorizacion")
+            
+            if not idAutorizacion:
+                return {"error": "ID de la autorización es requerido."}
+            
+            return AutorizacionRepository.delete_autorizacion(db, idAutorizacion)
+        
+        except Exception as ex:
+            return {"error": f"No se pudo eliminar la autorización en el servicio. {str(ex)}"}
