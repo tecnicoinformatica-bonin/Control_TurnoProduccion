@@ -1,0 +1,424 @@
+{% extends "layout/base.html" %} {% block title %} Autorizaciones - Turnos Bonin
+{% endblock %} {% block content %}
+
+<div class="card card-outline-secondary bg-dark text-light">
+  <div class="card-body">
+    <div class="d-flex justify-content-between">
+      <h3>Autorizaciones</h3>
+      <button
+        type="button"
+        class="btn btn-success"
+        data-bs-toggle="modal"
+        data-bs-target="#createModal"
+      >
+        <i class="bi bi-plus-circle"></i>
+        <strong>Crear</strong>
+      </button>
+    </div>
+    <hr />
+
+    {% with messages = get_flashed_messages(with_categories=true) %} {% for
+    category, message in messages %}
+    <div class="alert alert-{{ category }} alert-dismissible" role="alert">
+      <strong>{{ message }}</strong>
+      <button
+        type="button"
+        class="btn-close"
+        data-bs-dismiss="alert"
+        aria-label="Close"
+      ></button>
+    </div>
+    {% endfor %} {% endwith %}
+
+    <div id="tabla-autorizaciones"></div>
+  </div>
+</div>
+
+<!-- Create Modal -->
+<div
+  class="modal fade"
+  id="createModal"
+  tabindex="-1"
+  aria-labelledby="createModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-xl">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="createModalLabel"></h1>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+          aria-label="Close"
+        ></button>
+      </div>
+      <div class="modal-body">
+        {% include "autorizacion/formCrearAutorizacion.html" %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Modal Reutilizable -->
+<div class="modal fade" id="editModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form action="/web/autorizacion/editar_autorizacion_web" method="POST">
+        <div class="modal-header">
+          <h5 class="modal-title">Editar rol</h5>
+          <button
+            type="button"
+            class="btn-close"
+            data-bs-dismiss="modal"
+            aria-label="Close"
+          ></button>
+        </div>
+
+        <div class="modal-body">
+          <input
+            type="hidden"
+            id="modal-idAutorizacion"
+            name="idAutorizacion"
+          />
+
+          <div class="mb-3">
+            <label for="idEmpleado">Empleado</label>
+            <select
+              type="text"
+              class="form-control"
+              id="modal-idEmpleado"
+              name="idEmpleado"
+              title="Nombre del empleado"
+              required
+              disabled
+            >
+              <option disabled value="{{ None }}">
+                -- Seleccione una opción --
+              </option>
+              {% for e in empleados %}
+              <option value="{{ e.idEmpleado }}">
+                {{ e.nombre_completo }}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label for="fecha_registro">Fecha del registro</label>
+            <input
+              type="date"
+              class="form-control"
+              id="modal-fecha_registro"
+              name="fecha_registro"
+              title="Fecha del registro de la programación"
+              required
+            />
+          </div>
+
+          <div class="mb-3">
+            <label for="horas_autorizadas">Horas por autorizar</label>
+            <input
+              type="number"
+              min="0.5"
+              step="0.5"
+              class="form-control"
+              id="modal-horas_autorizadas"
+              name="horas_autorizadas"
+              title="Horas por autorizar"
+              required
+            />
+          </div>
+
+          <div class="mb-3">
+            <div class="form-check form-switch">
+              <input
+                class="form-check-input"
+                type="checkbox"
+                role="switch"
+                name="autorizado_horas_extra"
+                id="modal-autorizado_horas_extra"
+                value="1"
+                disabled
+              />
+              <label class="form-check-label" for="autorizado_horas_extra"
+                >Autoriza supervisor</label
+              >
+            </div>
+
+            <div class="mb-3">
+              <label for="observacion_autorizacion">Observaciones</label>
+              <input
+                type="text"
+                class="form-control"
+                id="modal-observacion_autorizacion"
+                name="observacion_autorizacion"
+                title="Observaciones"
+                required
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-success">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Modal Reutilizable -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form action="/web/autorizacion/delete_autorizacion_web" method="POST">
+        <div class="modal-header">
+          <h5 class="modal-title">Eliminar autorización</h5>
+          <button
+            type="button"
+            class="btn-close"
+            data-bs-dismiss="modal"
+            aria-label="Close"
+          ></button>
+        </div>
+
+        <div class="modal-body">
+          <input
+            type="hidden"
+            id="delete-idAutorizacion"
+            name="idAutorizacion"
+          />
+
+          <p id="delete-mensaje"></p>
+        </div>
+
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-danger">Eliminar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% block scripts %} {% include "layout/includes/tabulator.html" %} {% endblock
+%}
+<script>
+  (async function () {
+    cargarTableAutorizaciones();
+  })();
+
+  function cargarTableAutorizaciones() {
+    const tableAutorizaciones = new Tabulator("#tabla-autorizaciones", {
+      theme: "site-dark",
+      height: "calc(85vh - 86px)",
+      layout: "fitColumns",
+
+      ajaxURL: "/json/autorizacion/get_autorizaciones_lista",
+      ajaxConfig: "GET",
+
+      columns: [
+        {
+          title: "Editar",
+          hozAlign: "center",
+          editor: false,
+          width: 82,
+
+          formatter: function (cell) {
+            const data = cell.getRow().getData();
+
+            console.log(data);
+
+            return `
+              <button
+                type="button"
+                title="Editar autorizacion"
+                class="btn btn-success"
+                data-bs-toggle="modal"
+                data-bs-target="#editModal"
+                data-id="${data.idAutorizacion}"
+                data-id-empleado="${data.idEmpleado}"
+                data-fecha_registro="${data.fecha_registro}"
+                data-horas_autorizadas="${data.horas_autorizadas}"
+                data-autorizado_horas_extra="${data.autorizado_horas_extra}"
+                data-observacion_autorizacion="${data.observacion_autorizacion}"
+              >
+                <i class="bi bi-pencil-square"></i>
+              </button>
+            `;
+          },
+        },
+        {
+          title: "ID",
+          field: "idAutorizacion",
+          hozAlign: "center",
+          editor: false,
+          width: 60,
+          headerFilter: "input",
+        },
+        {
+          title: "ID Empleado",
+          field: "idEmpleado",
+          hozAlign: "center",
+          editor: false,
+          width: 127,
+          headerFilter: "input",
+        },
+        {
+          title: "Badge",
+          field: "badgeNumber",
+          hozAlign: "center",
+          editor: false,
+          width: 87,
+          headerFilter: "input",
+        },
+        {
+          title: "Nombre del empleado",
+          field: "nombre_completo",
+          editor: false,
+          widthGrow: 3,
+
+          formatter: "textarea",
+          headerFilter: "input",
+        },
+        {
+          title: "Fecha del registro",
+          field: "fecha_registro",
+          editor: false,
+          width: 160,
+          hozAlign: "center",
+
+          headerFilter: "input",
+        },
+        {
+          title: "Horas autorizadas",
+          field: "horas_autorizadas",
+          editor: false,
+          width: 161,
+          hozAlign: "center",
+
+          headerFilter: "input",
+          headerFilterFunc: "=",
+        },
+        {
+          title: "Autorizado por supervisor",
+          field: "autorizado_horas_extra",
+          editor: false,
+          width: 216,
+          hozAlign: "center",
+
+          headerFilter: "list",
+          headerFilterFunc: "=",
+
+          headerFilterParams: {
+            values: {
+              "": "Todos",
+              Sí: "Sí",
+              No: "No",
+            },
+          },
+        },
+        {
+          title: "Observación",
+          field: "observacion_autorizacion",
+          editor: false,
+          widthGrow: 2,
+
+          formatter: "textarea",
+          headerFilter: "input",
+        },
+        {
+          title: "Fecha de autorizado",
+          field: "fecha_autorizacion",
+          editor: false,
+          width: 175,
+          hozAlign: "center",
+
+          headerFilter: "input",
+        },
+        {
+          title: "Autorizado por",
+          field: "nombre_usuario",
+          editor: false,
+          width: 142,
+
+          headerFilter: "input",
+        },
+        {
+          title: "Eliminar",
+          hozAlign: "center",
+          width: 97,
+
+          formatter: function (cell) {
+            const data = cell.getRow().getData();
+
+            return `
+              <button
+                type="button"
+                title="Eliminar rol"
+                class="btn btn-danger"
+                data-bs-toggle="modal"
+                data-bs-target="#deleteModal"
+                data-id="${data.idAutorizacion}"
+                data-nombre_completo="${data.nombre_completo}"
+                data-fecha_registro="${data.fecha_registro}"
+              >
+                <i class="bi bi-trash3"></i>
+              </button>
+              `;
+          },
+        },
+      ],
+    });
+  }
+
+  const editModal = document.getElementById("editModal");
+
+  editModal.addEventListener("show.bs.modal", function (event) {
+    const button = event.relatedTarget;
+
+    document.getElementById("modal-idAutorizacion").value = button.dataset.id;
+
+    console.log(button.dataset.id);
+    console.log(button.dataset.idEmpleado);
+
+    document.getElementById("modal-idEmpleado").value =
+      button.dataset.idEmpleado;
+
+    let [dia_registro, mes_registro, año_registro] =
+      button.dataset.fecha_registro.split("/");
+
+    document.getElementById("modal-fecha_registro").value =
+      `${año_registro}-${mes_registro}-${dia_registro}`;
+
+    document.getElementById("modal-horas_autorizadas").value =
+      button.dataset.horas_autorizadas;
+
+    const checkboxAutorizado = document.getElementById(
+      "modal-autorizado_horas_extra",
+    );
+    if (button.dataset.autorizado_horas_extra === "Sí") {
+      checkboxAutorizado.value = 1;
+      checkboxAutorizado.checked = true;
+    } else {
+      checkboxAutorizado.value = 0;
+      checkboxAutorizado.checked = false;
+    }
+
+    document.getElementById("modal-observacion_autorizacion").value =
+      button.dataset.observacion_autorizacion;
+  });
+
+  const deleteModal = document.getElementById("deleteModal");
+
+  deleteModal.addEventListener("show.bs.modal", function (event) {
+    const button = event.relatedTarget;
+
+    document.getElementById("delete-idAutorizacion").value = button.dataset.id;
+
+    document.getElementById("delete-mensaje").textContent =
+      `¿Seguro que desea eliminar la autorización del empleado ${button.dataset.nombre_completo} con fecha ${button.dataset.fecha_registro}?`;
+  });
+</script>
+
+{% endblock %}

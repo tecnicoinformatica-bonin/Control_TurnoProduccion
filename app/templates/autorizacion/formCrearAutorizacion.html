@@ -1,0 +1,101 @@
+<div class="card card-outline-secondary bg-dark text-light">
+  <div class="card-body">
+    <h3 class="text-left">Crear autorizacion de horas extra</h3>
+    <hr />
+
+    <form
+      class="form"
+      role="form"
+      action="/web/autorizacion/crear_autorizacion_web"
+      method="POST"
+    >
+      <div class="form-group">
+        <label for="idEmpleado">Empleado</label>
+        <select
+          type="text"
+          class="form-control"
+          id="idEmpleado"
+          name="idEmpleado"
+          title="Nombre del empleado"
+          required
+        >
+          <option selected disabled value="{{ None }}">
+            -- Seleccione una opción --
+          </option>
+          {% for e in empleados %}
+          <option value="{{ e.idEmpleado }}">{{ e.nombre_completo }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="fecha_registro">Fecha del registro</label>
+        <input
+          type="date"
+          class="form-control"
+          id="fecha_registro"
+          name="fecha_registro"
+          title="Fecha del registro de la programación"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="horas_autorizadas">Horas por autorizar</label>
+        <input
+          type="number"
+          min="0.5"
+          step="0.5"
+          class="form-control"
+          id="horas_autorizadas"
+          name="horas_autorizadas"
+          title="Horas por autorizar"
+          required
+        />
+      </div>
+
+      <div class="form-group mt-3">
+        <input type="hidden" name="autorizado_horas_extra_hidden" value="0" />
+        <div class="form-check form-switch">
+          <input
+            class="form-check-input"
+            type="checkbox"
+            role="switch"
+            name="autorizado_horas_extra"
+            id="autorizado_horas_extra"
+            value="1"
+          />
+          <label class="form-check-label" for="autorizado_horas_extra"
+            >Autoriza supervisor</label
+          >
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="observacion_autorizacion">Observaciones</label>
+        <input
+          type="text"
+          class="form-control"
+          id="observacion_autorizacion"
+          name="observacion_autorizacion"
+          title="Observaciones"
+          required
+        />
+      </div>
+
+      <hr />
+      <div class="form-group row">
+        <div class="col-md-6">
+          <button type="reset" class="btn btn-light btn-lg btn-block">
+            Borrar información
+          </button>
+        </div>
+        <div class="col-md-6">
+          <button type="submit" class="btn btn-success btn-lg btn-block">
+            Crear
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
