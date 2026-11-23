@@ -305,7 +305,7 @@ messages %}
             <div class="col-12 grid-registros-modal-1">
               <div class="form-floating mb-3">
                 <input
-                  type="text"
+                  type="date"
                   class="form-control"
                   name="fecha"
                   id="modal-fecha"
@@ -495,8 +495,7 @@ messages %}
   </div>
 </div>
 
-{% block scripts %} {% include "layout/includes/tabulator.html" %} {% endblock
-%}
+{% block scripts %} {% include "layout/includes/tabulator.html" %} {% endblock%}
 
 <script>
   const fechaActual = new Date();
@@ -546,7 +545,7 @@ messages %}
 
       const usuariosData = await usuariosResponse.json();
 
-      usuariosData.forEach((u) => (usuarios[u.idUsuario] = u.nombre));
+      usuariosData.forEach((u) => (usuarios[u.idUsuario] = u.nombre_usuario));
     }
 
     await cargarCatalogos();
@@ -662,7 +661,7 @@ messages %}
               data-bs-toggle="modal"
               data-bs-target="#registrosModal"
               data-id-empleado = ${data.idEmpleado}
-              data-fecha = ${data.fecha}
+              data-fecha_registro = ${data.fecha_registro}
               data-nombre-completo = ${data.nombre_completo}
             >
               <i class="bi bi-card-text"></i>
@@ -752,7 +751,7 @@ messages %}
       },
       {
         title: "Fecha",
-        field: "fecha",
+        field: "fecha_registro",
         headerHozAlign: "center",
         hozAlign: "center",
         editor: false,
@@ -907,7 +906,9 @@ messages %}
         title: "Tipo autorización",
         field: "tipo_autorizacion",
         hozAlign: "center",
-        editor: "list",
+        editor: tienePermiso("autorizacion.autorizarHorasExtra")
+          ? "list"
+          : false,
         editorParams: {
           values: {
             reloj: "Reloj",
@@ -917,6 +918,7 @@ messages %}
         },
 
         cellEdited: function (cell) {
+          if (!tienePermiso("autorizacion.autorizarHorasExtra")) return;
           const row = cell.getRow();
           const data = row.getData();
 
@@ -979,7 +981,9 @@ messages %}
           return cell.getRow().getData().tipo_autorizacion === "parcial";
         },
 
-        editor: "number",
+        editor: tienePermiso("autorizacion.autorizarHorasExtra")
+          ? "number"
+          : false,
 
         editorParams: function (cell) {
           const data = cell.getRow().getData();
@@ -1001,6 +1005,8 @@ messages %}
           let row = cell.getRow();
           let data = row.getData();
 
+          if (!tienePermiso("autorizacion.autorizarHorasExtra")) return;
+
           autorizacion = createAutorizacionData(data, 1, 1);
 
           guardarAutorizacionData(row, autorizacion);
@@ -1015,7 +1021,7 @@ messages %}
       },
       {
         title: "Motivo de autorización",
-        field: "observacion",
+        field: "observacion_autorizacion",
         hozAlign: "center",
         editor: "input",
       },
@@ -1071,7 +1077,7 @@ messages %}
       },
       {
         title: "Autorizado",
-        field: "autorizado",
+        field: "autorizado_horas_extra",
         hozAlign: "center",
         editor: false,
         formatter: function (cell) {
@@ -1082,7 +1088,7 @@ messages %}
       },
       {
         title: "Usuario que autoriza",
-        field: "usuario_autorizacion",
+        field: "idUsuario_autorizacion",
         hozAlign: "center",
         editor: false,
 
@@ -1116,15 +1122,18 @@ messages %}
       el.classList.remove("green-row");
       el.classList.remove("yellow-row");
 
-      const { _saveStatus, autorizado } = row.getData();
+      const { _saveStatus, autorizado_horas_extra } = row.getData();
 
       if (row.getData()._saveStatus === "error") {
         el.classList.add("red-row");
         /* } else if (row.getData()._saveStatus === "editing") {
         el.classList.add("yellow-row"); */
-      } else if (_saveStatus === "authorized" && autorizado === 1) {
+      } else if (_saveStatus === "authorized" && autorizado_horas_extra === 1) {
         el.classList.add("green-row");
-      } else if (_saveStatus === "unauthorized" && autorizado === 0) {
+      } else if (
+        _saveStatus === "unauthorized" &&
+        autorizado_horas_extra === 0
+      ) {
         el.classList.add("orange-row");
       }
     },
@@ -1145,32 +1154,28 @@ messages %}
 
     return {
       idEmpleado: data.idEmpleado,
-      fecha: data.fecha,
+      fecha_registro: data.fecha_registro,
       horas_autorizadas: horasAutorizadas,
-      autorizado: isAuthorized ? 1 : 0,
-      observacion: data.observacion
+      autorizado_horas_extra: isAuthorized ? 1 : 0,
+      observacion_autorizacion: data.observacion_autorizacion
         ? `Autorizado: ${fromWhichTotalComment}`
         : `Autorizado: ${fromWhichTotalComment}`,
       fecha_autorizacion: new Date().toLocaleString("sv-SE", {
         timeZone: "America/Guatemala",
       }),
-      usuario_autorizacion: "{{ current_user.id }}",
-      idRegistro: data.idRegistro,
+      idUsuario_autorizacion: "{{ current_user.id }}",
     };
   }
 
   async function guardarAutorizacionData(row, autorizacion) {
     try {
-      const resp = await apiFetch(
-        `/json/autorizacion/guardar_autorizacion_service`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(autorizacion),
+      const resp = await apiFetch(`/json/autorizacion/guardar_autorizacion`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
         },
-      );
+        body: JSON.stringify(autorizacion),
+      });
 
       if (!resp) {
         row.update({
@@ -1192,9 +1197,13 @@ messages %}
           ...resp,
 
           pendiente_de_autorizar:
-            autorizacion.autorizado === 1 ? 0 : resp.pendiente_de_autorizar,
+            autorizacion.autorizado_horas_extra === 1
+              ? 0
+              : resp.pendiente_de_autorizar,
           _saveStatus:
-            autorizacion.autorizado === 1 ? "authorized" : "unauthorized",
+            autorizacion.autorizado_horas_extra === 1
+              ? "authorized"
+              : "unauthorized",
         });
       }
     } catch (error) {
@@ -1311,16 +1320,16 @@ messages %}
     const button = event.relatedTarget;
 
     document.getElementById("modal-nombre-titulo").textContent =
-      button.dataset.nombreCompleto;
+      button.dataset.nombre_completo;
     document.getElementById("modal-fecha-titulo").textContent =
-      button.dataset.fecha;
+      button.dataset.fecha_registro;
 
     const data = await obtenerRegistroEmpleado(
       button.dataset.idEmpleado,
-      button.dataset.fecha,
+      button.dataset.fecha_registro,
     );
 
-    document.getElementById("modal-fecha").value = data.fecha;
+    document.getElementById("modal-fecha").value = data.fecha_inicio;
     document.getElementById("modal-idEmpleado").value = data.idEmpleado;
     document.getElementById("modal-nombre_completo").value =
       data.nombre_completo;

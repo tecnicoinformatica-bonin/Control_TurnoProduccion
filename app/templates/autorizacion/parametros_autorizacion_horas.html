@@ -65,7 +65,9 @@ Turnos Bonin {% endblock %} {% block content %}
                       -- Seleccione una opción --
                     </option>
                     {% for d in departamentos %}
-                    <option value="{{ d.idDepartamento }}">{{ d.name }}</option>
+                    <option value="{{ d.idDepartamento }}">
+                      {{ d.nombre_departamento }}
+                    </option>
                     {% endfor %}
                   </select>
                 </div>
