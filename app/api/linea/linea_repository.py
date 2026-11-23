@@ -116,10 +116,24 @@ class LineaRepository:
             cursor = db.connection.cursor(MySQLdb.cursors.DictCursor)
 
             query = """
-            SELECT * 
-            FROM turnos_linea
-            WHERE idDepartamento = %s
-            ORDER BY nameLinea
+            SELECT 
+                tl.idLinea,
+                tl.nombre_linea,
+                tl.idCentro,
+                tl.minimo_requerido,
+                td.idDepartamento 
+            FROM 
+                turnos_linea tl
+            LEFT JOIN
+                turnos_centro_de_costo tcdc
+                ON tl.idCentro = tcdc.idCentro
+            LEFT JOIN
+                turnos_departamento td 
+                ON tcdc.idDepartamento  = td.idDepartamento 
+            WHERE 
+                td.idDepartamento = %s
+            ORDER BY 
+                tl.nombre_linea
             """
             cursor.execute(query, (idDepartamento,))
 

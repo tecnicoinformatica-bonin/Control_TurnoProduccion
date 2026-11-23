@@ -37,8 +37,8 @@ class Autorizacion_Service():
             data = AutorizacionRepository.get_autorizaciones_lista(db)
             autorizaciones = []
             for row in data:
-                fecha_registro = row["fecha_registro"].strftime("%d/%m/%Y"),
-                fecha_autorizacion = row["fecha_autorizacion"].strftime("%d/%m/%Y %H:%M"),
+                fecha_registro = row["fecha_registro"].strftime("%d/%m/%Y")
+                fecha_autorizacion = row["fecha_autorizacion"].strftime("%d/%m/%Y %H:%M") if row["fecha_autorizacion"] is not None else None
                 autorizacion = {
                     "idAutorizacion": row["idAutorizacion"],
                     "idEmpleado": row["idEmpleado"],
@@ -207,7 +207,6 @@ class Autorizacion_Service():
             observacion_autorizacion = data.get("observacion_autorizacion")
             fecha_autorizacion = data.get("fecha_autorizacion")
             idUsuario_autorizacion = data.get("idUsuario_autorizacion")
-            idRegistro = data.get("idRegistro")
             
             required_fields = {
                 "idEmpleado": idEmpleado, 
@@ -216,8 +215,7 @@ class Autorizacion_Service():
                 "autorizado_horas_extra": autorizado_horas_extra, 
                 "observacion_autorizacion": observacion_autorizacion, 
                 "fecha_autorizacion": fecha_autorizacion, 
-                "idUsuario_autorizacion": idUsuario_autorizacion, 
-                "idRegistro": idRegistro, 
+                "idUsuario_autorizacion": idUsuario_autorizacion,
             }
             
             missing_fields = [key for key, value in required_fields.items() if value is None or value == ""]
@@ -234,7 +232,6 @@ class Autorizacion_Service():
                 observacion_autorizacion,
                 fecha_autorizacion,
                 idUsuario_autorizacion,
-                idRegistro
             )
         
         except Exception as ex:
@@ -359,7 +356,7 @@ class Autorizacion_Service():
                 else:
                     usuario = None
 
-                autorizacion["nombreUsuario"] = usuario["nombre"] if usuario is not None else ""
+                autorizacion["nombreUsuario"] = usuario["nombre_usuario"] if usuario is not None else ""
 
                 autorizacion["hora_entrada_reloj"] = autorizacion["hora_entrada_marcaje"] if autorizacion["hora_entrada_marcaje"] is not None else autorizacion["hora_entrada_garita"]
                 autorizacion["hora_salida_reloj"] = autorizacion["hora_salida_marcaje"] if autorizacion["hora_salida_marcaje"] is not None else autorizacion["hora_salida_garita"]
@@ -369,7 +366,7 @@ class Autorizacion_Service():
             
             departamento = Departamento_Service.getDepartamentoById_service(db, idDepartamento)
             encabezado = {
-                "nombreDepartamento": departamento["name"],
+                "nombreDepartamento": departamento["nombre_departamento"],
                 "from_date": from_date,
                 "to_date": to_date,
             }
@@ -386,6 +383,11 @@ class Autorizacion_Service():
             autorizaciones = []
             
             for row in data:   
+                existe_autorizacion = AutorizacionRepository.exist_autorizacion(db, row["idEmpleado"], row["fecha_registro"].strftime("%Y-%m-%d"))
+
+                if existe_autorizacion is not None:
+                    continue
+                
                 fecha_registro = row["fecha_registro"].strftime("%Y-%m-%d")
                 autorizacion = {
                     "badgeNumber": row["badgeNumber"], 
@@ -396,11 +398,12 @@ class Autorizacion_Service():
                     "diferencia": row["diferencia"], 
                 }
 
+
                 autorizaciones.append(autorizacion)
             
             departamento = Departamento_Service.getDepartamentoById_service(db, idDepartamento)
             encabezado = {
-                "nombreDepartamento": departamento["name"],
+                "nombreDepartamento": departamento["nombre_departamento"],
                 "from_date": from_date,
                 "to_date": to_date,
             }
@@ -427,7 +430,7 @@ class Autorizacion_Service():
             
             departamento = Departamento_Service.getDepartamentoById_service(db, idDepartamento)
             encabezado = {
-                "nombreDepartamento": departamento["name"],
+                "nombreDepartamento": departamento["nombre_departamento"],
                 "from_date": from_date,
                 "to_date": to_date,
             }
@@ -451,21 +454,21 @@ class Autorizacion_Service():
                     autorizaciones[idEmpleado] = {
                         "idEmpleado": idEmpleado,
                         "nombre_completo": row["nombre_completo"],
-                        "centro_de_costo": row["nombreCentro"],
+                        "centro_de_costo": row["nombre_centro"],
                         "fechas": {}
                     } 
 
                 autorizaciones[idEmpleado]["fechas"][row["fecha_registro"].strftime("%Y-%m-%d")] = {
                     "horas": float(row["horas_autorizadas"]),
-                    "linea": row["nameLinea"]
+                    "linea": row["nombre_linea"]
                 }
 
             
             autorizacionesList = list(autorizaciones.values())
-            
+
             departamento = Departamento_Service.getDepartamentoById_service(db, idDepartamento)
             encabezado = {
-                "nombreDepartamento": departamento["name"],
+                "nombreDepartamento": departamento["nombre_departamento"],
                 "from_date": from_date,
                 "to_date": to_date,
             }
@@ -489,22 +492,29 @@ class Autorizacion_Service():
                     autorizaciones[idEmpleado] = {
                         "idEmpleado": idEmpleado,
                         "nombre_completo": row["nombre_completo"],
-                        "centro_de_costo": row["nombreCentro"],
+                        "centro_de_costo": row["nombre_centro"],
                         "lineas": {}
                     } 
 
-                autorizaciones[idEmpleado]["lineas"][row["nameLinea"]] = {
-                    "linea": row["nameLinea"],
-                    "horas": float(row["horas_autorizadas_linea"])
-                }
+                if row["nombre_linea"] not in autorizaciones[idEmpleado]["lineas"]:
+                    autorizaciones[idEmpleado]["lineas"][row["nombre_linea"]] = {
+                        "linea": row["nombre_linea"],
+                        "horas": float(row["horas_autorizadas_linea"])
+                    }
+                else:
+                    autorizaciones[idEmpleado]["lineas"][row["nombre_linea"]]["horas"] += float(row["horas_autorizadas_linea"])
 
+                # autorizaciones[idEmpleado]["lineas"][row["nombre_linea"]] = {
+                #     "linea": row["nombre_linea"],
+                #     "horas": float(row["horas_autorizadas_linea"])
+                # }
             
             autorizacionesList = list(autorizaciones.values())
             
             departamento = Departamento_Service.getDepartamentoById_service(db, idDepartamento)
             encabezado = {
                 "idDepartamento": idDepartamento,
-                "nombreDepartamento": departamento["name"],
+                "nombreDepartamento": departamento["nombre_departamento"],
                 "from_date": from_date,
                 "to_date": to_date,
             }
@@ -523,7 +533,7 @@ class Autorizacion_Service():
             
             for row in data:   
                 autorizacion = {
-                    "nombreCentro": row["nombreCentro"],
+                    "nombre_centro": row["nombre_centro"],
                     "horas_centro_costo": row["horas_centro_costo"],
                     "horas_linea": row["horas_linea"],
                     "diferencia": row["diferencia"],
@@ -534,7 +544,7 @@ class Autorizacion_Service():
             departamento = Departamento_Service.getDepartamentoById_service(db, idDepartamento)
             encabezado = {
                 "idDepartamento": idDepartamento,
-                "nombreDepartamento": departamento["name"],
+                "nombreDepartamento": departamento["nombre_departamento"],
                 "from_date": from_date,
                 "to_date": to_date,
             }
@@ -553,28 +563,28 @@ class Autorizacion_Service():
             
             for row in data:   
 
-                nombreCentro = row["nombreCentro"]
+                nombre_centro = row["nombre_centro"]
 
-                if nombreCentro not in autorizaciones:
-                    autorizaciones[nombreCentro] = {
-                        "nombreCentro": row["nombreCentro"],
+                if nombre_centro not in autorizaciones:
+                    autorizaciones[nombre_centro] = {
+                        "nombre_centro": row["nombre_centro"],
                         "lineas": {}
                     } 
 
-                if row["nameLinea"] not in autorizaciones[nombreCentro]["lineas"]:
-                    autorizaciones[nombreCentro]["lineas"][row["nameLinea"]] = {
-                        "linea": row["nameLinea"],
+                if row["nombre_linea"] not in autorizaciones[nombre_centro]["lineas"]:
+                    autorizaciones[nombre_centro]["lineas"][row["nombre_linea"]] = {
+                        "linea": row["nombre_linea"],
                         "horas": float(row["horas_autorizadas_linea"])
                     }
                 else:
-                    autorizaciones[nombreCentro]["lineas"][row["nameLinea"]]["horas"] += float(row["horas_autorizadas_linea"])
+                    autorizaciones[nombre_centro]["lineas"][row["nombre_linea"]]["horas"] += float(row["horas_autorizadas_linea"])
             
             autorizacionesList = list(autorizaciones.values())
             
             departamento = Departamento_Service.getDepartamentoById_service(db, idDepartamento)
             encabezado = {
                 "idDepartamento": idDepartamento,
-                "nombreDepartamento": departamento["name"],
+                "nombreDepartamento": departamento["nombre_departamento"],
                 "from_date": from_date,
                 "to_date": to_date,
             }
@@ -593,28 +603,28 @@ class Autorizacion_Service():
             
             for row in data:   
 
-                nameLinea = row["nameLinea"]
+                nombre_linea = row["nombre_linea"]
 
-                if nameLinea not in autorizaciones:
-                    autorizaciones[nameLinea] = {
-                        "nameLinea": row["nameLinea"],
+                if nombre_linea not in autorizaciones:
+                    autorizaciones[nombre_linea] = {
+                        "nombre_linea": row["nombre_linea"],
                         "centros": {}
                     } 
 
-                if row["nombreCentro"] not in autorizaciones[nameLinea]["centros"]:
-                    autorizaciones[nameLinea]["centros"][row["nombreCentro"]] = {
-                        "centro": row["nombreCentro"],
+                if row["nombre_centro"] not in autorizaciones[nombre_linea]["centros"]:
+                    autorizaciones[nombre_linea]["centros"][row["nombre_centro"]] = {
+                        "centro": row["nombre_centro"],
                         "horas": float(row["horas_autorizadas_centro"])
                     }
                 else:
-                    autorizaciones[nameLinea]["centros"][row["nombreCentro"]]["horas"] += float(row["horas_autorizadas_centro"])
+                    autorizaciones[nombre_linea]["centros"][row["nombre_centro"]]["horas"] += float(row["horas_autorizadas_centro"])
             
             autorizacionesList = list(autorizaciones.values())
             
             departamento = Departamento_Service.getDepartamentoById_service(db, idDepartamento)
             encabezado = {
                 "idDepartamento": idDepartamento,
-                "nombreDepartamento": departamento["name"],
+                "nombreDepartamento": departamento["nombre_departamento"],
                 "from_date": from_date,
                 "to_date": to_date,
             }
@@ -633,7 +643,7 @@ class Autorizacion_Service():
             
             for row in data:   
                 autorizacion = {
-                    "nameLinea": row["nameLinea"],
+                    "nombre_linea": row["nombre_linea"],
                     "horas_autorizadas": row["horas_autorizadas"],
                 }
 
@@ -642,7 +652,7 @@ class Autorizacion_Service():
             departamento = Departamento_Service.getDepartamentoById_service(db, idDepartamento)
             encabezado = {
                 "idDepartamento": idDepartamento,
-                "nombreDepartamento": departamento["name"],
+                "nombreDepartamento": departamento["nombre_departamento"],
                 "from_date": from_date,
                 "to_date": to_date,
             }

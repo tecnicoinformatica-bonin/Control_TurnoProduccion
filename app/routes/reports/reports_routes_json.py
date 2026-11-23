@@ -435,14 +435,14 @@ def descargar_reporte_resumen_general(from_date, to_date, idDepartamento, isPDF)
         return send_file(
             ruta_pdf,
             as_attachment=True,
-            download_name=f"Reporte_general_{from_date}_{to_date}.pdf",
+            download_name=f"Reporte_general[{encabezado_detalles_parte1["nombreDepartamento"]}]_{from_date}_{to_date}.pdf",
             mimetype="application/pdf"
         )
 
     return send_file(
         archivo,
         as_attachment=True,
-        download_name=f"Reporte_general_{from_date}_{to_date}.xlsm",
+        download_name=f"Reporte_general[{encabezado_detalles_parte1["nombreDepartamento"]}]_{from_date}_{to_date}.xlsm",
         mimetype=(
             "application/vnd.ms-excel.sheet.macroEnabled.12"
         )

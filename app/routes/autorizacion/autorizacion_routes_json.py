@@ -46,10 +46,10 @@ def get_autorizaciones_por_empleado(idEmpleado, from_date, to_date):
 
     return jsonify(data), 200
 
-@autorizacion_json_bp.route("/guardar_autorizacion_service", methods=["POST", "PUT"])
+@autorizacion_json_bp.route("/guardar_autorizacion", methods=["POST", "PUT"])
 @login_required
 @permiso_requerido('autorizacion.autorizarHorasExtra')
-def guardar_autorizacion_service():
+def guardar_autorizacion():
     data = request.get_json()
     if not data:
         return jsonify({"error": "No se enviaron datos"}), 400

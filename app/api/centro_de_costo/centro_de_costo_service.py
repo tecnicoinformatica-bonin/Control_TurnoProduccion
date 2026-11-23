@@ -41,9 +41,9 @@ class Centro_de_costo_Service():
             centros_de_costo = []
             for row in data:
                 centro_de_costo = {
-                    "idCentro": row[0], 
-                    "nombre_centro": row[1], 
-                    "idDepartamento": row[2], 
+                    "idCentro": row["idCentro"],
+                    "nombre_centro": row["nombre_centro"],
+                    "idDepartamento": row["idDepartamento"],
                 }
                 centros_de_costo.append(centro_de_costo)
                 

@@ -33,7 +33,7 @@ class Centro_de_costoRepository:
         cursor = None
 
         try:
-            cursor = db.connection.cursor()
+            cursor = db.connection.cursor(MySQLdb.cursors.DictCursor)
 
             query = """
             SELECT *

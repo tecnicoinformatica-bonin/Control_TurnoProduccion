@@ -104,7 +104,7 @@ def generar_reporte_horas_extra_autorizadas(encabezado_detalles, detalles):
 
         ws[f"D{fila_contador}"] =  detalle["nombre_completo"] #f"{detalle["firstName"]} {detalle["secondName"] or ""} {detalle["lastName"]} {detalle["lastName2"] or ""}"
 
-        ws[f"E{fila_contador}"] = detalle["fecha"]
+        ws[f"E{fila_contador}"] = detalle["fecha_autorizacion"]
 
         ws[f"F{fila_contador}"] = detalle["hora_entrada"]
 
@@ -125,9 +125,9 @@ def generar_reporte_horas_extra_autorizadas(encabezado_detalles, detalles):
         ws[f"N{fila_contador}"] = detalle["diferencia"] if detalle["diferencia"] is not None else detalle["total_horas"]
 
         autorizado = ""
-        if int(detalle["autorizado"]) == 1 and detalle["usuario_autorizacion"] is not None:
+        if int(detalle["autorizado_horas_extra"]) == 1 and detalle["idUsuario_autorizacion"] is not None:
             autorizado = "SÍ" 
-        elif int(detalle["autorizado"]) == 0 and detalle["usuario_autorizacion"] is not None: 
+        elif int(detalle["autorizado_horas_extra"]) == 0 and detalle["idUsuario_autorizacion"] is not None: 
             autorizado = "NO" 
         else: 
             autorizado = "PENDIENTE"
@@ -186,7 +186,7 @@ def generar_reporte_horas_extra_autorizadas(encabezado_detalles, detalles):
     )
     ws[f"N{fila_footer + 1}"] = "Por:"
 
-    ws[f"O{fila_footer + 1}"] = current_user.nombre
+    ws[f"O{fila_footer + 1}"] = current_user.nombre_usuario
 
     
     
@@ -240,7 +240,7 @@ def generar_reporte_horas_extra_pendientes(encabezado_detalles, detalles):
 
         ws[f"D{fila_contador}"] =  detalle["nombre_completo"] 
 
-        ws[f"I{fila_contador}"] = detalle["fecha"]
+        ws[f"I{fila_contador}"] = detalle["fecha_registro"]
 
         ws[f"J{fila_contador}"] = detalle["diferencia"]
 
@@ -281,7 +281,7 @@ def generar_reporte_horas_extra_pendientes(encabezado_detalles, detalles):
     )
     ws[f"I{fila_footer + 1}"] = "Por:"
 
-    ws[f"J{fila_footer + 1}"] = current_user.nombre
+    ws[f"J{fila_footer + 1}"] = current_user.nombre_usuario
     
     # =========================================================
     # EXPORTAR EN MEMORIA
@@ -364,7 +364,7 @@ def generar_reporte_resumen_horas_autorizadas(encabezado_detalles, detalles):
     )
     ws[f"C{fila_footer + 1}"] = "Por:"
 
-    ws[f"D{fila_footer + 1}"] = current_user.nombre
+    ws[f"D{fila_footer + 1}"] = current_user.nombre_usuario
     
     # =========================================================
     # EXPORTAR EN MEMORIA
@@ -520,7 +520,7 @@ def generar_reporte_horas_autorizadas_por_empleado_linea_fecha(encabezado_detall
     )
     ws[f"C{fila_footer + 1}"] = "Por:"
 
-    ws[f"C{fila_footer + 1}"] = current_user.nombre
+    ws[f"C{fila_footer + 1}"] = current_user.nombre_usuario
     
     # =========================================================
     # EXPORTAR EN MEMORIA
@@ -539,7 +539,7 @@ def generar_reporte_horas_autorizadas_por_empleado_linea(encabezado_detalles, de
     ruta_plantilla = "app/templates/excel/horas_autorizadas_empleado_linea.xlsm"
     
     lineas_por_departamento = Linea_Service.getLineasByDepartment_service(db, encabezado_detalles["idDepartamento"])
-
+    
     wb = load_workbook(ruta_plantilla, keep_vba=True)
 
     ws = wb["Resumen_EmpleadoXlineaYDept"]
@@ -570,7 +570,7 @@ def generar_reporte_horas_autorizadas_por_empleado_linea(encabezado_detalles, de
 
 
     for l in lineas_por_departamento:
-        ws.cell(row=fila_inicio - 1, column=columna_contador).value = l["nameLinea"]
+        ws.cell(row=fila_inicio - 1, column=columna_contador).value = l["nombre_linea"]
 
         columna_contador += 1
 
@@ -590,7 +590,7 @@ def generar_reporte_horas_autorizadas_por_empleado_linea(encabezado_detalles, de
         
         horas_total = 0
         for l in lineas_por_departamento:
-            linea_key = l["nameLinea"]
+            linea_key = l["nombre_linea"]
 
             info = detalle["lineas"].get(linea_key)
 
@@ -667,7 +667,7 @@ def generar_reporte_horas_autorizadas_por_empleado_linea(encabezado_detalles, de
     )
     ws[f"C{fila_footer + 1}"] = "Por:"
 
-    ws[f"C{fila_footer + 1}"] = current_user.nombre
+    ws[f"C{fila_footer + 1}"] = current_user.nombre_usuario
     
     # =========================================================
     # EXPORTAR EN MEMORIA
@@ -719,7 +719,7 @@ def generar_reporte_resumen_general(encabezado_detalles_parte1, detalles_parte1,
     for detalle in detalles_parte1:
         ws[f"A{fila_contador}"] = contador
 
-        ws[f"B{fila_contador}"] = detalle["nombreCentro"]
+        ws[f"B{fila_contador}"] = detalle["nombre_centro"]
         
         ws[f"C{fila_contador}"] = detalle["horas_centro_costo"]
 
@@ -795,7 +795,7 @@ def generar_reporte_resumen_general(encabezado_detalles_parte1, detalles_parte1,
         copiar_estilo_fila(ws, fila_plantilla, fila)
     
     for l in lineas_por_departamento:
-        ws.cell(row=fila_inicio - 1, column=columna_contador).value = l["nameLinea"]
+        ws.cell(row=fila_inicio - 1, column=columna_contador).value = l["nombre_linea"]
 
         columna_contador += 1
 
@@ -807,11 +807,11 @@ def generar_reporte_resumen_general(encabezado_detalles_parte1, detalles_parte1,
     for detalle in detalles_parte2:
         ws[f"A{fila_contador}"] = contador
 
-        ws[f"B{fila_contador}"] = detalle["nombreCentro"]
+        ws[f"B{fila_contador}"] = detalle["nombre_centro"]
         
         horas_total = 0
         for l in lineas_por_departamento:
-            linea_key = l["nameLinea"]
+            linea_key = l["nombre_linea"]
 
             info = detalle["lineas"].get(linea_key)
 
@@ -928,7 +928,7 @@ def generar_reporte_resumen_general(encabezado_detalles_parte1, detalles_parte1,
         copiar_estilo_fila(ws, fila_plantilla, fila)
     
     for c in centros_por_departamento:
-        ws.cell(row=fila_inicio - 1, column=columna_contador).value = c["nombreCentro"]
+        ws.cell(row=fila_inicio - 1, column=columna_contador).value = c["nombre_centro"]
 
         columna_contador += 1
 
@@ -940,11 +940,11 @@ def generar_reporte_resumen_general(encabezado_detalles_parte1, detalles_parte1,
     for detalle in detalles_parte3:
         ws[f"A{fila_contador}"] = contador
 
-        ws[f"B{fila_contador}"] = detalle["nameLinea"]
+        ws[f"B{fila_contador}"] = detalle["nombre_linea"]
         
         horas_total = 0
         for c in centros_por_departamento:
-            centro_key = c["nombreCentro"]
+            centro_key = c["nombre_centro"]
 
             info = detalle["centros"].get(centro_key)
 
@@ -1063,7 +1063,7 @@ def generar_reporte_resumen_general(encabezado_detalles_parte1, detalles_parte1,
     for detalle in detalles_parte4:
         ws[f"A{fila_contador}"] = contador
 
-        ws[f"B{fila_contador}"] = detalle["nameLinea"]
+        ws[f"B{fila_contador}"] = detalle["nombre_linea"]
         
         ws[f"C{fila_contador}"] = detalle["horas_autorizadas"]
         
@@ -1141,8 +1141,8 @@ def generar_reporte_resumen_general(encabezado_detalles_parte1, detalles_parte1,
     ws[f"A{fila_footer + 1}"] = "Por:"
     # ws[f"C{fila_footer + 1}"] = "Por:"
 
-    ws[f"B{fila_footer + 1}"] = current_user.nombre
-    # ws[f"C{fila_footer + 1}"] = current_user.nombre
+    ws[f"B{fila_footer + 1}"] = current_user.nombre_usuario
+    # ws[f"C{fila_footer + 1}"] = current_user.nombre_usuario
     
     # =========================================================
     # EXPORTAR EN MEMORIA

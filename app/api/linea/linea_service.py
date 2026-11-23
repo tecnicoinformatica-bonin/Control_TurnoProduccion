@@ -46,7 +46,7 @@ class Linea_Service():
             for row in data:
                 linea = {
                     "idLinea": row["idLinea"],
-                    "nameLinea": row["nameLinea"],
+                    "nombre_linea": row["nombre_linea"],
                     "idDepartamento": row["idDepartamento"],
                     "minimo_requerido": row["minimo_requerido"],
                 }
