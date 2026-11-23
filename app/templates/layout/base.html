@@ -36,6 +36,69 @@
   </head>
 
   <body class="body-bg">
+    <script>
+      window.USER_CONTEXT = {
+          permisos: JSON.parse('{{ current_user.permisos | tojson }}'),
+          roles: JSON.parse('{{ current_user.roles | tojson }}'),
+          departamentosUsuario: JSON.parse('{{ current_user.departamentos | tojson }}'),
+          scopeGlobal: JSON.parse('{{ current_user.scope_departamentos_global | tojson }}')
+      }
+
+      function tienePermiso(permiso) {
+        return window.USER_CONTEXT?.permisos?.includes(permiso) ?? false;
+      }
+
+      function tieneRol(rol) {
+        return window.USER_CONTEXT?.roles?.includes(rol) ?? false;
+      }
+
+      function puedeVerDepartamento(idDepartamento) {
+        if (window.USER_CONTEXT?.scopeGlobal) {
+          return true;
+        }
+
+        return window.USER_CONTEXT?.departamentos?.some(
+          (d) => d.idDepartamento === idDepartamento,
+        );
+      }
+
+      function createSweetAlertSuccess(msg) {
+        Swal.fire({
+          icon: "success",
+          title: msg,
+          showConfirmButton: true,
+        });
+      }
+        
+      function createSweetAlertSuccessTimer(msg) {
+        Swal.fire({
+          icon: "success",
+          title: msg,
+          showConfirmButton: true,
+          timer: 1500,
+          timerProgressBar: true,
+        });
+      }
+
+      function createSweetAlertError(msg) {
+        Swal.fire({
+          icon: "error",
+          title: msg,
+          showConfirmButton: true,
+        });
+      }
+      
+      function createSweetAlertErrorTimer(msg) {
+        Swal.fire({
+          icon: "error",
+          title: msg,
+          showConfirmButton: true,
+          timer: 1500,
+          timerProgressBar: true,
+        });
+      }
+    </script>
+
     {% include "layout/navbar.html" %}
 
     <div class="container-fluid">
@@ -46,67 +109,5 @@
 
     <script src="{{ url_for('static', filename='js/bootstrap.bundle.min.js') }}"></script>
     <script src="{{ url_for('static', filename='js/script.js') }}"></script>
-  </body>
-  <script>
-    window.USER_CONTEXT = {
-        permisos: JSON.parse('{{ current_user.permisos | tojson }}'),
-        roles: JSON.parse('{{ current_user.roles | tojson }}'),
-        departamentosUsuario: JSON.parse('{{ current_user.departamentos | tojson }}'),
-        scopeGlobal: JSON.parse('{{ current_user.scope_departamentos_global | tojson }}')
-    }
-
-    function tienePermiso(permiso) {
-      return window.USER_CONTEXT?.permisos?.includes(permiso) ?? false;
-    }
-
-    function tieneRol(rol) {
-      return window.USER_CONTEXT?.roles?.includes(rol) ?? false;
-    }
-
-    function puedeVerDepartamento(idDepartamento) {
-      if (window.USER_CONTEXT?.scopeGlobal) {
-        return true;
-      }
-
-      return window.USER_CONTEXT?.departamentos?.some(
-        (d) => d.idDepartamento === idDepartamento,
-      );
-    }
-
-    function createSweetAlertSuccess(msg) {
-    Swal.fire({
-      icon: "success",
-      title: msg,
-      showConfirmButton: true,
-    });
-  }
-    
-  function createSweetAlertSuccessTimer(msg) {
-    Swal.fire({
-      icon: "success",
-      title: msg,
-      showConfirmButton: true,
-      timer: 1500,
-      timerProgressBar: true,
-    });
-  }
-
-  function createSweetAlertError(msg) {
-    Swal.fire({
-      icon: "error",
-      title: msg,
-      showConfirmButton: true,
-    });
-  }
-  
-  function createSweetAlertErrorTimer(msg) {
-    Swal.fire({
-      icon: "error",
-      title: msg,
-      showConfirmButton: true,
-      timer: 1500,
-      timerProgressBar: true,
-    });
-  }
-  </script>
+  </body>  
 </html>
