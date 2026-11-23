@@ -37,7 +37,6 @@ def reauth():
         "username": data.get("username"),
         "password": data.get("password"),
     }
-    print(dataUser)
 
     usuario = Usuario_Service.login_service(db, dataUser)
     if "error" in usuario:
