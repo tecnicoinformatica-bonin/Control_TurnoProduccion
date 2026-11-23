@@ -56,7 +56,7 @@ class Registro_Service():
 
             registro = {
                 "idRegistro": data["idRegistro"],
-                "fecha": data["fecha"].isoformat(),
+                "fecha_inicio": data["fecha_inicio"].isoformat(),
                 "idEmpleado": data["idEmpleado"],
                 "nombre_completo": data["nombre_completo"],
                 "centro_de_costo": data["centro_de_costo"],

@@ -42,7 +42,7 @@ class RegistroRepository:
             query = """
             SELECT 
                 tr.idRegistro, 
-                tr.fecha,
+                tr.fecha_inicio,
                 te.idEmpleado,
                 CONCAT_WS(' ',
                     te.firstName,
@@ -50,9 +50,9 @@ class RegistroRepository:
                     te.lastName,
                     te.lastName2 
                 ) AS nombre_completo,
-                tcdc.nombreCentro as centro_de_costo,
-                tl.nameLinea as linea,
-                tp.proceso as proceso,
+                tcdc.nombre_centro as centro_de_costo,
+                tl.nombre_linea as linea,
+                tp.nombre_proceso as proceso,
                 th.hora_inicio AS hora_inicio_turno,
                 th.hora_fin AS hora_fin_turno,
                 tr.hora_inicio AS hora_inicio_digitada,
@@ -61,8 +61,9 @@ class RegistroRepository:
                 COALESCE(tmi.salida_area, tmi.salida_garita ) AS hora_fin_reloj,
                 tr.diferencia_horas AS total_horas_digitadas,
                 tmi.total_horas AS total_horas_reloj,
-                (tmi.total_horas - tr.diferencia_horas) AS diferencia_horas
-            FROM turnos_registro tr
+                (tmi.total_horas - COALESCE(tr.diferencia_horas, 0)) AS diferencia_horas
+            FROM 
+                turnos_registro tr
             LEFT JOIN 
                 turnos_empleado te 
                 ON tr.idEmpleado = te.idEmpleado
@@ -77,15 +78,18 @@ class RegistroRepository:
                 ON tr.idProceso = tp.idProceso 
             LEFT JOIN 
                 turnos_marcaje_importado tmi 
-                ON 
-                    tr.idEmpleado = tmi.idEmpleado
-                    AND tr.fecha = tmi.fecha
+                ON tr.idEmpleado = tmi.idEmpleado
+                AND tr.fecha_inicio = tmi.fecha
+            LEFT JOIN 
+                turnos_turno tt 
+                ON te.idEmpleado = tt.idEmpleado
+                AND tt.fecha_fin IS NULL
             LEFT JOIN 
                 turnos_horario th 
-                ON te.idHorario = th.idHorario 
+                ON tt.idHorario = th.idHorario 
             WHERE 
                 tr.idEmpleado = %s
-                AND tr.fecha = %s
+                AND tr.fecha_inicio = %s
             """
 
             cursor.execute(query, (idEmpleado, fecha,))
