@@ -115,7 +115,10 @@ class Feriado_Service():
             if resultado.get("success"):
                 Feriado_Service.refrescar_cache_feriados(db)
 
-            return resultado
+            return {
+                "resultado": resultado,
+                "mensaje": "Creado con éxito",
+            }
         
         except Exception as ex:
             return {"error": f"No se pudo crear la línea en el servicio. {str(ex)}"}
@@ -130,12 +133,12 @@ class Feriado_Service():
             es_medio_dia = data.get("es_medio_dia")
 
             required_fields = {
-                    "idFeriado": idFeriado, 
-                    "fecha_feriado": fecha_feriado, 
-                    "nombre_feriado": nombre_feriado, 
-                    "tipo_feriado": tipo_feriado, 
-                    "es_medio_dia": es_medio_dia, 
-                }
+                "idFeriado": idFeriado, 
+                "fecha_feriado": fecha_feriado, 
+                "nombre_feriado": nombre_feriado, 
+                "tipo_feriado": tipo_feriado, 
+                "es_medio_dia": es_medio_dia, 
+            }
             
             missing_fields = [key for key, value in required_fields.items() if value is None or value == ""]
 
@@ -147,7 +150,10 @@ class Feriado_Service():
             if resultado.get("success"):
                 Feriado_Service.refrescar_cache_feriados(db)
 
-            return resultado
+            return {
+                "resultado": resultado,
+                "mensaje": "Actualizado con éxito",
+            }
         
         except Exception as ex:
             return {"error": f"No se pudo modificar la línea. {str(ex)}"}
@@ -158,14 +164,17 @@ class Feriado_Service():
             idFeriado = data.get("idFeriado")
             
             if not idFeriado:
-                return {"error": "ID de la línea es requerido."}
+                return {"error": "ID del feriado es requerido."}
             
             resultado = FeriadoRepository.deleteFeriado(db, idFeriado)
 
             if resultado.get("success"):
                 Feriado_Service.refrescar_cache_feriados(db)
 
-            return resultado
+            return {
+                "resultado": resultado,
+                "mensaje": "Eliminado con éxito",
+            }
         
         except Exception as ex:
             return {"error": f"No se pudo eliminar la línea. {ex}"}

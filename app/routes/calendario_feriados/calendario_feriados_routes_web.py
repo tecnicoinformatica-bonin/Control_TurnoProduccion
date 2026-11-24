@@ -13,24 +13,45 @@ feriado_web_bp = Blueprint(
     __name__
 )
 
-@feriado_web_bp.route("/crearFeriado_web", methods=["GET", "POST"])
+@feriado_web_bp.route("/crear_feriado_web", methods=["POST"])
 @login_required
 @permiso_requerido("feriado.crear")
-def crearFeriado_web():
+def crear_feriado_web():
     if request.method == "POST":
         data = {
+            "fecha_feriado": request.form.get("fecha_feriado"),
             "nombre_feriado": request.form.get("nombre_feriado"),
-            "idDepartamento": request.form.get("idDepartamento"),
-            "minimo_requerido": request.form.get("minimo_requerido"),
+            "tipo_feriado": request.form.get("tipo_feriado"),
+            "es_medio_dia": 1 if request.form.get("es_medio_dia") == 1 else 0
         }
 
         result = Feriado_Service.createFeriado_service(db, data)
 
         if "error" in result:
             FlashMessages.flash_error(result["error"])
-            return redirect(url_for("feriado_template.crearFeriado_template"))
+            return redirect(url_for("feriado_template.listaFeriados_template"))
         else:
             FlashMessages.flash_success(result["mensaje"])
-            return redirect(url_for("feriado_template.crearFeriado_template"))
+            return redirect(url_for("feriado_template.listaFeriados_template"))
 
-    return redirect(url_for("feriado_template.crearFeriado_template",))
+    return redirect(url_for("feriado_template.listaFeriados_template",))
+
+@feriado_web_bp.route("/eliminar_feriado_web", methods=["POST"])
+@login_required
+@permiso_requerido("feriado.eliminar")
+def eliminar_feriado_web():
+    if request.method == "POST":
+        data = {
+            "idFeriado": request.form.get("idFeriado"),
+        }
+
+        result = Feriado_Service.deleteFeriado_service(db, data)
+
+        if "error" in result:
+            FlashMessages.flash_error(result["error"])
+            return redirect(url_for("feriado_template.listaFeriados_template"))
+        else:
+            FlashMessages.flash_success(result["mensaje"])
+            return redirect(url_for("feriado_template.listaFeriados_template"))
+
+    return redirect(url_for("feriado_template.listaFeriados_template",))
