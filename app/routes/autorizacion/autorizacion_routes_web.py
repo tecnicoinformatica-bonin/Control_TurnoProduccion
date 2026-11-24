@@ -36,10 +36,6 @@ def parametros_autorizacion_horas_web():
             for d in current_user.departamentos
         }
 
-        print(data)
-        print(data["idDepartamento"])
-        print(current_user.departamentos)
-
         if (
             idDepartamento not in departamentos_usuario
             and current_user.scope_departamentos_global == 0
