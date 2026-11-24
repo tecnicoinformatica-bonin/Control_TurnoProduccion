@@ -1,0 +1,86 @@
+<div class="card card-outline-secondary bg-dark text-light">
+  <div class="card-body">
+    <h3 class="text-left">Crear feriado y/o asuento</h3>
+    <hr />
+
+    <form
+      class="form"
+      role="form"
+      action="/web/feriado/crear_feriado_web"
+      method="POST"
+    >
+      <div class="form-group">
+        <label for="fecha_feriado">Fecha</label>
+        <input
+          type="date"
+          class="form-control"
+          id="fecha_feriado"
+          name="fecha_feriado"
+          title="Fecha del feriado y/o asueto"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="nombre_feriado">Nombre</label>
+        <input
+          type="text"
+          class="form-control"
+          id="nombre_feriado"
+          name="nombre_feriado"
+          title="Nombre del feriado y/o asueto"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="tipo_feriado">Tipo</label>
+        <select
+          type="text"
+          class="form-control"
+          id="tipo_feriado"
+          name="tipo_feriado"
+          title="Tipo de feriado, asueto u otro"
+          required
+        >
+          <option selected disabled value="{{ None }}">
+            -- Seleccione una opción --
+          </option>
+          <option value="asueto">Asueto</option>
+          <option value="especial">Especial</option>
+          <option value="feriado">Feriado</option>
+        </select>
+      </div>
+
+      <div class="form-group mt-3">
+        <div class="form-check form-switch">
+          <input
+            class="form-check-input"
+            type="checkbox"
+            role="switch"
+            name="es_medio_dia"
+            id="es_medio_dia"
+            value="1"
+          />
+          <label class="form-check-label" for="es_medio_dia"
+            >Aplica solo medio día</label
+          >
+        </div>
+      </div>
+
+      <hr />
+      <div class="form-group row">
+        <div class="col-md-6">
+          <button type="reset" class="btn btn-light btn-lg btn-block">
+            Borrar información
+          </button>
+        </div>
+        <div class="col-md-6">
+          <button type="submit" class="btn btn-success btn-lg btn-block">
+            Crear
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
