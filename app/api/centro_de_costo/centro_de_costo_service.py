@@ -18,15 +18,47 @@ class Centro_de_costo_Service():
 
         except Exception as ex:
             return {"mensaje": f"No se pudo obtener centros de costo en el servicio: {str(ex)}"}
+    
+    @staticmethod
+    def get_centro_de_costo_by_name_and_department_service(db, nombre_centro, idDepartamento):
+        try:
+            data = Centro_de_costoRepository.get_centro_de_costo_by_name_and_department(db, nombre_centro, idDepartamento)
+            centro_de_costo = {
+                "idCentro": data["idCentro"], 
+                "nombre_centro": data["nombre_centro"], 
+                "idDepartamento": data["idDepartamento"], 
+            }
+            
+            return centro_de_costo
+
+        except Exception as ex:
+            return {"mensaje": f"No se pudo obtener centros de costo en el servicio: {str(ex)}"}
+    
+    @staticmethod
+    def get_centros_de_costo_detalle_service(db):
+        try:
+            data = Centro_de_costoRepository.get_centros_de_costo_detalle(db)
+            centros_de_costo = []
+            for row in data:
+                centro_de_costo = {
+                    "idCentro": row["idCentro"], 
+                    "nombre_centro": row["nombre_centro"], 
+                    "nombre_departamento": row["nombre_departamento"], 
+                }
+                centros_de_costo.append(centro_de_costo)
+            return centros_de_costo
+
+        except Exception as ex:
+            return {"mensaje": f"No se pudo obtener centros de costo en el servicio: {str(ex)}"}
             
     @staticmethod
     def getCentros_de_costoById_service(db, idCentro):
         try:
             data = Centro_de_costoRepository.getCentro_de_costoById(db, idCentro)
             centro_de_costo = {
-                "idCentro": data[0], 
-                "nombre_centro": data[1], 
-                "idDepartamento": data[2], 
+                "idCentro": data["idCentro"],
+                "nombre_centro": data["nombre_centro"],
+                "idDepartamento": data["idDepartamento"],
             }
 
             return centro_de_costo
@@ -37,7 +69,7 @@ class Centro_de_costo_Service():
     @staticmethod
     def getCentros_de_costoByDepartment_service(db, idDepartamento):
         try:
-            data = Centro_de_costoRepository.getCentro_de_costoByDepartment(db, idDepartamento)
+            data = Centro_de_costoRepository.getCentros_de_costoByDepartment(db, idDepartamento)
             centros_de_costo = []
             for row in data:
                 centro_de_costo = {
@@ -121,7 +153,7 @@ class Centro_de_costo_Service():
             )
 
             return {
-                "available": not avaliable
+                "available": not avaliable,
             }
 
         except Exception as ex:

@@ -16,6 +16,16 @@ def get_centros_de_costo():
 
     return jsonify(data), 200
 
+@centro_de_costo_json_bp.route("/get_centros_de_costo_detalle", methods=["GET"])
+@login_required
+@permiso_requerido("centro_de_costo.ver") 
+def get_centros_de_costo_detalle():
+    data = Centro_de_costo_Service.get_centros_de_costo_detalle_service(db)
+    if not data:
+        return jsonify([]), 200
+
+    return jsonify(data), 200
+
 @centro_de_costo_json_bp.route("/get_centros_de_costo_byDepartment_json/<int:idDepartamento>", methods=["GET"])
 @login_required
 @permiso_requerido("centro_de_costo.ver")

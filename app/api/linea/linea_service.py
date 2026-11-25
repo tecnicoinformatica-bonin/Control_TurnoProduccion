@@ -10,8 +10,8 @@ class Linea_Service():
             for row in data:
                 linea = {
                     "idLinea": row[0],
-                    "nameLinea": row[1],
-                    "idDepartamento": row[2],
+                    "nombre_linea": row[1],
+                    "idCentro": row[2],
                     "minimo_requerido": row[3],
                 }
                 lineas.append(linea)
@@ -28,7 +28,7 @@ class Linea_Service():
             for row in data:
                 linea = {
                     "idLinea": row["idLinea"],
-                    "nombre": row["nombre"],
+                    "nombre_linea": row["nombre_linea"],
                     "departamento": row["departamento"],
                     "minimo_requerido": row["minimo_requerido"],
                 }
@@ -75,13 +75,13 @@ class Linea_Service():
     @staticmethod
     def createLinea_service(db, data):
         try:
-            nameLinea = data.get("nameLinea")
-            idDepartamento = data.get("idDepartamento")
+            nombre_linea = data.get("nombre_linea")
+            idCentro = data.get("idCentro")
             minimo_requerido = data.get("minimo_requerido")
             
             required_fields = {
-                "nameLinea": nameLinea, 
-                "idDepartamento": idDepartamento, 
+                "nombre_linea": nombre_linea, 
+                "idCentro": idCentro, 
                 "minimo_requerido": minimo_requerido, 
             }
             
@@ -90,7 +90,7 @@ class Linea_Service():
             if missing_fields:
                 return {"error": f"Faltan campos obligatorios: {', '.join(missing_fields)}"}
             
-            return LineaRepository.createLinea(db, nameLinea, idDepartamento, minimo_requerido)
+            return LineaRepository.createLinea(db, nombre_linea, idCentro, minimo_requerido)
         
         except Exception as ex:
             return {"error": f"No se pudo crear la línea en el servicio. {str(ex)}"}
@@ -134,12 +134,12 @@ class Linea_Service():
             return {"error": f"No se pudo eliminar la línea. {str(ex)}"}
 
     @staticmethod
-    def exist_linea(db, nameLinea, idDepartamento):
+    def exist_linea(db, nombre_linea, idDepartamento):
         try:
             lineas = Linea_Service.getLineas_service(db)
 
             avaliable = any(
-                Slugify.slugify(nameLinea) == Slugify.slugify(l["nameLinea"])
+                Slugify.slugify(nombre_linea) == Slugify.slugify(l["nombre_linea"])
                 and int(idDepartamento) == int(l["idDepartamento"])
                 for l in lineas
             )

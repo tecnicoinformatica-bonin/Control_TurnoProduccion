@@ -1,5 +1,6 @@
 from flask import Blueprint, jsonify, request
 from flask_login import login_required
+from app.api.centro_de_costo.centro_de_costo_service import Centro_de_costo_Service
 from app.api.linea.linea_service import Linea_Service
 from app.core.auth.permiso_requerido_decorator import permiso_requerido
 from app.extensions.db import db
@@ -48,12 +49,20 @@ def guardar_masivo():
         }, 400
 
     for row in data:
-        result = Linea_Service.exist_linea(db, row["nameLinea"], row["idDepartamento"])
+        centro = Centro_de_costo_Service.get_centro_de_costo_by_name_and_department_service(db, row["nombre_centro"], row["idDepartamento"])
+
+        result = Linea_Service.exist_linea(db, row["nombre_linea"], centro["idCentro"])
         
         if not result["available"]:
             continue
 
-        Linea_Service.createLinea_service(db, row)
+        dataForCreate = {
+            "nombre_linea": row["nombre_linea"],
+            "minimo_requerido": row["minimo_requerido"],
+            "idCentro": centro["idCentro"],
+        }
+
+        Linea_Service.createLinea_service(db, dataForCreate)
 
     return {
         "success": True,

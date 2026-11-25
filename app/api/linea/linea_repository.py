@@ -150,43 +150,43 @@ class LineaRepository:
                 cursor.close()
 
     @staticmethod
-    def createLinea(db, nameLinea, idDepartamento, minimo_requerido):
+    def createLinea(db, nombre_linea, idCentro, minimo_requerido):
         cursor = None
 
         try:
             data = LineaRepository.getLineas(db)
-            slugNameLinea = Slugify.slugify(nameLinea)
-            idDepartamento = int(idDepartamento)
+            slugNameLinea = Slugify.slugify(nombre_linea)
+            idCentro = int(idCentro)
 
-            """  Row[2] is the idDepartamento an row[1] es el nameLinea """
+            """  Row[2] is the idCentro an row[1] es el nombre_linea """
             exists = any(
-                int(row[2]) == idDepartamento and Slugify.slugify(row[1]) == slugNameLinea
+                int(row[2]) == idCentro and Slugify.slugify(row[1]) == slugNameLinea
                 for row in data
             )
 
             if exists:
                 return {
-                    "error": f"La línea ya existe para ese departamento: {nameLinea} en departamento ID {idDepartamento}"
+                    "error": f"La línea ya existe para ese departamento: {nombre_linea} en departamento ID {idCentro}"
                 }
 
             cursor = db.connection.cursor()
             
             query = """
-                INSERT INTO turnos_linea(nameLinea, idDepartamento, minimo_requerido)
+                INSERT INTO turnos_linea(nombre_linea, idCentro, minimo_requerido)
                 VALUES (%s, %s, %s)
                 """
-            cursor.execute(query, (nameLinea, idDepartamento, minimo_requerido,))
+            cursor.execute(query, (nombre_linea, idCentro, minimo_requerido,))
             
             db.connection.commit()
 
             newLinea = {
                 "idLinea": cursor.lastrowid, 
-                "nameLinea": nameLinea,
-                "idDepartamento": idDepartamento,
+                "nombre_linea": nombre_linea,
+                "idCentro": idCentro,
                 "minimo_requerido": minimo_requerido,
             }
 
-            return {"mensaje": f"Línea creada correctamente. ID: {newLinea['idLinea']}, Nombre: {newLinea['nameLinea']}, idDepartamento: {newLinea['idDepartamento']} Mínimo requerido: {newLinea['minimo_requerido']}"}
+            return {"mensaje": f"Línea creada correctamente. ID: {newLinea['idLinea']}, Nombre: {newLinea['nombre_linea']}, idDepartamento: {newLinea['idCentro']} Mínimo requerido: {newLinea['minimo_requerido']}"}
 
         
         except Exception as ex:

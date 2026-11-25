@@ -8,7 +8,7 @@ class Centro_de_costoRepository:
         cursor = None
 
         try:
-            cursor = db.connection.cursor()
+            cursor = db.connection.cursor(MySQLdb.cursors.DictCursor)
 
             query = """
             SELECT *
@@ -27,9 +27,40 @@ class Centro_de_costoRepository:
         finally:
             if cursor:
                 cursor.close()
+   
+    @staticmethod
+    def get_centro_de_costo_by_name_and_department(db, nombre_centro, idDepartamento):
+        cursor = None
+
+        try:
+            cursor = db.connection.cursor(MySQLdb.cursors.DictCursor)
+
+            query = """
+            SELECT
+                tcdc.idCentro,
+                tcdc.nombre_centro,
+                tcdc.idDepartamento
+            FROM 
+                turnos_centro_de_costo tcdc
+            WHERE 
+                nombre_centro = %s
+                AND idDepartamento = %s
+            """
+
+            cursor.execute(query, (nombre_centro, idDepartamento,))
+            centro_de_costo = cursor.fetchone()
+
+            return centro_de_costo
+        
+        except Exception as ex:
+            return {"error": f"No se pudo obtener centro de costo por ID en repositorio {str(ex)}"}
+
+        finally:
+            if cursor:
+                cursor.close()
     
     @staticmethod
-    def getCentro_de_costoByDepartment(db, idDepartamento):
+    def getCentros_de_costoByDepartment(db, idDepartamento):
         cursor = None
 
         try:
@@ -57,7 +88,7 @@ class Centro_de_costoRepository:
         cursor = None
 
         try:
-            cursor = db.connection.cursor()
+            cursor = db.connection.cursor(MySQLdb.cursors.DictCursor)
 
             query = """
             SELECT *
@@ -98,6 +129,35 @@ class Centro_de_costoRepository:
         finally:
             if cursor:
                 cursor.close()
+    
+    @staticmethod
+    def get_centros_de_costo_detalle(db):
+        cursor = None
+        
+        try: 
+            cursor = db.connection.cursor(MySQLdb.cursors.DictCursor)
+
+            query = """
+            SELECT
+                tcdc.idCentro,
+                tcdc.nombre_centro,
+                td.nombre_departamento
+            FROM 	
+                turnos_centro_de_costo tcdc 
+            LEFT JOIN 	
+                turnos_departamento td 
+                ON tcdc.idDepartamento = td.idDepartamento 
+            """
+            cursor.execute(query)
+
+            return cursor.fetchall()
+        
+        except Exception as ex:
+            raise Exception(f"No se pudo encontrar centros de costo en repositorio: {str(ex)}")
+
+        finally:
+            if cursor:
+                cursor.close()
 
     @staticmethod
     def createCentro_de_costo(db, nombre_centro, idDepartamento):
@@ -125,6 +185,7 @@ class Centro_de_costoRepository:
                 INSERT INTO turnos_centro_de_costo(nombre_centro, idDepartamento)
                 VALUES (%s, %s)
                 """
+            
             cursor.execute(query, (nombre_centro, idDepartamento,))
             
             db.connection.commit()
