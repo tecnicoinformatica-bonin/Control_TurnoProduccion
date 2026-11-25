@@ -30,183 +30,127 @@ Bonin {% endblock %} {% block content %}
     </div>
     {% endfor %} {% endwith %}
     <div id="tabla-centros-de-costo"></div>
+  </div>
+</div>
 
-    <!-- Create Modal -->
-    <div class="modal fade" id="createModal" tabindex="-1">
-      <div class="modal-dialog modal-xl">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h1 class="modal-title fs-5" id="createModalLabel">
-              Creación de centro de costo
-            </h1>
-            <button
-              type="button"
-              class="btn-close"
-              data-bs-dismiss="modal"
-              aria-label="Close"
-            ></button>
-          </div>
-          <div class="modal-body">
-            {% include "centro_de_costo/formCreacionCentroCosto.html" %}
-          </div>
-          <div class="modal-footer"></div>
-        </div>
+<!-- Create Modal -->
+<div
+  class="modal fade"
+  id="createModal"
+  tabindex="-1"
+  aria-labelledby="createModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-fullscreen">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="createModalLabel"></h1>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+          aria-label="Close"
+        ></button>
       </div>
+      <div class="modal-body">
+        {% include "centro_de_costo/formCreacionCentroCosto.html" %}
+      </div>
+      <div class="modal-footer"></div>
     </div>
+  </div>
+</div>
 
-    {% for cdc in centros_de_costo %}
-    <!-- Edit Modal -->
-    <div
-      class="modal fade"
-      id="editModal{{ cdc.idCentro }}"
-      tabindex="-1"
-      aria-labelledby="modalLabel"
-      aria-hidden="true"
-    >
-      <div class="modal-dialog modal-xl">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h1 class="modal-title fs-5" id="modalLabel">
-              Editar centro de costo
-            </h1>
-            <button
-              type="button"
-              class="btn-close"
-              data-bs-dismiss="modal"
-              aria-label="Close"
-            ></button>
+<!-- Edit Modal Reutilizable -->
+<div class="modal fade" id="editModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form
+        action="/web/centro_de_costo/editarCentro_de_costo_web"
+        method="POST"
+      >
+        <div class="modal-header">
+          <h5 class="modal-title">Editar centro de costo</h5>
+          <button
+            type="button"
+            class="btn-close"
+            data-bs-dismiss="modal"
+            aria-label="Close"
+          ></button>
+        </div>
+
+        <div class="modal-body">
+          <input type="hidden" id="modal-idCentro" name="idCentro" />
+
+          <div class="mb-3">
+            <label>Nombre del centro</label>
+            <input
+              type="text"
+              class="form-control"
+              id="modal-nombre_centro"
+              name="nombre_centro"
+              required
+            />
           </div>
-          <div class="modal-body">
-            <form
-              class="form"
-              role="form"
-              action="/web/centro_de_costo/editarCentro_de_costo_web"
-              method="POST"
+
+          <div class="mb-3">
+            <label for="idDepartamento">Departamento al que corresponde</label>
+            <select
+              type="text"
+              class="form-control"
+              id="modal-idDepartamento"
+              name="idDepartamento"
+              title="Departamento al que corresponde el centro de costo"
+              required
             >
-              <div class="form-group">
-                <label hidden for="idCentro">ID del centro de costo</label>
-                <input
-                  type="number"
-                  class="form-control"
-                  id="idCentro"
-                  name="idCentro"
-                  title="ID del centro de costo"
-                  min="1"
-                  required
-                  value="{{ cdc.idCentro }}"
-                  readonly
-                  hidden
-                />
-              </div>
-
-              <div class="form-group">
-                <label for="nombreCentro">Nombre del centro de costo</label>
-                <input
-                  type="text"
-                  class="form-control"
-                  id="nombreCentro"
-                  name="nombreCentro"
-                  title="Nombre del centro de costo"
-                  min="1"
-                  required
-                  value="{{ cdc.nombreCentro }}"
-                />
-              </div>
-
-              <div class="form-group">
-                <label for="idDepartamento"
-                  >Departamento al que corresponde el centro de costo</label
-                >
-                <select
-                  type="text"
-                  class="form-control"
-                  id="idDepartamento"
-                  name="idDepartamento"
-                  title="Departamento al que corresponde el centro de costo"
-                  required
-                >
-                  <option disabled value="{{ None }}">
-                    -- Seleccione una opción --
-                  </option>
-
-                  {% for d in departamentos %} {% if d.idDepartamento ==
-                  cdc.idDepartamento %}
-                  <option value="{{ d.idDepartamento }}" selected>
-                    {{ d.name }}
-                  </option>
-                  {% else %}
-                  <option value="{{ d.idDepartamento }}">{{ d.name }}</option>
-                  {% endif %} {% endfor %}
-                </select>
-              </div>
-
-              <hr />
-              <div class="d-flex justify-content-end">
-                <button
-                  type="button"
-                  class="btn btn-secondary btn-lg m-1"
-                  data-bs-dismiss="modal"
-                >
-                  Cerrar
-                </button>
-                <button
-                  type="submit"
-                  class="btn btn-success btn-lg btn-block m-1"
-                >
-                  Confirmar
-                </button>
-              </div>
-            </form>
+              <option disabled value="{{ None }}">
+                -- Seleccione una opción --
+              </option>
+              {% for d in departamentos_horas_extra %}
+              <option value="{{ d.idDepartamento }}">
+                {{ d.nombre_departamento }}
+              </option>
+              {% endfor %}
+            </select>
           </div>
         </div>
-      </div>
-    </div>
 
-    <!-- Delete Modal -->
-    <div class="modal fade" id="deleteModal{{ cdc.idCentro }}" tabindex="-1">
-      <div class="modal-dialog">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h1 class="modal-title fs-5" id="exampleModalLabel">
-              Eliminar línea
-            </h1>
-            <button
-              type="button"
-              class="btn-close"
-              data-bs-dismiss="modal"
-              aria-label="Close"
-            ></button>
-          </div>
-          <div class="modal-body">
-            <p>¿Seguro que quiere eliminar el registro {{ cdc.idCentro }}?</p>
-          </div>
-          <div class="modal-footer">
-            <button
-              type="button"
-              class="btn btn-secondary btn-lg"
-              data-bs-dismiss="modal"
-            >
-              Cerrar
-            </button>
-            <form
-              action="/web/centro_de_costo/eliminarCentro_de_costo_web"
-              method="POST"
-            >
-              <input
-                type="number"
-                value="{{cdc.idCentro}}"
-                name="idCentro"
-                hidden
-              />
-              <button type="submit" class="btn btn-danger btn-lg">
-                Eliminar
-              </button>
-            </form>
-          </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-success">Guardar</button>
         </div>
-      </div>
+      </form>
     </div>
-    {% endfor %}
+  </div>
+</div>
+
+<!-- Delete Modal Reutilizable -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form
+        action="/web/centro_de_costo/eliminarCentro_de_costo_web"
+        method="POST"
+      >
+        <div class="modal-header">
+          <h5 class="modal-title">Eliminar centro de costo</h5>
+          <button
+            type="button"
+            class="btn-close"
+            data-bs-dismiss="modal"
+            aria-label="Close"
+          ></button>
+        </div>
+
+        <div class="modal-body">
+          <input type="hidden" id="delete-idCentro" name="idCentro" />
+
+          <p id="delete-mensaje"></p>
+        </div>
+
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-danger">Eliminar</button>
+        </div>
+      </form>
+    </div>
   </div>
 </div>
 
@@ -227,12 +171,12 @@ Bonin {% endblock %} {% block content %}
 
     departamentosData.forEach((d) => {
       departamentosTable[d.idDepartamento] = {
-        name: d.name,
+        nombre_departamento: d.nombre_departamento,
         nameSlug: d.nameSlug,
         dept_color: d.dept_color ?? "",
       };
 
-      departamentosFilters[d.nameSlug] = d.name;
+      departamentosFilters[d.nameSlug] = d.nombre_departamento;
     });
   }
 
@@ -251,6 +195,31 @@ Bonin {% endblock %} {% block content %}
       ajaxConfig: "GET",
       columns: [
         {
+          title: "Editar",
+          hozAlign: "center",
+          editor: false,
+          width: 82,
+
+          formatter: function (cell) {
+            const data = cell.getRow().getData();
+
+            return `
+              <button
+                type="button"
+                title="Editar rol"
+                class="btn btn-success"
+                data-bs-toggle="modal"
+                data-bs-target="#editModal"
+                data-id="${data.idCentro}"
+                data-nombre_centro="${data.nombre_centro}"
+                data-id-departamento="${data.idDepartamento}"
+              >
+                <i class="bi bi-pencil-square"></i>
+              </button>
+            `;
+          },
+        },
+        {
           title: "ID",
           field: "idCentro",
           editor: false,
@@ -266,7 +235,7 @@ Bonin {% endblock %} {% block content %}
         },
         {
           title: "Nombre del centro de costo",
-          field: "nombreCentro",
+          field: "nombre_centro",
           editor: false,
           widthGrow: 4,
 
@@ -283,13 +252,18 @@ Bonin {% endblock %} {% block content %}
           field: "idDepartamento",
           editor: false,
           headerFilter: "list",
+
+          formatter: function (cellValue) {
+            return departamentosTable[cellValue].nombre_departamento;
+          },
+
           headerFilterParams: {
             values: departamentosFilters,
           },
 
           formatter: function (cell) {
             const dept = departamentosTable[cell.getValue()];
-            return dept ? dept.name : "";
+            return dept ? dept.nombre_departamento : "";
           },
 
           headerFilterFunc: function (filterValue, cellValue) {
@@ -298,44 +272,62 @@ Bonin {% endblock %} {% block content %}
           },
         },
         {
-          title: "Acciones",
+          title: "Eliminar",
           hozAlign: "center",
-          width: 225,
+          width: 97,
 
           formatter: function (cell) {
             const data = cell.getRow().getData();
 
             return `
-              <div class="d-flex gap-3 justify-content-center">
-                <button
-                  type="button"
-                  class="btn btn-warning"
-                  data-bs-toggle="modal"
-                  data-bs-target="#editModal${data.idCentro}"
-                >
-                  <img src="/static/img/edit-icon.png" height="15px" width="15px" />
-                  <strong>Editar</strong>
-                </button>
-                <button
-                  type="button"
-                  class="btn btn-danger"
-                  data-bs-toggle="modal"
-                  data-bs-target="#deleteModal${data.idCentro}"
-                >
-                  <img
-                    src="/static/img/delete-icon.png"
-                    height="15px"
-                    width="15px"
-                  />
-                  <strong>Eliminar</strong>
-                </button>
-              </div>
-            `;
+              <button
+                type="button"
+                title="Eliminar rol"
+                class="btn btn-danger"
+                data-bs-toggle="modal"
+                data-bs-target="#deleteModal"
+                data-id="${data.idCentro}"
+                data-nombre_centro="${data.nombre_centro}"
+                data-id-departamento="${data.idDepartamento}"
+              >
+                <i class="bi bi-trash3"></i>
+              </button>
+              `;
           },
         },
       ],
     });
   }
+
+  const editModal = document.getElementById("editModal");
+
+  editModal.addEventListener("show.bs.modal", function (event) {
+    const button = event.relatedTarget;
+
+    console.log(button);
+
+    document.getElementById("modal-idCentro").value = button.dataset.id;
+
+    document.getElementById("modal-nombre_centro").value =
+      button.dataset.nombre_centro;
+
+    document.getElementById("modal-idDepartamento").value =
+      button.dataset.idDepartamento;
+  });
+
+  const deleteModal = document.getElementById("deleteModal");
+
+  deleteModal.addEventListener("show.bs.modal", function (event) {
+    const button = event.relatedTarget;
+
+    document.getElementById("delete-idCentro").value = button.dataset.id;
+
+    const departamentoNombre =
+      departamentosTable[button.dataset.idDepartamento].nombre_departamento;
+
+    document.getElementById("delete-mensaje").textContent =
+      `¿Seguro que desea eliminar el centro de costo ${button.dataset.nombre_centro} del departamento ${departamentoNombre}?`;
+  });
 </script>
 
 {% endblock %}

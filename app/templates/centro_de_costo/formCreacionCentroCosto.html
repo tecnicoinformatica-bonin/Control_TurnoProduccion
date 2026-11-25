@@ -25,12 +25,12 @@
           method="POST"
         >
           <div class="form-group">
-            <label for="nombreCentro">Nombre del centro de costo</label>
+            <label for="nombre_centro">Nombre del centro de costo</label>
             <input
               type="text"
               class="form-control"
-              id="nombreCentro"
-              name="nombreCentro"
+              id="nombre_centro"
+              name="nombre_centro"
               title="Nombre del centro de costo"
               required
             />
@@ -38,7 +38,7 @@
 
           <div class="form-group">
             <label for="idDepartamento"
-              >Departamento al que corresponde la línea</label
+              >Departamento al que corresponde el centro de costo</label
             >
             <select
               type="text"
@@ -52,7 +52,9 @@
                 -- Seleccione una opción --
               </option>
               {% for d in departamentos_horas_extra %}
-              <option value="{{ d.idDepartamento }}">{{ d.name }}</option>
+              <option value="{{ d.idDepartamento }}">
+                {{ d.nombre_departamento }}
+              </option>
               {% endfor %}
             </select>
           </div>
@@ -109,10 +111,14 @@
                   -- Seleccione una opción --
                 </option>
                 {% for d in departamentos_horas_extra %}
-                <option value="{{ d.idDepartamento }}">{{ d.name }}</option>
+                <option value="{{ d.idDepartamento }}">
+                  {{ d.nombre_departamento }}
+                </option>
                 {% endfor %}
               </select>
-              <label for="username" class="form-label">Departamento</label>
+              <label for="idDepartamento_data" class="form-label"
+                >Departamento</label
+              >
             </div>
           </div>
           <div class="row gy-3 overflow-hidden">
@@ -195,7 +201,19 @@
   let centros = {};
   let lineas = {};
   let centrosPorDepartamento = {};
-  let lineasPorDepartamento = {};
+  let lineasPorCentro = {};
+
+  const nameInput = document.querySelector("#nameInput");
+  const idDepartamentoData = document.querySelector("#idDepartamento_data");
+  const btnAddCentro = document.querySelector(".btn-add-centro");
+  const btnConfirmarTodo = document.querySelector(
+    ".centro-lineas__button-confirmar-todo",
+  );
+  const btnBorrarTodo = document.querySelector(
+    ".centro-lineas__button-borrar-todo",
+  );
+
+  let timer;
 
   (async function () {
     async function cargarCatalogos() {
@@ -211,54 +229,85 @@
       const lineasData = await lineasResponse.json();
 
       departamentosData.forEach((el) => {
-        departamentos[el.idDepartamento] = el.name;
+        departamentos[el.idDepartamento] = el.nombre_departamento;
       });
       centrosData.forEach((el) => {
         centros[el.idCentro] = {
-          name: el.nombreCentro,
+          nombre_centro: el.nombre_centro,
           idDepartamento: el.idDepartamento,
         };
       });
       lineasData.forEach((el) => {
         lineas[el.idLinea] = {
-          name: el.nameLinea,
-          idDepartamento: el.idDepartamento,
+          nombre_linea: el.nombre_linea,
+          idCentro: el.idCentro,
         };
       });
 
-      departamentosData.forEach((el) => {
-        let temp = [];
+      departamentosData.forEach((d) => {
+        let tempCentro = [];
+        let tempLinea = [];
+
         centrosData.forEach((c) => {
-          if (el.idDepartamento === c.idDepartamento) temp.push(c.nombreCentro);
-        });
-        if (temp.length > 0) centrosPorDepartamento[el.idDepartamento] = temp;
+          if (d.idDepartamento === c.idDepartamento)
+            tempCentro.push(c.nombre_centro);
 
-        temp.splice(0);
+          lineasData.forEach((l) => {
+            if (c.idCentro === l.idCentro) tempLinea.push(l.nombre_linea);
+          });
+          if (tempLinea.length > 0)
+            lineasPorCentro[c.idCentro] = Array.from(tempLinea);
 
-        lineasData.forEach((l) => {
-          if (el.idDepartamento === l.idDepartamento) temp.push(l.nameLinea);
+          tempLinea.splice(0);
         });
-        if (temp.length > 0) lineasPorDepartamento[el.idDepartamento] = temp;
+
+        if (tempCentro.length > 0)
+          centrosPorDepartamento[d.idDepartamento] = Array.from(tempCentro);
+
+        tempCentro.splice(0);
       });
     }
 
     await cargarCatalogos();
   })();
 
-  function init() {}
-  function colocarDepartamentos() {}
+  async function obtenerRespuestaCentroValido() {
+    let nameValue = nameInput.value.trim().replace(/\s{2,}/g, " ");
+    let idDepartamentoValue = idDepartamentoData.value;
+    let msg;
+    let result = {};
 
-  const nameInput = document.querySelector("#nameInput");
-  const idDepartamentoData = document.querySelector("#idDepartamento_data");
-  const btnAddCentro = document.querySelector(".btn-add-centro");
-  const btnConfirmarTodo = document.querySelector(
-    ".centro-lineas__button-confirmar-todo",
-  );
-  const btnBorrarTodo = document.querySelector(
-    ".centro-lineas__button-borrar-todo",
-  );
+    if (idDepartamentoValue === "None" || idDepartamentoValue === "") {
+      msg = "Seleccione un departamento primero";
+      result.mensaje = msg;
+      return result;
+    }
 
-  let timer;
+    if (!nameValue) {
+      msg = "Ingrese un nombre de centro / línea primero";
+      result.mensaje = msg;
+      return result;
+    }
+
+    const response = await fetch(
+      `/json/centro_de_costo/isAvailable/${nameValue}/${idDepartamentoValue}`,
+    );
+
+    resp = await response.json();
+
+    result.available = resp.available;
+
+    if (result.available) {
+      msg = "Nombre de centro / línea VÁLIDO";
+    } else {
+      msg =
+        "Nombre de centro / línea INVÁLIDO o ya existe para ese departamento";
+    }
+
+    result.mensaje = msg;
+
+    return result;
+  }
 
   nameInput.addEventListener("input", verificarNombreCentro);
   idDepartamentoData.addEventListener("change", verificarNombreCentro);
@@ -300,45 +349,7 @@
     }, 500);
   }
 
-  async function obtenerRespuestaCentroValido() {
-    let nameValue = nameInput.value.trim().replace(/\s{2,}/g, " ");
-    let idDepartamentoValue = idDepartamentoData.value;
-    let msg;
-    let result = {};
-
-    if (idDepartamentoValue === "None") {
-      msg = "Seleccione un departamento primero";
-      result.mensaje = msg;
-      return result;
-    }
-
-    if (!nameValue) {
-      msg = "Ingrese un nombre de centro / línea primero";
-      result.mensaje = msg;
-      return result;
-    }
-
-    const response = await fetch(
-      `/json/centro_de_costo/isAvailable/${nameValue}/${idDepartamentoValue}`,
-    );
-
-    resp = await response.json();
-
-    result.available = resp.available;
-
-    if (result.available) {
-      msg = "Nombre de centro / línea VÁLIDO";
-    } else {
-      msg =
-        "Nombre de centro / línea INVÁLIDO o ya existe para ese departamento";
-    }
-
-    result.mensaje = msg;
-
-    return result;
-  }
-
-  const centrosAgregados = [];
+  let centrosAgregados = [];
   const tableCentros = new Tabulator("#tabla-centros", {
     theme: "site-dark",
     maxHeight: "100%",
@@ -347,7 +358,7 @@
     columns: [
       {
         title: "Nombre del centro de costo",
-        field: "nombreCentro",
+        field: "nombre_centro",
         editor: true,
       },
       {
@@ -355,17 +366,54 @@
         field: "idDepartamento",
         editor: false,
         visible: true,
+
+        formatter: function (cell) {
+          const data = cell.getRow().getData();
+
+          return `${departamentos[data.idDepartamento]}`;
+        },
       },
       {
         title: "Eliminar",
         hozAlign: "center",
 
         formatter: () => {
-          return "<button class='btn btn-danger'>&cross;</button>";
+          return `
+              <button
+                type="button"
+                title="Eliminar fila"
+                class="btn btn-danger"
+              >
+                <i class="bi bi-trash3"></i>
+              </button>
+              `;
         },
         cellClick: async function (e, cell) {
           let row = cell.getRow();
+          let data = row.getData();
+
           row.delete();
+
+          const lineasAsociadas = tableLineas.getRows().filter((lineaRow) => {
+            const linea = lineaRow.getData();
+
+            return (
+              linea.nombre_centro === data.nombre_centro &&
+              String(linea.idDepartamento) === String(data.idDepartamento)
+            );
+          });
+
+          lineasAsociadas.forEach((lineaRow) => {
+            lineaRow.delete();
+          });
+
+          centrosAgregados = centrosAgregados.filter(
+            ([nombre, id]) =>
+              !(
+                nombre === data.nombre_centro &&
+                String(id) === String(data.idDepartamento)
+              ),
+          );
         },
       },
     ],
@@ -378,8 +426,8 @@
     columns: [
       {
         title: "Nombre de la línea",
-        field: "nameLinea",
-        editor: true,
+        field: "nombre_linea",
+        editor: false,
       },
       {
         title: "Mínimo requerido",
@@ -387,17 +435,37 @@
         editor: "number",
       },
       {
+        title: "Centro de costo",
+        field: "nombre_centro",
+        editor: false,
+        visible: true,
+      },
+      {
         title: "Departamento",
         field: "idDepartamento",
         editor: false,
         visible: true,
+
+        formatter: function (cell) {
+          const data = cell.getRow().getData();
+
+          return `${departamentos[data.idDepartamento]}`;
+        },
       },
       {
         title: "Eliminar",
         hozAlign: "center",
 
         formatter: () => {
-          return "<button class='btn btn-danger'>&cross;</button>";
+          return `
+              <button
+                type="button"
+                title="Eliminar fila"
+                class="btn btn-danger"
+              >
+                <i class="bi bi-trash3"></i>
+              </button>
+              `;
         },
         cellClick: async function (e, cell) {
           let row = cell.getRow();
@@ -412,13 +480,14 @@
     const containerlinea = document.querySelector(".lineas-container");
 
     tableCentros.addRow({
-      nombreCentro: centro,
+      nombre_centro: centro,
       idDepartamento: idDepartamentoData.value,
     });
 
     tableLineas.addRow({
-      nameLinea: centro,
+      nombre_linea: centro,
       minimo_requerido: 0,
+      nombre_centro: centro,
       idDepartamento: idDepartamentoData.value,
     });
   }
@@ -432,59 +501,92 @@
       el.style.display = "block";
     });
 
-    if (centrosAgregados.includes(nameInput.value)) {
+    if (
+      centrosAgregados.some(
+        ([nombre, id]) =>
+          nombre === nameInput.value && id === idDepartamentoData.value,
+      )
+    ) {
       createSweetAlertErrorTimer("El centro / línea ya fue agregado.");
       return;
     }
 
     crearElementosCentroYLinea(nameInput.value);
-    centrosAgregados.push(nameInput.value);
+    centrosAgregados.push([nameInput.value, idDepartamentoData.value]);
   });
 
   btnConfirmarTodo.addEventListener("click", async function () {
     const centrosData = tableCentros.getData();
     const lineasData = tableLineas.getData();
 
-    if (!(centrosData.length > 0) && !(lineasData.length > 0)) return;
+    if (centrosData.length === 0 && lineasData.length === 0) {
+      return;
+    }
 
-    let msgCentros, msgLineas;
+    btnConfirmarTodo.disabled = true;
 
-    const responseCentros = await fetch(
-      "/json/centro_de_costo/guardar_masivo",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
+    try {
+      const responseCentros = await fetch(
+        "/json/centro_de_costo/guardar_masivo",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(centrosData),
         },
-        body: JSON.stringify(centrosData),
-      },
-    );
-    const responseLineas = await fetch("/json/linea/guardar_masivo", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(lineasData),
-    });
+      );
+      const respCentros = await responseCentros.json();
+      console.log(responseCentros);
+      console.log(respCentros);
 
-    const respCentros = await responseCentros.json();
-    const respLineas = await responseLineas.json();
+      if (!responseCentros.ok || !respCentros.success) {
+        createSweetAlertErrorTimer(
+          "No se crearon los centros de costo. No se guardaron las líneas.",
+        );
 
-    if (respCentros.success) msgCentros = "Centros creados.";
-    else msgCentros = "No se crearon los centros";
+        return;
+      }
 
-    if (respLineas.success) msgLineas = "Líneas creadas.";
-    else msgLineas = "No se crearon las líneas";
+      if (lineasData.length > 0) {
+        const responseLineas = await fetch("/json/linea/guardar_masivo", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(lineasData),
+        });
 
-    createSweetAlertSuccess(
-      `Centros de costo: ${msgCentros} \nLíneas: ${msgLineas}`,
-    );
+        const respLineas = await responseLineas.json();
+        console.log(responseLineas);
+        console.log(respLineas);
 
-    if (respCentros.success && respLineas.success) {
+        if (!responseLineas.ok || !respLineas.success) {
+          createSweetAlertErrorTimer(
+            "Los centros se crearon, pero no se pudieron guardar las líneas.",
+          );
+
+          return;
+        }
+      }
+
+      createSweetAlertSuccess(
+        "Centros de costo y líneas creados correctamente.",
+      );
+
       limpiarTablas();
+
       document.querySelectorAll(".centro-lineas-container").forEach((el) => {
         el.style.display = "none";
       });
+    } catch (error) {
+      console.error("Error al guardar centros y líneas:", error);
+
+      createSweetAlertErrorTimer(
+        "Ocurrió un error al guardar los centros de costo y las líneas.",
+      );
+    } finally {
+      btnConfirmarTodo.disabled = false;
     }
   });
 
@@ -500,6 +602,7 @@
     if (!(centrosData.length > 0) && !(lineasData.length > 0)) return;
 
     limpiarTablas();
+    centrosAgregados.splice(0);
     document.querySelectorAll(".centro-lineas-container").forEach((el) => {
       el.style.display = "block";
     });
