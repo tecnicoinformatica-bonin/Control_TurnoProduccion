@@ -219,14 +219,18 @@ asuetos - Turnos Bonin {% endblock %} {% block content %}
           editor: false,
           hozAlign: "center",
           width: 100,
+
+          headerFilter: "input",
         },
         {
           title: "Fecha",
           field: "fecha_feriado",
           editor: false,
           hozAlign: "center",
-          width: 100,
+          width: 160,
           formatter: "datetime",
+
+          headerFilter: "date",
 
           formatterParams: {
             inputFormat: "yyyy-MM-dd",
@@ -239,6 +243,8 @@ asuetos - Turnos Bonin {% endblock %} {% block content %}
           field: "nombre_feriado",
           width: 600,
           editor: false,
+          headerFilter: "input",
+
           formatter: "textarea",
         },
         {
@@ -247,6 +253,17 @@ asuetos - Turnos Bonin {% endblock %} {% block content %}
           hozAlign: "center",
           widthGrow: 2,
           editor: false,
+
+          headerFilter: "list",
+
+          headerFilterParams: {
+            values: {
+              "": "Todos",
+              asueto: "Asueto",
+              especial: "Especial",
+              feriado: "Feriado",
+            },
+          },
 
           formatter: function (cell) {
             const tipoCapitalized = `${String(cell.getValue())
@@ -261,6 +278,16 @@ asuetos - Turnos Bonin {% endblock %} {% block content %}
           field: "es_medio_dia",
           hozAlign: "center",
           editor: false,
+
+          headerFilter: "list",
+
+          headerFilterParams: {
+            values: {
+              "": "Todos",
+              0: "No",
+              1: "Sí",
+            },
+          },
 
           formatter: function (cell) {
             return Number(cell.getValue()) === 1 ? "Sí" : "No";
