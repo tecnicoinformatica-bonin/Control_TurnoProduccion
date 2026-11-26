@@ -87,7 +87,6 @@ class ConfiguracionRepository:
             SELECT * 
             FROM turnos_configuracion
             WHERE clave_configuracion = %s
-            ORDER BY clave_configuracion
             """
             cursor.execute(query, (clave_configuracion,))
 

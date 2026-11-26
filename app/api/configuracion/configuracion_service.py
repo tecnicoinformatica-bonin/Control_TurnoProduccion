@@ -35,13 +35,17 @@ class Configuracion_Service():
 
         if tipo_configuracion == "FLOAT":
             return float(valor_configuracion)
+        
+        if tipo_configuracion == "STRING":
+            return str(valor_configuracion)
 
         if tipo_configuracion == "BOOL":
             return str(valor_configuracion).lower() in (
                 "true",
                 "1",
                 "si",
-                "sí"
+                "sí",
+                1
             )
 
         return valor_configuracion
@@ -99,9 +103,6 @@ class Configuracion_Service():
                     "tipo_configuracion": row["tipo_configuracion"],
                     "descripcion_configuracion": row["descripcion_configuracion"],
                 }
-
-                configuracion["_saveStatus"] = "saved"
-                configuracion["_isNew"] = False
                 
                 configuraciones.append(configuracion)
             return configuraciones
@@ -155,7 +156,10 @@ class Configuracion_Service():
                 Configuracion_Service._cache = {}
                 Configuracion_Service._expira = 0
 
-            return resultado
+            return {
+                "resultado": resultado,
+                "mensaje": "Acción completa",                
+            }
         
         except Exception as ex:
             raise Exception(f"No se pudo crear el configuracion. {str(ex)}")
@@ -171,6 +175,7 @@ class Configuracion_Service():
             descripcion_configuracion = data.get("descripcion_configuracion")
 
             required_fields = {
+                "idConfiguracion": idConfiguracion,
                 "categoria_configuracion": categoria_configuracion,
                 "clave_configuracion": clave_configuracion,
                 "valor_configuracion": valor_configuracion,
@@ -189,7 +194,10 @@ class Configuracion_Service():
                 Configuracion_Service._cache = {}
                 Configuracion_Service._expira = 0
 
-            return resultado
+            return {
+                "resultado": resultado,
+                "mensaje": "Acción completa",                
+            }
         
         except Exception as ex:
             raise Exception(f"No se pudo modificar el configuracion. {str(ex)}")
@@ -208,7 +216,10 @@ class Configuracion_Service():
                 Configuracion_Service._cache = {}
                 Configuracion_Service._expira = 0
 
-            return resultado
+            return {
+                "resultado": resultado,
+                "mensaje": "Acción completa",                
+            }
         
         except Exception as ex:
             raise Exception(f"No se pudo eliminar le configuracion. {str(ex)}")
