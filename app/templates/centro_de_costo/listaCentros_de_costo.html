@@ -53,7 +53,7 @@ Bonin {% endblock %} {% block content %}
         ></button>
       </div>
       <div class="modal-body">
-        {% include "centro_de_costo/formCreacionCentroCosto.html" %}
+        {% include "centro_de_costo/formCrearCentroCosto.html" %}
       </div>
       <div class="modal-footer"></div>
     </div>
@@ -303,8 +303,6 @@ Bonin {% endblock %} {% block content %}
 
   editModal.addEventListener("show.bs.modal", function (event) {
     const button = event.relatedTarget;
-
-    console.log(button);
 
     document.getElementById("modal-idCentro").value = button.dataset.id;
 
