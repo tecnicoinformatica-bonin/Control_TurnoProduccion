@@ -5,6 +5,15 @@ Bonin {% endblock %} {% block content %}
   <div class="card-body">
     <div class="d-flex justify-content-between">
       <h3>Configuraciones</h3>
+      <button
+        type="button"
+        class="btn btn-success"
+        data-bs-toggle="modal"
+        data-bs-target="#createModal"
+      >
+        <i class="bi bi-plus-circle"></i>
+        <strong>Crear</strong>
+      </button>
     </div>
     <hr />
 
@@ -21,91 +30,264 @@ Bonin {% endblock %} {% block content %}
     </div>
     {% endfor %} {% endwith %}
 
-    <div>
-      <button id="reactivity-add" class="btn btn-success mb-3">
-        Agregar nuevo
-      </button>
-    </div>
     <div id="tabla-configuraciones"></div>
   </div>
 </div>
+
+<!-- Create Modal -->
+<div
+  class="modal fade"
+  id="createModal"
+  tabindex="-1"
+  aria-labelledby="createModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-xl">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="createModalLabel"></h1>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+          aria-label="Close"
+        ></button>
+      </div>
+      <div class="modal-body">
+        {% include "configuracion/formCrearConfiguracion.html" %}
+      </div>
+      <div class="modal-footer"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Modal Reutilizable -->
+<div class="modal fade" id="editModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form action="/web/configuracion/editar_configuracion_web" method="POST">
+        <div class="modal-header">
+          <h5 class="modal-title">Editar configuración</h5>
+          <button
+            type="button"
+            class="btn-close"
+            data-bs-dismiss="modal"
+            aria-label="Close"
+          ></button>
+        </div>
+
+        <div class="modal-body">
+          <input
+            type="hidden"
+            id="modal-idConfiguracion"
+            name="idConfiguracion"
+          />
+
+          <div class="mb-3">
+            <label for="modal-categoria_configuracion">Categoría</label>
+            <select
+              type="text"
+              class="form-control"
+              id="modal-categoria_configuracion"
+              name="categoria_configuracion"
+              title="Categoría a la que corresponde la configuración"
+              required
+            >
+              <option selected disabled value="{{ None }}">
+                -- Seleccione una opción --
+              </option>
+              <option value="Seguridad">Seguridad</option>
+              <option value="Horas extra">Horas extra</option>
+              <option value="Programacion">Programación</option>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label for="modal-tipo_configuracion"
+              >Tipo de valor de la configuración</label
+            >
+            <select
+              type="text"
+              class="form-control"
+              id="modal-tipo_configuracion"
+              name="tipo_configuracion"
+              title="Tipo de valor de la configuración"
+              required
+            >
+              <option selected disabled value="{{ None }}">
+                -- Seleccione una opción --
+              </option>
+              <option value="INT">INT</option>
+              <option value="FLOAT">FLOAT</option>
+              <option value="BOOL">BOOL</option>
+              <option value="STRING">STRING</option>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label for="modal-clave_configuracion">Clave / Nombre</label>
+            <input
+              type="text"
+              class="form-control"
+              id="modal-clave_configuracion"
+              name="clave_configuracion"
+              title="Clave o nombre de la configuración"
+              required
+            />
+          </div>
+
+          <div class="mb-3" id="modal-valor-input"></div>
+
+          <div class="mb-3">
+            <label for="modal-descripcion_configuracion">Descripción</label>
+            <input
+              type="text"
+              class="form-control"
+              id="modal-descripcion_configuracion"
+              name="descripcion_configuracion"
+              title="Descripción de la configuración"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-success">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Modal Reutilizable -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form
+        action="/web/configuracion/eliminar_configuracion_web"
+        method="POST"
+      >
+        <div class="modal-header">
+          <h5 class="modal-title">Eliminar configuracion</h5>
+          <button
+            type="button"
+            class="btn-close"
+            data-bs-dismiss="modal"
+            aria-label="Close"
+          ></button>
+        </div>
+
+        <div class="modal-body">
+          <input
+            type="hidden"
+            id="delete-idConfiguracion"
+            name="idConfiguracion"
+          />
+
+          <p id="delete-mensaje"></p>
+        </div>
+
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-danger">Eliminar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
 {% block scripts %} {% include "layout/includes/tabulator.html" %} {% endblock
 %}
 <script>
   const tableConfiguraciones = new Tabulator("#tabla-configuraciones", {
     theme: "site-dark",
-    maxHeight: "100%",
+    height: "calc(85vh - 86px)",
     layout: "fitColumns",
 
     ajaxURL: `/json/configuracion/get_configuraciones`,
     ajaxConfig: "GET",
     columns: [
       {
-        title: "Estado",
-        field: "_saveStatus",
+        title: "Editar",
         hozAlign: "center",
-        frozen: true,
+        editor: false,
+        width: 82,
 
         formatter: function (cell) {
-          const value = cell.getValue();
-          const row = cell.getRow();
-          const data = row.getData();
+          const data = cell.getRow().getData();
 
-          switch (value) {
-            case "draft":
-              return "⬜ Borrador";
-
-            case "saving":
-              return "💾 Guardando";
-
-            case "saved":
-              return "🟢 Guardado";
-
-            case "editing":
-              return "📝 Editando";
-
-            case "error":
-              return "🔴 Error";
-
-            default:
-              return "";
-          }
+          return `
+              <button
+                type="button"
+                title="Editar rol"
+                class="btn btn-success"
+                data-bs-toggle="modal"
+                data-bs-target="#editModal"
+                data-id="${data.idConfiguracion}"
+                data-categoria_configuracion="${data.categoria_configuracion}"
+                data-clave_configuracion="${data.clave_configuracion}"
+                data-valor_configuracion="${data.valor_configuracion}"
+                data-tipo_configuracion="${data.tipo_configuracion}"
+                data-descripcion_configuracion="${data.descripcion_configuracion}"
+              >
+                <i class="bi bi-pencil-square"></i>
+              </button>
+            `;
         },
       },
       {
         title: "ID",
         field: "idConfiguracion",
         editor: false,
+        hozAlign: "center",
+        width: 60,
+
+        headerFilter: "number",
       },
       {
         title: "Categoria",
-        field: "categoria",
-        editor: "list",
-        editorParams: {
-          values: [
-            (seguridad = "Seguridad"),
-            (horas_extra = "Horas extra"),
-            (programacion = "Programación"),
-          ],
+        field: "categoria_configuracion",
+        width: 125,
+        editor: false,
+        hozAlign: "center",
+        headerFilter: "list",
+
+        headerFilterParams: {
+          values: {
+            "": "Todos",
+            Seguridad: "Seguridad",
+            "Horas extra": "Horas extra",
+            Programación: "Programación",
+          },
         },
       },
       {
         title: "Clave",
-        field: "clave",
-        editor: true,
+        field: "clave_configuracion",
+        width: 330,
+        editor: false,
+        hozAlign: "center",
+        headerFilter: "input",
       },
       {
         title: "Valor",
-        field: "valor",
-        editor: true,
+        field: "valor_configuracion",
+        width: 150,
+        editor: false,
+        hozAlign: "center",
+        headerFilter: "input",
       },
       {
         title: "Tipo",
-        field: "tipo",
-        editor: "list",
-        editorParams: {
+        field: "tipo_configuracion",
+        width: 200,
+        editor: false,
+        hozAlign: "center",
+        headerFilter: "list",
+
+        headerFilterParams: {
           values: {
-            BOOLEAN: "Boolean",
+            "": "Todos",
+            BOOL: "Boolean",
             FLOAT: "Float",
             INT: "Int",
             STRING: "String",
@@ -114,196 +296,140 @@ Bonin {% endblock %} {% block content %}
       },
       {
         title: "Descripción",
-        field: "descripcion",
-        editor: "input",
+        field: "descripcion_configuracion",
+        editor: false,
+
+        headerFilter: "input",
         formatter: "textarea",
-      },
-      {
-        title: "Guardar",
-        hozAlign: "center",
-
-        formatter: function () {
-          return `
-            <button class="btn btn-success btn-sm">
-              💾
-            </button>
-          `;
-        },
-
-        cellClick: async function (e, cell) {
-          const row = cell.getRow();
-          const data = row.getData();
-
-          // VALIDACIÓN
-          if (
-            !data.categoria ||
-            !data.clave ||
-            !data.valor ||
-            !data.tipo ||
-            !data.descripcion
-          ) {
-            row.update({
-              _saveStatus: "error",
-            });
-            createSweetAlertError("Complete los campos obligatorios");
-            return;
-          }
-
-          row.update({
-            _saveStatus: "saving",
-          });
-
-          try {
-            let response;
-            const isCreate = !data.idConfiguracion;
-
-            // CREATE
-            if (isCreate) {
-              if (!data.idConfiguracion && !data._isNew) {
-                createSweetAlertError("Fila sin ID válido");
-                return;
-              }
-              response = await fetch(
-                "/json/configuracion/create_configuracion",
-                {
-                  method: "POST",
-                  headers: {
-                    "Content-Type": "application/json",
-                  },
-                  body: JSON.stringify(data),
-                },
-              );
-            } else {
-              // UPDATE
-              response = await fetch(
-                `/json/configuracion/update_configuracion/${data.idConfiguracion}`,
-                {
-                  method: "PUT",
-                  headers: {
-                    "Content-Type": "application/json",
-                  },
-                  body: JSON.stringify(data),
-                },
-              );
-            }
-
-            if (!response.ok) {
-              row.update({
-                _saveStatus: "error",
-              });
-
-              const errorData = await response.json();
-              throw new Error(errorData.error);
-            }
-
-            const resp = await response.json();
-
-            row.update({
-              ...resp,
-
-              _isNew: false,
-              _saveStatus: "saved",
-            });
-          } catch (error) {
-            createSweetAlertError(error.message);
-          }
-        },
       },
       {
         title: "Eliminar",
         hozAlign: "center",
+        width: 97,
 
-        formatter: () => {
-          return "<button class='btn btn-danger'>&cross;</button>";
-        },
-        cellClick: async function (e, cell) {
-          let row = cell.getRow();
-          let data = row.getData();
+        visible: tieneRol("Administrador") ? true : false,
 
-          if (!data.idConfiguracion) {
-            row.delete();
-            return;
-          }
-          try {
-            const response = await fetch(
-              `/json/configuracion/delete_configuracion/${data.idConfiguracion}`,
-              {
-                method: "DELETE",
-                headers: {
-                  "Content-Type": "application/json",
-                },
-                body: JSON.stringify(data),
-              },
-            );
+        formatter: function (cell) {
+          const data = cell.getRow().getData();
 
-            if (!response.ok) {
-              row.update({
-                _saveStatus: "error",
-              });
-
-              const errorData = await response.json();
-              throw new Error(errorData.error);
-            }
-
-            const resp = await response.json();
-
-            row.delete();
-          } catch (error) {
-            console.error(error);
-
-            row.update({
-              _saveStatus: "error",
-            });
-          }
+          return `
+              <button
+                type="button"
+                title="Eliminar rol"
+                class="btn btn-danger"
+                data-bs-toggle="modal"
+                data-bs-target="#deleteModal"
+                data-id="${data.idConfiguracion}"
+                data-clave_configuracion="${data.clave_configuracion}"
+                data-categoria_configuracion="${data.categoria_configuracion}"
+              >
+                <i class="bi bi-trash3"></i>
+              </button>
+              `;
         },
       },
     ],
-
-    rowFormatter: function (row) {
-      const el = row.getElement();
-      el.classList.remove("red-row");
-      el.classList.remove("green-row");
-      el.classList.remove("yellow-row");
-
-      const { _saveStatus } = row.getData();
-
-      if (_saveStatus === "error") {
-        el.classList.add("red-row");
-      } else if (_saveStatus === "editing") {
-        el.classList.add("yellow-row");
-      } else if (_saveStatus === "saved") {
-        el.classList.add("green-row");
-      }
-    },
   });
 
-  function changeRowState(cell) {
-    const row = cell.getRow();
-    const data = row.getData();
+  const editModal = document.getElementById("editModal");
+  const modalTipoConfiguracion = document.querySelector(
+    "#modal-tipo_configuracion",
+  );
+  const modalValorInput = document.querySelector("#modal-valor-input");
 
-    if (data._saveStatus !== "saving") {
-      row.update({
-        _saveStatus: data._isNew ? "draft" : "editing",
-      });
+  function crearInputHTMLModal(tipo, value) {
+    if (tipo === "checkbox") {
+      return `
+        <div class="form-check form-switch">
+          <input
+            class="form-check-input"
+            type="checkbox"
+            role="switch"
+            name="valor_configuracion"
+            id="modal-valor_configuracion"
+            value="1"
+            ${String(value) === "1" ? "checked" : ""}
+          />
+          <label class="form-check-label" for="modal-valor_configuracion"
+            >Valor (Verdadero = Activar, Falso = Desactivar)</label
+          >
+        </div>
+      `;
+    } else {
+      return `
+        <label for="modal-valor_configuracion">Valor</label>
+        <input
+          type="${tipo}"
+          class="form-control"
+          id="modal-valor_configuracion"
+          name="valor_configuracion"
+          title="Primero determine el tipo del valor"
+          required
+          value="${value}"
+        />
+      `;
     }
   }
 
-  tableConfiguraciones.on("cellEdited", function (cell) {
-    changeRowState(cell);
+  modalTipoConfiguracion.addEventListener("change", function () {
+    tipoValor = this.value;
+
+    if (tipoValor === "INT" || tipoValor === "FLOAT") {
+      modalValorInput.classList.remove("mt-3");
+      modalValorInput.innerHTML = crearInputHTMLModal("number");
+    } else if (tipoValor === "STRING") {
+      modalValorInput.classList.remove("mt-3");
+      modalValorInput.innerHTML = crearInputHTMLModal("text");
+    } else if (tipoValor === "BOOL") {
+      modalValorInput.classList.add("mt-3");
+      modalValorInput.innerHTML = modalValorInput.innerHTML =
+        crearInputHTMLModal("checkbox");
+    }
   });
 
-  document
-    .getElementById("reactivity-add")
-    .addEventListener("click", function () {
-      tableConfiguraciones.addRow({
-        _saveStatus: "draft",
-        _isNew: true,
-        categoria: "",
-        clave: "",
-        valor: "",
-        tipo: "",
-        descripcion: "",
-      });
-    });
+  editModal.addEventListener("show.bs.modal", function (event) {
+    const button = event.relatedTarget;
+
+    document.getElementById("modal-idConfiguracion").value = button.dataset.id;
+    document.getElementById("modal-categoria_configuracion").value =
+      button.dataset.categoria_configuracion;
+    document.getElementById("modal-tipo_configuracion").value =
+      button.dataset.tipo_configuracion;
+
+    let tipoValorConfiguracion;
+    switch (button.dataset.tipo_configuracion) {
+      case "STRING":
+        tipoValorConfiguracion = "text";
+        break;
+      case "BOOL":
+        tipoValorConfiguracion = "checkbox";
+        break;
+      default:
+        tipoValorConfiguracion = "number";
+        break;
+    }
+
+    modalValorInput.innerHTML = crearInputHTMLModal(
+      tipoValorConfiguracion,
+      button.dataset.valor_configuracion,
+    );
+
+    document.getElementById("modal-clave_configuracion").value =
+      button.dataset.clave_configuracion;
+
+    document.getElementById("modal-descripcion_configuracion").value =
+      button.dataset.descripcion_configuracion;
+  });
+
+  const deleteModal = document.getElementById("deleteModal");
+
+  deleteModal.addEventListener("show.bs.modal", function (event) {
+    const button = event.relatedTarget;
+
+    document.getElementById("delete-idConfiguracion").value = button.dataset.id;
+
+    document.getElementById("delete-mensaje").textContent =
+      `¿Seguro que desea eliminar la configuración ${button.dataset.clave_configuracion} de la categoría ${button.dataset.categoria_configuracion}?`;
+  });
 </script>
 {% endblock %}

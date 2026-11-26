@@ -1,0 +1,145 @@
+<div class="card card-outline-secondary bg-dark text-light">
+  <div class="card-body">
+    <h3 class="text-left">Crear feriado y/o asuento</h3>
+    <hr />
+
+    <form
+      class="form"
+      role="form"
+      action="/web/configuracion/crear_configuracion_web"
+      method="POST"
+    >
+      <div class="form-group">
+        <label for="categoria_configuracion">Categoría</label>
+        <select
+          type="text"
+          class="form-control"
+          id="categoria_configuracion"
+          name="categoria_configuracion"
+          title="Categoría a la que corresponde la configuración"
+          required
+        >
+          <option selected disabled value="{{ None }}">
+            -- Seleccione una opción --
+          </option>
+          <option value="Seguridad">Seguridad</option>
+          <option value="Horas extra">Horas extra</option>
+          <option value="Programacion">Programación</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="tipo_configuracion"
+          >Tipo de valor de la configuración</label
+        >
+        <select
+          type="text"
+          class="form-control"
+          id="tipo_configuracion"
+          name="tipo_configuracion"
+          title="Tipo de valor de la configuración"
+          required
+        >
+          <option selected disabled value="{{ None }}">
+            -- Seleccione una opción --
+          </option>
+          <option value="INT">INT</option>
+          <option value="FLOAT">FLOAT</option>
+          <option value="BOOL">BOOL</option>
+          <option value="STRING">STRING</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="clave_configuracion">Clave / Nombre</label>
+        <input
+          type="text"
+          class="form-control"
+          id="clave_configuracion"
+          name="clave_configuracion"
+          title="Clave o nombre de la configuración"
+          required
+        />
+      </div>
+
+      <div class="form-group" id="valor-input"></div>
+
+      <div class="form-group">
+        <label for="descripcion_configuracion">Descripción</label>
+        <input
+          type="text"
+          class="form-control"
+          id="descripcion_configuracion"
+          name="descripcion_configuracion"
+          title="Descripción de la configuración"
+          required
+        />
+      </div>
+
+      <hr />
+      <div class="form-group row">
+        <div class="col-md-6">
+          <button type="reset" class="btn btn-light btn-lg btn-block">
+            Borrar información
+          </button>
+        </div>
+        <div class="col-md-6">
+          <button type="submit" class="btn btn-success btn-lg btn-block">
+            Crear
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+<script>
+  const tipoConfiguracion = document.querySelector("#tipo_configuracion");
+  const valorInput = document.querySelector("#valor-input");
+
+  function crearInputHTML(tipo) {
+    if (tipo === "checkbox") {
+      return `
+        <div class="form-check form-switch">
+          <input
+            class="form-check-input"
+            type="checkbox"
+            role="switch"
+            name="valor_configuracion"
+            id="valor_configuracion"
+            value="1"
+          />
+          <label class="form-check-label" for="valor_configuracion"
+            >Valor (Verdadero = Activar, Falso = Desactivar)</label
+          >
+        </div>
+      `;
+    } else {
+      return `
+        <label for="valor_configuracion">Valor</label>
+        <input
+          type="${tipo}"
+          class="form-control"
+          id="valor_configuracion"
+          name="valor_configuracion"
+          title="Primero determine el tipo del valor"
+          required
+        />
+      `;
+    }
+  }
+
+  tipoConfiguracion.addEventListener("change", function () {
+    tipoValor = this.value;
+
+    if (tipoValor === "INT" || tipoValor === "FLOAT") {
+      valorInput.classList.remove("mt-3");
+      valorInput.innerHTML = crearInputHTML("number");
+    } else if (tipoValor === "STRING") {
+      valorInput.classList.remove("mt-3");
+      valorInput.innerHTML = crearInputHTML("text");
+    } else if (tipoValor === "BOOL") {
+      valorInput.classList.add("mt-3");
+      valorInput.innerHTML = valorInput.innerHTML = crearInputHTML("checkbox");
+    }
+  });
+</script>
