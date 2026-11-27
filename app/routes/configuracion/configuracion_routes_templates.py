@@ -16,12 +16,8 @@ configuracion_template_bp = Blueprint(
 @login_required
 @permiso_requerido("configuracion.ver")
 def listaConfiguraciones_template():
-    configuraciones = Configuracion_Service.getConfiguraciones_service(db)
-    departamentos = Departamento_Service.getDepartamentos_service(db);
-            
+    
     return render_template(
-        f"configuracion/listaConfiguraciones.html", 
-        configuraciones = configuraciones,
-        departamentos = departamentos,
+        f"configuracion/listaConfiguraciones.html"
     )
 
