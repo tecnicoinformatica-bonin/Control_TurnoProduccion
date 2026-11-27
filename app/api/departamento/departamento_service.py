@@ -7,11 +7,11 @@ class Departamento_Service():
         try:
             data = DepartamentoRepository.getDepartamentoById(db, idDepartamento)
             department = {
-                "idDepartamento": data[0],
-                "nombre_departamento": data[1],
-                "aplica_horas_extra" : data[2],
-                "nameSlug": Slugify.slugify(data[1]),
-                "dept_color": data[3],
+                "idDepartamento": data["idDepartamento"],
+                "nombre_departamento": data["nombre_departamento"],
+                "aplica_horas_extra" : data["aplica_horas_extra"],
+                "nameSlug": Slugify.slugify(data["nombre_departamento"]),
+                "dept_color": data["dept_color"] if data["dept_color"] is not None else None,
             }
             return department
 
@@ -25,17 +25,18 @@ class Departamento_Service():
             departments = []
             for row in data:
                 department = {
-                    "idDepartamento": row[0],
-                    "nombre_departamento": row[1],
-                    "aplica_horas_extra" : row[2],
-                    "nameSlug": Slugify.slugify(row[1]),
-                    "dept_color": row[3],
+                    "idDepartamento": row["idDepartamento"],
+                    "nombre_departamento": row["nombre_departamento"],
+                    "aplica_horas_extra" : row["aplica_horas_extra"],
+                    "nameSlug": Slugify.slugify(row["nombre_departamento"]),
+                    "dept_color": row["dept_color"],
                 }
                 departments.append(department)
+
             return departments
 
         except Exception as ex:
-            return {"error": f"No se pudo obtener el departamento en el servicio: {str(ex)}"}
+            raise Exception (f"No se pudo obtener el departamento en el servicio: {str(ex)}")
 
     @staticmethod
     def get_departamentos_por_usuario_service(db, idUsuario):
@@ -49,6 +50,7 @@ class Departamento_Service():
                     "asignado" : True if row["asignado"] == 1 else False,
                 }
                 departments.append(department)
+
             return departments
 
         except Exception as ex:
@@ -61,13 +63,14 @@ class Departamento_Service():
             departamentos = []
             for row in data:
                 departamento = {
-                    "idDepartamento": row[0],
-                    "nombre_departamento": row[1],
-                    "aplica_horas_extra" : row[2],
-                    "nameSlug": Slugify.slugify(row[1]),
-                    "dept_color": row[3],
+                    "idDepartamento": row["idDepartamento"],
+                    "nombre_departamento": row["nombre_departamento"],
+                    "aplica_horas_extra" : row["aplica_horas_extra"],
+                    "nameSlug": Slugify.slugify(row["nombre_departamento"]),
+                    "dept_color": row["dept_color"] if row["dept_color"] is not None else None,
                 }
                 departamentos.append(departamento)
+
             return departamentos
 
         except Exception as ex:
@@ -80,8 +83,15 @@ class Departamento_Service():
             aplica_horas_extra = bool(data.get("aplica_horas_extra"))
             dept_color = data.get("dept_color")
 
-            if not nombre_departamento:
-                return {"error": "ID y Nombre del departamento son requeridos."}
+            required_fields = {
+                "nombre_departamento": nombre_departamento,
+                "aplica_horas_extra": aplica_horas_extra,
+            }
+
+            missing_fields = [key for key, value in required_fields.items() if value is None or value == ""]
+
+            if missing_fields:
+                return {"error": f"Faltan campos obligatorios: {', '.join(missing_fields)}"}
             
             return DepartamentoRepository.createDepartamento(db, nombre_departamento, aplica_horas_extra, dept_color)
         

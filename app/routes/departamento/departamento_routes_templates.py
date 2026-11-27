@@ -11,25 +11,12 @@ departamento_template_bp = Blueprint(
     template_folder="../../templates"
 )
 
-@departamento_template_bp.route("/crearDepartamento")
-@login_required
-@permiso_requerido("departamento.crear")
-def crearDepartamento_template():
-    departamentos = Departamento_Service.getDepartamentos_service(db)
-        
-    return render_template(
-        f"departamento/crearDepartamento.html", 
-        departamentos = departamentos,
-        )
-
 @departamento_template_bp.route("/listaDepartamentos")
 @login_required
 @permiso_requerido("departamento.ver")
 def listaDepartamentos_template():
-    departamentos = Departamento_Service.getDepartamentos_service(db)
         
     return render_template(
         f"departamento/listaDepartamentos.html", 
-        departamentos = departamentos, 
     )
 

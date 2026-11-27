@@ -9,7 +9,7 @@ class DepartamentoRepository:
         cursor = None
 
         try:
-            cursor = db.connection.cursor()
+            cursor = db.connection.cursor(MySQLdb.cursors.DictCursor)
 
             query = """
             SELECT *
@@ -23,7 +23,7 @@ class DepartamentoRepository:
             return departamento
         
         except Exception as ex:
-            return {"error": f"No se pudo obtener el departamento en el repositorio: {str(ex)}"}
+            raise Exception(f"No se pudo obtener el departamento en el repositorio: {str(ex)}")
 
         finally:
             if cursor:
@@ -34,7 +34,7 @@ class DepartamentoRepository:
         cursor = None
 
         try:
-            cursor = db.connection.cursor()
+            cursor = db.connection.cursor(MySQLdb.cursors.DictCursor)
 
             query = """
             SELECT *
@@ -59,7 +59,7 @@ class DepartamentoRepository:
         cursor = None
         
         try: 
-            cursor = db.connection.cursor()
+            cursor = db.connection.cursor(MySQLdb.cursors.DictCursor)
 
             query = """
             SELECT * 
@@ -73,7 +73,7 @@ class DepartamentoRepository:
             return departamentos
         
         except Exception as ex:
-            return {"error": f"No se pudo obtener el departamento en el repositorio: {str(ex)}"}
+             raise Exception(f"No se pudo obtener el departamento en el repositorio: {str(ex)}")
 
         finally:
             if cursor:
@@ -142,7 +142,7 @@ class DepartamentoRepository:
         cursor = None
         
         try: 
-            cursor = db.connection.cursor()
+            cursor = db.connection.cursor(MySQLdb.cursors.DictCursor)
 
             query = """
             SELECT * 
@@ -171,7 +171,7 @@ class DepartamentoRepository:
             data = DepartamentoRepository.getDepartamentoByName(db, nombre_departamento)
             name_DB = ""
             if data:
-                name_DB = Slugify.slugify(data[1]) 
+                name_DB = Slugify.slugify(data["nombre_departamento"]) 
 
             name_slugified = Slugify.slugify(nombre_departamento) 
             
@@ -216,8 +216,8 @@ class DepartamentoRepository:
             name_DB = ""
             idDepartamento_DB = 0
             if data:
-                idDepartamento_DB = int(data[0])
-                name_DB = Slugify.slugify(data[1]) 
+                idDepartamento_DB = int(data["idDepartamento"])
+                name_DB = Slugify.slugify(data["nombre_departamento"]) 
 
             name_slugified = Slugify.slugify(nombre_departamento) 
 

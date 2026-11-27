@@ -13,7 +13,7 @@ departamento_web_bp = Blueprint(
     __name__
 )
 
-@departamento_web_bp.route("/crearDepartamento_web", methods=["GET", "POST"])
+@departamento_web_bp.route("/crear_departamento_web", methods=["POST"])
 @login_required
 @permiso_requerido("departamento.crear")
 def crearDepartamento_web():
@@ -21,7 +21,7 @@ def crearDepartamento_web():
         data = {
             "nombre_departamento": request.form.get("nombre_departamento"),
             "aplica_horas_extra": request.form.get("aplica_horas_extra"),
-            "dept_color": request.form.get("dept_color"),
+            "dept_color": request.form.get("dept_color") ,
         }
 
         result = Departamento_Service.createDepartamento_service(db, data)
@@ -35,7 +35,7 @@ def crearDepartamento_web():
 
     return redirect(url_for("departamento_template.listaDepartamentos_template"))    
 
-@departamento_web_bp.route("/editarDepartamento_web", methods=["GET", "POST"])
+@departamento_web_bp.route("/editar_departamento_web", methods=["GET", "POST"])
 @login_required
 @permiso_requerido("departamento.editar")
 def editarDepartamento_web():
@@ -44,7 +44,7 @@ def editarDepartamento_web():
             "idDepartamento": request.form.get("idDepartamento"),
             "nombre_departamento": request.form.get("nombre_departamento"),
             "aplica_horas_extra": request.form.get("aplica_horas_extra"),
-            "dept_color": request.form.get("dept_color"),
+            "dept_color": request.form.get("dept_color") ,
         }
 
         result = Departamento_Service.updateDepartamento_service(db, data)
@@ -58,7 +58,7 @@ def editarDepartamento_web():
 
     return redirect(url_for("departamento_template.listaDepartamentos_template"))
 
-@departamento_web_bp.route("/eliminarDepartamento_web", methods=["GET", "POST"])
+@departamento_web_bp.route("/eliminar_departamento_web", methods=["GET", "POST"])
 @login_required
 @permiso_requerido("departamento.eliminar")
 def eliminarDepartamento_web():
