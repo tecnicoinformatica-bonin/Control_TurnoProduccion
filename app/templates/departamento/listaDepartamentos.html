@@ -31,6 +31,7 @@
     {% endfor %} {% endwith %}
 
     <div id="tabla-departamentos"></div>
+
     <!-- Create Modal -->
     <div
       class="modal fade"
@@ -67,7 +68,10 @@
     >
       <div class="modal-dialog">
         <div class="modal-content">
-          <form action="/web/departamento/editarDepartamento_web" method="POST">
+          <form
+            action="/web/departamento/editar_departamento_web"
+            method="POST"
+          >
             <div class="modal-header">
               <h5 class="modal-title" id="editModalLabel">
                 Editar Departamento
@@ -92,8 +96,8 @@
                 <input
                   type="text"
                   class="form-control"
-                  id="modal-name"
-                  name="name"
+                  id="modal-nombre_departamento"
+                  name="nombre_departamento"
                   required
                 />
               </div>
@@ -116,6 +120,7 @@
                   id="modal-aplica_horas_extra"
                   role="switch"
                   name="aplica_horas_extra"
+                  value="1"
                 />
                 <label class="form-check-label" for="modal-aplica_horas_extra"
                   >Aplica a horas extra</label
@@ -136,7 +141,7 @@
       <div class="modal-dialog">
         <div class="modal-content">
           <form
-            action="/web/departamento/eliminarDepartamento_web"
+            action="/web/departamento/eliminar_departamento_web"
             method="POST"
           >
             <div class="modal-header">
@@ -181,7 +186,7 @@
 
     departamentosData.forEach((d) => {
       departamentos[d.idDepartamento] = {
-        name: d.name,
+        nombre_departamento: d.nombre_departamento,
         dept_color: d.dept_color,
       };
     });
@@ -222,7 +227,7 @@
                 data-bs-toggle="modal"
                 data-bs-target="#editModal"
                 data-id="${data.idDepartamento}"
-                data-name="${data.name}"
+                data-nombre_departamento="${data.nombre_departamento}"
                 data-dept_color="${data.dept_color ? data.dept_color : ""}"
                 data-aplica_horas_extra="${data.aplica_horas_extra}"
               >
@@ -246,7 +251,7 @@
         },
         {
           title: "Nombre",
-          field: "name",
+          field: "nombre_departamento",
           editor: false,
           headerFilter: "input",
 
@@ -320,7 +325,7 @@
                 data-bs-toggle="modal"
                 data-bs-target="#deleteModal"
                 data-id="${data.idDepartamento}"
-                data-name="${data.name}"
+                data-nombre_departamento="${data.nombre_departamento}"
               >
                 <i class="bi bi-trash3"></i>
               </button>
@@ -337,12 +342,6 @@
     cargarTableDepartamentos();
   })();
 
-  // Coloris({
-  //   parent: ".modal",
-  //   theme: "pill",
-  //   themeMode: "dark",
-  // });
-
   /* EDIT MODAL */
   const editModal = document.getElementById("editModal");
 
@@ -353,13 +352,14 @@
 
     document.getElementById("modal-idDepartamento").value = button.dataset.id;
 
-    document.getElementById("modal-name").value = button.dataset.name;
+    document.getElementById("modal-nombre_departamento").value =
+      button.dataset.nombre_departamento;
 
     document.getElementById("modal-dept_color").value =
       button.dataset.dept_color;
 
     const checkboxActivo = document.getElementById("modal-aplica_horas_extra");
-    if (button.dataset.aplica_horas_extra === "1") {
+    if (String(button.dataset.aplica_horas_extra) === "1") {
       checkboxActivo.value = 1;
       checkboxActivo.checked = true;
     } else {
@@ -377,7 +377,7 @@
     document.getElementById("delete-idDepartamento").value = button.dataset.id;
 
     document.getElementById("delete-mensaje").textContent =
-      `¿Seguro que desea eliminar el departamento: ${button.dataset.name}?`;
+      `¿Seguro que desea eliminar el departamento: ${button.dataset.nombre_departamento}?`;
   });
 </script>
 
